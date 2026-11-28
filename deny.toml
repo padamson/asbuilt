@@ -28,6 +28,11 @@ feature-depth = 1
 # has to go with it. cargo-lockpatrol reads this across all three trees; a
 # plain `cargo deny check` reads one tree and fails on the site-only entries.
 unused-ignored-advisory = "deny"
+# Unmaintained notices for every crate in the tree, not only the
+# workspace's direct dependencies: cargo-deny's default from 0.22.0. The
+# three below are all transitive, and at that default they would never be
+# raised, so their entries would fail as unused.
+unmaintained = "all"
 ignore = [
   { id = "RUSTSEC-2025-0141", reason = "bincode 1 is unmaintained; syntect's dump-load feature reads its bundled syntax set with it at site build time only; no syntect release without it" },
   { id = "RUSTSEC-2024-0320", reason = "yaml-rust is unmaintained; syntect 5's yaml-load feature, site build time only; syntect 5 has no other loader" },
