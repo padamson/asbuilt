@@ -232,7 +232,7 @@ function __wbg_get_imports() {
         __wbg_enqueue_4a01c128f9a0de16: function() { return handleError(function (arg0, arg1) {
             arg0.enqueue(arg1);
         }, arguments); },
-        __wbg_fetch_9b478faef8cda538: function(arg0) {
+        __wbg_fetch_85bf0faae81812e0: function(arg0) {
             const ret = fetch(arg0);
             return ret;
         },
