@@ -1,9 +1,10 @@
-# The hook this repo provides. A consumer references it by release:
+# The hooks this repo provides. A consumer references them by release:
 #
 #   - repo: https://github.com/padamson/asbuilt
 #     rev: vX.Y.Z
 #     hooks:
 #       - id: asbuilt-check
+#       - id: asbuilt-conform
 #
 # `language: system` runs the `asbuilt` on the PATH, so install the
 # release the `rev` names; `asbuilt = "X.Y.Z"` in asbuilt.toml makes any
@@ -12,6 +13,8 @@
 # curated views; a model kept elsewhere (`[output] path`) overrides
 # `files` on the hook. This repo's own hook in .pre-commit-config.yaml
 # runs the working tree's CLI with the same pattern; keep them identical.
+# `asbuilt-conform` needs a `[[conform.architecture]]` in asbuilt.toml, and
+# reads only the code and the config, so its pattern leaves out the model.
 - id: asbuilt-check
   name: asbuilt check
   description: The committed architecture model matches the code
@@ -19,3 +22,11 @@
   language: system
   pass_filenames: false
   files: (\.rs$|Cargo\.toml$|asbuilt\.toml$|^docs/architecture/)
+
+- id: asbuilt-conform
+  name: asbuilt conform
+  description: The code keeps the architecture declared in asbuilt.toml
+  entry: asbuilt conform
+  language: system
+  pass_filenames: false
+  files: (\.rs$|Cargo\.toml$|asbuilt\.toml$)

@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- `asbuilt conform` checks the code against architectures declared under `[conform]` in `asbuilt.toml`: groups of crates or modules in layers, top first, where a group may use only lower layers and groups sharing a layer may not use each other. It surveys in memory and exits 1 on a relation that breaks a layer (naming the edge, both groups, the relation's kind, and its items), on a member of the scope in no group, on a group entry naming no element, and on an exception that excuses nothing; 2 on a config it cannot check. `[[conform.allow]]` records an exception with a required reason, matched by prefix, and every run lists the edges each one excused. With violations, the text output ends with a paste-ready `[[conform.allow]]` entry for each. `--format json` writes one object, documented in the skill's `cli.md`. `check` is unchanged, and the emitted model does not depend on `[conform]`
+- An `asbuilt-conform` pre-commit hook beside `asbuilt-check`
+
 ## [0.4.0] - 2026-11-13
 
 ### Changed

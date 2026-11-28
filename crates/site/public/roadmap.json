@@ -33,28 +33,41 @@
     {
       "id": "roadmap-now-rules",
       "title": "Architecture rules",
-      "blurb": "Rules you declare (no cycles, which layers may depend on which), checked like drift and reported the same way.",
+      "blurb": "Groups and layers you declare in asbuilt.toml, checked by asbuilt conform beside check: a relation that points up a layer fails it, and cycles among modules are reported.",
       "horizon": "now",
+      "status": "in-progress",
       "acceptance": [
         {
           "criterion": "asbuilt conform exits 1 and names each relation that breaks a rule declared in asbuilt.toml",
-          "test": "crates/asbuilt/tests/cli.rs::conform_names_each_relation_that_breaks_a_rule"
+          "test": "crates/asbuilt/tests/conform.rs::conform_names_each_relation_that_breaks_a_rule"
         },
         {
           "criterion": "A model that keeps every declared rule passes with exit 0",
-          "test": "crates/asbuilt/tests/cli.rs::conform_passes_a_model_that_keeps_its_rules"
+          "test": "crates/asbuilt/tests/conform.rs::conform_passes_a_model_that_keeps_its_rules"
         },
         {
           "criterion": "asbuilt check still reports drift alone: a broken rule does not fail it",
-          "test": "crates/asbuilt/tests/cli.rs::check_does_not_fail_on_a_broken_rule"
+          "test": "crates/asbuilt/tests/conform.rs::check_does_not_fail_on_a_broken_rule"
         },
         {
           "criterion": "asbuilt conform reports each cycle among sibling modules, and fails on one only when the config says to",
-          "test": "crates/asbuilt/tests/cli.rs::conform_reports_a_module_cycle_without_failing"
+          "test": "crates/asbuilt/tests/conform.rs::conform_reports_a_module_cycle_without_failing"
         },
         {
           "criterion": "Between crates, a dependency declared in Cargo.toml that breaks a rule fails before any code uses it",
-          "test": "crates/asbuilt/tests/cli.rs::conform_fails_on_a_declared_dependency_no_code_uses"
+          "test": "crates/asbuilt/tests/conform.rs::conform_fails_on_a_declared_dependency_no_code_uses"
+        },
+        {
+          "criterion": "Inside a crate, a module that uses one in a higher layer fails asbuilt conform",
+          "test": "crates/asbuilt/tests/conform.rs::a_module_that_uses_a_higher_layer_under_within_is_a_violation"
+        },
+        {
+          "criterion": "An exception with a reason excuses its edge and is listed on every run; one that excuses nothing fails",
+          "test": "crates/asbuilt/tests/conform.rs::a_pasted_exception_with_a_reason_excuses_the_edge_and_lists_it"
+        },
+        {
+          "criterion": "A group of crates can be held to a listed set of external crates",
+          "test": "crates/asbuilt/tests/conform.rs::conform_fails_on_an_external_crate_not_in_the_list"
         }
       ]
     },

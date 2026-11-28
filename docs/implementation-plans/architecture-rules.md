@@ -20,7 +20,7 @@ accepted.
 **Status:** Accepted with ADR 0001: rules over groups are the config
 surface, with patterns as presets that expand to them, and the model's
 relations are the evidence, with the manifest as a second source where the
-groups hold crates. Nothing here is built yet.
+groups hold crates. Slice 1 is built.
 
 ---
 
@@ -278,7 +278,7 @@ there is usage to learn from.
 
 ### Slice 1: groups in layers
 
-**Status:** Not Started
+**Status:** Completed
 
 **User Value:** A workspace declares its groups and their layers, and
 `asbuilt conform` fails on any relation that points up, naming the edge,
@@ -316,56 +316,56 @@ reason = "the v1 import path; removed with the v1 API"
 ```
 
 **Acceptance Criteria:**
-- [ ] A relation from a group to one in a higher layer exits 1 and names the source and target ids, both groups, the architecture, the rule, and the relation's kind and items (the roadmap's `conform_names_each_relation_that_breaks_a_rule`)
-- [ ] A model that keeps every declared rule exits 0 (`conform_passes_a_model_that_keeps_its_rules`)
-- [ ] `asbuilt check` still reports drift alone: a broken rule does not fail it (`check_does_not_fail_on_a_broken_rule`)
-- [ ] Two groups listed together in one layer may not use each other
-- [ ] Membership is by prefix: a module under a member is in its group, and `a.b` is not under `a.bc`
-- [ ] Without `within`, the scope is every surveyed crate (`extra_manifests` included); with `within = "<id>"`, it is that element's children; a member of the scope in no group and not in `exempt` is a violation, and so is a group entry that names no element
-- [ ] A `tests` or `examples` element is not part of any scope (the `tests` child of `asbuilt_core` needs no group), and a relation whose source is one is never a violation; edges to `[[externals]]` elements (a spawned process, a browser) are never checked
-- [ ] An id in two groups, or under another group's member, is a config error (exit 2) naming both; so is a group entry outside the scope
-- [ ] An `allow` entry suppresses the violations of its `architecture` that its `from` and `to` match, by prefix; one that matches no violation is itself a violation
-- [ ] An `allow` with an empty `reason`, or naming an architecture the config does not declare, is a config error (exit 2) naming the entry
-- [ ] Every run lists each edge an exception excused, in text and JSON, so an excused edge that is new shows in the output
-- [ ] With violations, the text output ends with a `[[conform.allow]]` entry for each, with `reason = ""`, ready to paste
-- [ ] Each architecture in the config is checked, and each violation names its architecture
-- [ ] `conform` with no `[conform]` table is an error that says so (slice 2 changes this to findings only)
-- [ ] `--format json` writes one object: `conforms`, and per architecture its `name`, `violations` (each with `rule`, `from`, `to`, `from_group`, `to_group`, and `evidence`, a list whose entries here have `source` of `relation` with the `kind` and `items`), `mapping` (unplaced members and entries that name nothing), and `exceptions` (each with the edges it excused, empty when it is stale)
-- [ ] The emitted `.c4` is byte-identical before and after, for asbuilt itself and the consumer fixture
-- [ ] asbuilt's own `asbuilt.toml` declares two architectures and conforms to both: the crates (`asbuilt` above `asbuilt_rust` above `asbuilt_core`, the two site crates `exempt`) and `asbuilt-core`'s modules (above)
+- [x] A relation from a group to one in a higher layer exits 1 and names the source and target ids, both groups, the architecture, the rule, and the relation's kind and items (the roadmap's `conform_names_each_relation_that_breaks_a_rule`)
+- [x] A model that keeps every declared rule exits 0 (`conform_passes_a_model_that_keeps_its_rules`)
+- [x] `asbuilt check` still reports drift alone: a broken rule does not fail it (`check_does_not_fail_on_a_broken_rule`)
+- [x] Two groups listed together in one layer may not use each other
+- [x] Membership is by prefix: a module under a member is in its group, and `a.b` is not under `a.bc`
+- [x] Without `within`, the scope is every surveyed crate (`extra_manifests` included); with `within = "<id>"`, it is that element's children; a member of the scope in no group and not in `exempt` is a violation, and so is a group entry that names no element
+- [x] A `tests` or `examples` element is not part of any scope (the `tests` child of `asbuilt_core` needs no group), and a relation whose source is one is never a violation; edges to `[[externals]]` elements (a spawned process, a browser) are never checked
+- [x] An id in two groups, or under another group's member, is a config error (exit 2) naming both; so is a group entry outside the scope
+- [x] An `allow` entry suppresses the violations of its `architecture` that its `from` and `to` match, by prefix; one that matches no violation is itself a violation (the roadmap's `a_pasted_exception_with_a_reason_excuses_the_edge_and_lists_it`)
+- [x] An `allow` with an empty `reason`, or naming an architecture the config does not declare, is a config error (exit 2) naming the entry
+- [x] Every run lists each edge an exception excused, in text and JSON, so an excused edge that is new shows in the output
+- [x] With violations, the text output ends with a `[[conform.allow]]` entry for each, with `reason = ""`, ready to paste
+- [x] Each architecture in the config is checked, and each violation names its architecture
+- [x] `conform` with no `[conform]` table is an error that says so (slice 2 changes this to findings only)
+- [x] `--format json` writes one object: `conforms`, and per architecture its `name`, `violations` (each with `rule`, `breach` (`upward` or `same_layer`), `from`, `to`, `from_group`, `to_group`, and `evidence`, a list whose entries here have `source` of `relation` with the `kind` and `items`), `mapping` (unplaced members and entries that name nothing), and `exceptions` (each with `stale` and the edges it excused, empty when it is stale)
+- [x] The emitted `.c4` is byte-identical before and after, for asbuilt itself and the consumer fixture
+- [x] asbuilt's own `asbuilt.toml` declares two architectures and conforms to both: the crates (`asbuilt` above `asbuilt_rust` above `asbuilt_core`, the two site crates `exempt`) and `asbuilt-core`'s modules (above)
 
 **Core Library Implementation (`asbuilt-core`):**
-- [ ] `config.rs`: `Config::conform`, parsed with `deny_unknown_fields`; `[conform]` added to `OWN_TABLES`; ids as the file writes them; `layers` entries are a group name or an array of them (a shared layer)
-- [ ] New module `conform.rs`: `conform(&Model, &ConformConfig) -> Report`, pure, with `Report`, `Violation`, `Rule`, `Evidence`, and `MappingProblem` as values the CLI formats
-- [ ] Errors for the config cases in `error.rs`, each carrying the offending entry
-- [ ] No change to `model.rs` or `emit.rs`: the slice reads only what the model already holds
+- [x] `config.rs`: `Config::conform`, parsed with `deny_unknown_fields`; `[conform]` added to `OWN_TABLES`; ids as the file writes them; `layers` entries are a group name or an array of them (a shared layer)
+- [x] New module `conform.rs`: `conform(&Model, &ConformConfig) -> Report`, pure, with `Report`, `Violation`, `Rule`, `Evidence`, and `MappingProblem` as values the CLI formats
+- [x] Errors for the config cases in `error.rs`, each carrying the offending entry
+- [x] No change to `model.rs` or `emit.rs`: the slice reads only what the model already holds
 
 **Core Library Unit Tests:**
-- [ ] One test per layer case (down, up, across a shared layer, within a group), each a model built by hand with exactly the edge under test, asserting the `Violation` (or its absence) with `assert_eq!`
-- [ ] Membership by prefix, including `a.b` against `a.bc`
-- [ ] Scope with and without `within`; a `tests` child left out of it; both directions of mapping drift; the overlap and out-of-scope config errors
-- [ ] `tests` and `examples` sources exempt; edges to externals unchecked
-- [ ] A matched and an unmatched exception; an exception's excused edges; an empty `reason` and an unknown `architecture`
-- [ ] A doctest on `conform` showing a three-group model and its report
+- [x] One test per layer case (down, up, across a shared layer, within a group), each a model built by hand with exactly the edge under test, asserting the `Violation` (or its absence) with `assert_eq!`
+- [x] Membership by prefix, including `a.b` against `a.bc`
+- [x] Scope with and without `within`; a `tests` child left out of it; both directions of mapping drift; the overlap and out-of-scope config errors
+- [x] `tests` and `examples` sources exempt; edges to externals unchecked
+- [x] A matched and an unmatched exception; an exception's excused edges; an empty `reason` and an unknown `architecture`
+- [x] A doctest on `conform` showing a three-group model and its report
 
 **CLI Implementation (`asbuilt`):**
-- [ ] `Command::Conform { root, format }` in `main.rs`, and `commands::conform`, using `survey_model`
-- [ ] Text: one block per violation on stdout (the edge, the rule, then the relation's kind and items indented under it), then the excused edges, then a paste-ready `[[conform.allow]]` entry per violation, and on stderr the verdict line (`asbuilt: 2 violations of core`); `<root> conforms` on stdout when clean
-- [ ] Exit codes `EXIT_OK`, `EXIT_DRIFT` (renamed or aliased so it reads right for a violation), and `EXIT_ERROR`
-- [ ] Element kinds in messages through `Frontend::noun`, as `check` does (a crate, a module)
+- [x] `Command::Conform { root, format }` in `main.rs`, and `commands::conform`, using `survey_model`
+- [x] Text: one block per violation on stdout (the edge, the rule, then the relation's kind and items indented under it), then the excused edges, then a paste-ready `[[conform.allow]]` entry per violation, and on stderr the verdict line (`asbuilt: 2 violations of core`); `<root dir> conforms to <architectures>` on stdout when clean
+- [x] Exit codes `EXIT_OK`, `EXIT_DRIFT` (renamed or aliased so it reads right for a violation), and `EXIT_ERROR`
+- [x] Element kinds in messages through `Frontend::noun`, as `check` does (a crate, a module)
 
 **CLI Integration Tests:**
-- [ ] A fixture workspace `crates/asbuilt/tests/fixtures/conform/` with three crates, one of them with modules and a `tests` directory, and a committed `asbuilt.toml`: conforming as committed, and each test copies it into a `TempDir` and adds one wrong-way reference
-- [ ] Exit code and JSON for a layer violation, a module-level violation under `within`, an unplaced crate, and a stale exception
-- [ ] `conform --help` names the command and its formats
-- [ ] `conform` in this repo's own pre-commit config and in `test.yml`, so asbuilt's own architecture is held on every commit
+- [x] A fixture workspace `crates/asbuilt/tests/fixtures/conform/` with three crates, one of them with modules and a `tests` directory, and a committed `asbuilt.toml`: conforming as committed, and each test copies it into a `TempDir` and adds one wrong-way reference
+- [x] Exit code and JSON for a layer violation, a module-level violation under `within`, an unplaced crate, and a stale exception (the module-level one is the roadmap's `a_module_that_uses_a_higher_layer_under_within_is_a_violation`)
+- [x] `conform --help` names the command and its formats
+- [x] `conform` in this repo's own pre-commit config and in `test.yml`, so asbuilt's own architecture is held on every commit
 
 **Documentation:**
-- [ ] `config.md`: `[[conform.architecture]]`, `layers`, `within`, `exempt`, and `[[conform.allow]]`
-- [ ] `cli.md`: the command, its streams and exit codes, and the JSON shape
-- [ ] README: a `conform` section, what it catches and what it does not, and the `asbuilt-conform` hook
-- [ ] `.pre-commit-hooks.yaml`: the `asbuilt-conform` hook, with the same `files` pattern as `asbuilt-check`
-- [ ] CHANGELOG, and the roadmap entry's blurb rewritten for `conform`
+- [x] `config.md`: `[[conform.architecture]]`, `layers`, `within`, `exempt`, and `[[conform.allow]]`
+- [x] `cli.md`: the command, its streams and exit codes, and the JSON shape
+- [x] README: a `conform` section, what it catches and what it does not, and the `asbuilt-conform` hook
+- [x] `.pre-commit-hooks.yaml`: the `asbuilt-conform` hook, with `asbuilt-check`'s `files` pattern less `docs/architecture/`, since `conform` reads only the code and the config
+- [x] CHANGELOG, and the roadmap entry's blurb rewritten for `conform`
 
 **Notes:**
 - `conform` checks the code, not the committed model; a stale model is `check`'s job, so `conform` does not refuse one the way `docs` does.
@@ -377,7 +377,7 @@ reason = "the v1 import path; removed with the v1 API"
     breaks layers in rust: visit is below walk
     calls ModulePath, is_cfg_test
   ```
-  and the paste-ready entries follow every violation under `# To accept, paste and give each a reason:`.
+  and the paste-ready entries follow every violation under a `# To accept, paste and give each a reason` line that says an entry also covers the edges under its two ids.
 - Rules are checked on direct edges only: a path through an `exempt` member is not followed, and the docs say so.
 
 ---
@@ -448,7 +448,7 @@ domain = ["thiserror"]
 **Acceptance Criteria:**
 - [ ] Where a group's members are crates, a `[dependencies]` or `[build-dependencies]` entry (on any platform) on another surveyed crate is an edge: one that breaks a rule is a violation even when no relation backs it, with `evidence` of `source` `manifest` naming the table and the dependency (the roadmap's `conform_fails_on_a_declared_dependency_no_code_uses`)
 - [ ] A relation and a manifest entry for the same pair make one violation with two pieces of evidence
-- [ ] A crate in a group with an `externals` entry that declares an external crate not in the list is a violation naming the crate, the package, and the table
+- [ ] A crate in a group with an `externals` entry that declares an external crate not in the list is a violation naming the crate, the package, and the table (the roadmap's `conform_fails_on_an_external_crate_not_in_the_list`)
 - [ ] A group with no `externals` entry is not checked for external crates; an empty list forbids every one
 - [ ] A list entry that names no dependency of any member is a violation, as a stale exception is
 - [ ] A `[dev-dependencies]` entry is never an edge and never a violation
@@ -481,7 +481,7 @@ domain = ["thiserror"]
 **Notes:**
 - Only direct dependencies count. "The domain pulls in tokio through a crate it uses" needs the resolved graph, which this design rules out; the allowlist is where that judgment is made instead.
 - With slices 1 and 3 released, rust-service-template can restore the whole rule its guppy test carried, with no preset: `layers = ["api", ["application", "persistence"], "domain"]` over its four crates, and `domain = []` under `externals`. Its `api` and `persistence` crates declare dependencies they do not yet reference, which is why the manifest has to count there.
-- Undecided: whether the external-crate allowlist gets an acceptance criterion of its own on the roadmap item `roadmap-now-rules`. Its two new criteria cover cycles and a declared dependency between crates, not the allowlist, so as written the item can show done with the allowlist unbuilt.
+- The roadmap item `roadmap-now-rules` holds the allowlist to its own criterion, proved by `conform_fails_on_an_external_crate_not_in_the_list`, so the item cannot show done with the allowlist unbuilt.
 
 ---
 
@@ -613,7 +613,7 @@ them.
 | Slice | Priority | Depends On |  Status |
 |-------|----------|------------|--------|
 | Research and ADR | Must Have | None | Items 1 to 4 done and ADR 0001 accepted; item 5 after `roadmap-now-wasm-graphviz` |
-| Slice 1: groups in layers | Must Have | Research and ADR | Not Started |
+| Slice 1: groups in layers | Must Have | Research and ADR | Completed |
 | Slice 2: cycles, as a finding | Must Have | Slice 1 | Not Started |
 | Slice 3: what `Cargo.toml` declares | Must Have | Slice 1 | Not Started |
 | Slice 4: a view per architecture | Should Have | Slice 1 (slice 2 for marked cycles) | Not Started |
@@ -657,11 +657,17 @@ complete when ALL of the following are true:
 
 ### What's Working Well
 
-- To be filled in as slices land.
+- Slice 1: the six groups for `asbuilt-core` held as written, with a
+  seventh, `rules`, in the top layer for the new `conform` module.
 
 ### Challenges Encountered
 
-- To be filled in as slices land.
+- Slice 1: a group entry below a scope member (`a.b.c` when the members
+  are `a`'s children) would leave the member's own element in no group,
+  and placing it then overlaps the entry below it. Group and `exempt`
+  entries name members exactly, and one below a member is a config
+  error; a member is split across groups by an architecture whose
+  `within` is that member.
 
 ### Adjustments Made to Plan
 

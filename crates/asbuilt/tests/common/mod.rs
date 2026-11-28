@@ -51,6 +51,14 @@ impl Workspace {
         fs::write(&path, contents).expect("write fixture file");
         path
     }
+
+    /// Append `extra` to the existing file `name` under the workspace.
+    pub fn append(&self, name: &str, extra: &str) {
+        let path = self.root.join(name);
+        let mut body = fs::read_to_string(&path).expect("read fixture file");
+        body.push_str(extra);
+        fs::write(&path, body).expect("write fixture file");
+    }
 }
 
 impl Workspace {

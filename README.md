@@ -25,7 +25,10 @@ relations labeled with the item names they reference, and the metadata
 that ties every element to a path in the tree. Nothing in the model is
 hand-written and nothing in the code is annotated. `asbuilt check` surveys
 again and fails when the committed model no longer matches, so it runs as
-a pre-commit hook and as a CI step. Validation, export, and rendering are
+a pre-commit hook and as a CI step. `asbuilt conform` holds the same
+references to an architecture you declare in `asbuilt.toml`: groups of
+crates or modules in layers, where a group may use only the groups below
+it. Validation, export, and rendering are
 LikeC4's; `asbuilt` shells out to a pinned `npx likec4` for those and
 reimplements none of it.
 
@@ -86,6 +89,7 @@ reuses SVGs already rendered and needs neither.
 asbuilt survey                 # writes docs/architecture/model.c4
 asbuilt check                  # exit 1 with a diff, naming what changed, when the model is stale
 asbuilt check --format json    # the same as one JSON object
+asbuilt conform                # exit 1 naming each relation that breaks a declared layer
 asbuilt validate               # likec4 validate over the model directory (and curated views beside it)
 asbuilt export json            # docs/architecture/model.json, machine-independent
 asbuilt render                 # one SVG per view under docs/architecture/views/
@@ -93,8 +97,9 @@ asbuilt docs                   # a static HTML tree under docs/architecture/site
 ```
 
 Every subcommand takes an optional root (the current directory by
-default) and `--config <path>`. Exit codes: 0 done or current, 1 drift or
-an invalid model, 2 anything else, with the file or id in the message.
+default) and `--config <path>`. Exit codes: 0 done or current, 1 drift,
+an invalid model, or a broken rule, 2 anything else, with the file or id
+in the message.
 
 ### What the model says
 
@@ -170,6 +175,49 @@ a sibling `.c4` file that references generated ids; `asbuilt validate`
 catches a stale one. Rendered SVGs and the docs tree are build output:
 commit `model.c4` and the curated views, and ignore the rest.
 
+### Architecture rules
+
+From 0.5.0, `[conform]` in `asbuilt.toml` declares the architecture, and
+`asbuilt conform` checks a fresh survey against it (an earlier release
+rejects `[conform]` as a table it does not read):
+
+```toml
+[[conform.architecture]]
+name   = "service"
+within = "service"                  # its modules; omit for the workspace's crates
+layers = ["api", ["logic", "store"], "domain"]   # top first; an array is one layer
+
+[conform.architecture.groups]
+api    = ["service.api"]
+logic  = ["service.logic"]
+store  = ["service.store"]
+domain = ["service.domain"]
+
+[[conform.allow]]                   # an exception, with the reason it stays
+architecture = "service"
+from   = "service.store.legacy"
+to     = "service.logic"
+reason = "the v1 import path; removed with the v1 API"
+```
+
+A group may use only groups in lower layers, and groups sharing a layer
+may not use each other. A member holds everything under it, so a new
+module joins its parent's group, while a new crate (or a new module
+under `within`) fails until it is placed. A violation names the edge,
+both groups, and the items behind it, and `conform` prints a
+`[[conform.allow]]` entry to paste for each one, with an empty reason
+that fails until someone writes it. An entry matches by prefix, so one
+written for an edge to a crate covers that crate's modules too. An exception that excuses nothing
+fails too, so fixing the code retires it. `--format json` gives the
+same as one object.
+
+It checks each relation on its own, and catches what the model records:
+named types, calls, constructions, `impl`s, and `use`s. A value reached
+through a method chain whose type is never named makes no edge, and
+neither does anything in `std`. `check` and `conform` are separate: a
+broken rule does not fail `check`, and `conform` does not read the
+committed model.
+
 ### Keeping it honest
 
 ```yaml
@@ -179,14 +227,16 @@ repos:
     rev: v0.4.0
     hooks:
       - id: asbuilt-check
+      - id: asbuilt-conform     # 0.5.0 and later, with a [[conform.architecture]] in asbuilt.toml
 ```
 
-The hook runs the `asbuilt` on the PATH, so install the release `rev`
+The hooks run the `asbuilt` on the PATH, so install the release `rev`
 names; with the release pinned in `asbuilt.toml`, any other one stops
 with the install line instead of reporting drift. It runs when a `.rs`
 file, a `Cargo.toml`, `asbuilt.toml`, or anything under
 `docs/architecture/` changes; a model kept elsewhere (`[output] path`)
-sets `files:` on the hook to include its directory.
+sets `files:` on the hook to include its directory. `asbuilt-conform`
+runs on the same files less `docs/architecture/`.
 
 In CI, one step:
 

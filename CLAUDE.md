@@ -15,18 +15,23 @@ hook and CI step. Read it (or `docs/architecture/views.c4`, the curated
 views) before changing module boundaries; after any change to a
 module's `//!` paragraph, `mod` declarations, or `use` lines, run the
 survey and commit `model.c4` with the change. Never edit it by hand.
+`asbuilt.toml`'s `[conform]` declares the layers the crates and
+`asbuilt-core`'s modules keep, held by the `asbuilt conform` hook and CI
+step: a new module in `asbuilt-core` goes into a group there in the same
+change.
 
 ## Crates
 
 - `crates/asbuilt-core`: the language-agnostic model, the LikeC4 emitter,
-  `asbuilt.toml` parsing, externals, and the drift check. Never spawns a
-  process.
+  `asbuilt.toml` parsing, externals, the drift check, and the
+  architecture check (`conform`). Never spawns a process.
 - `crates/asbuilt-rust`: the Rust front-end. `cargo metadata` for crates,
   `syn` for references, pure resolution over an in-memory module tree.
 - `crates/asbuilt`: the CLI. The only crate that shells out to `npx likec4`
   (validate, export, render, docs), at the version pinned in its `lib.rs`.
   `docs` writes the documentation tree from `asbuilt_core::docs`, a pure
-  generator, and refuses to run on a stale model.
+  generator, and refuses to run on a stale model. `conform` surveys in
+  memory and checks the result against `[conform]` in `asbuilt.toml`.
 
 - `crates/site`: the landing page (Leptos CSR, built by Trunk), excluded
   from the workspace with its own `Cargo.lock`; see its README for the

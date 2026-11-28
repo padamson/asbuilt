@@ -86,6 +86,76 @@ pub enum Error {
         running: String,
     },
 
+    /// Two `[[conform.architecture]]` entries with one `name`; an
+    /// exception names its architecture, so the name must say which.
+    #[error("conform: two architectures are named \"{name}\"")]
+    DuplicateArchitecture { name: String },
+
+    /// An architecture's `within` that names no surveyed element.
+    #[error("conform.architecture \"{architecture}\": within = \"{within}\" names no element")]
+    UnknownWithin {
+        architecture: String,
+        within: String,
+    },
+
+    /// A group that `layers` and `groups` disagree on.
+    #[error("conform.architecture \"{architecture}\": group \"{group}\" {problem}")]
+    LayerGroup {
+        architecture: String,
+        group: String,
+        problem: LayerProblem,
+    },
+
+    /// An id placed twice: in two groups (or a group and `exempt`), or
+    /// under another entry's member. `first_group` and `second_group` are
+    /// `exempt` for an `exempt` entry.
+    #[error(
+        "conform.architecture \"{architecture}\": \"{second}\" in {second_group} overlaps \"{first}\" in {first_group}"
+    )]
+    OverlappingMembers {
+        architecture: String,
+        first_group: String,
+        first: String,
+        second_group: String,
+        second: String,
+    },
+
+    /// A group or `exempt` entry that is not a member of the
+    /// architecture's scope: a child of `within`, or a surveyed crate
+    /// without it. A `tests` or `examples` element is in no scope.
+    #[error(
+        "conform.architecture \"{architecture}\": \"{id}\" in {group} is not a member of the architecture ({scope})"
+    )]
+    MemberOutOfScope {
+        architecture: String,
+        group: String,
+        id: String,
+        scope: String,
+    },
+
+    /// A `[[conform.allow]]` with an empty `reason`; an exception is a
+    /// recorded decision, and the reason is the record.
+    #[error(
+        "conform.allow from \"{from}\" to \"{to}\" in \"{architecture}\" has no reason; write why the edge stays"
+    )]
+    AllowWithoutReason {
+        architecture: String,
+        from: String,
+        to: String,
+    },
+
+    /// A `[[conform.allow]]` naming an architecture the config does not
+    /// declare.
+    #[error(
+        "conform.allow from \"{from}\" to \"{to}\" names architecture \"{architecture}\", which is not declared (have {have})"
+    )]
+    AllowUnknownArchitecture {
+        architecture: String,
+        from: String,
+        to: String,
+        have: String,
+    },
+
     /// No front-end recognized the root.
     #[error("no supported stack detected at {root}")]
     NoFrontend { root: PathBuf },
@@ -100,6 +170,27 @@ pub enum Error {
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
+
+/// How an architecture's `layers` and `groups` disagree about a group.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LayerProblem {
+    /// `layers` names it and `groups` does not declare it.
+    Undeclared,
+    /// `groups` declares it and no layer holds it.
+    Unlayered,
+    /// `layers` names it more than once.
+    Repeated,
+}
+
+impl std::fmt::Display for LayerProblem {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            LayerProblem::Undeclared => "is in layers but not declared under groups",
+            LayerProblem::Unlayered => "is declared under groups but in no layer",
+            LayerProblem::Repeated => "is in more than one layer",
+        })
+    }
+}
 
 #[cfg(test)]
 mod tests {

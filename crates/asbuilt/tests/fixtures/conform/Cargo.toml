@@ -1,0 +1,3 @@
+[workspace]
+members = ["web", "service", "domain"]
+resolver = "2"

@@ -77,3 +77,33 @@ description = "The browser the site's end-to-end tests drive against the built l
 [[externals.relations]]
 from = "asbuilt_site_e2e.tests"
 title = "drives"
+
+# The architecture `asbuilt conform` holds this repo to, in the pre-commit
+# hook and in CI. The crates first: the CLI over the Rust front-end over
+# the core. The landing site and its end-to-end tests stand apart.
+[[conform.architecture]]
+name = "crates"
+layers = ["cli", "rust", "core"]
+exempt = ["asbuilt_site", "asbuilt_site_e2e"]
+
+[conform.architecture.groups]
+cli = ["asbuilt"]
+rust = ["asbuilt_rust"]
+core = ["asbuilt_core"]
+
+# Then asbuilt-core's modules: what reads or checks a model at the top,
+# the emitter and what it styles below that, the model and the config
+# under them, and the error type at the bottom.
+[[conform.architecture]]
+name = "core"
+within = "asbuilt_core"
+layers = [["front", "drift", "rules", "docs"], "derive", "data", "base"]
+
+[conform.architecture.groups]
+front = ["asbuilt_core.frontend"]
+drift = ["asbuilt_core.check", "asbuilt_core.read"]
+rules = ["asbuilt_core.conform"]
+docs = ["asbuilt_core.docs", "asbuilt_core.svg"]
+derive = ["asbuilt_core.emit", "asbuilt_core.externals", "asbuilt_core.theme"]
+data = ["asbuilt_core.config", "asbuilt_core.model"]
+base = ["asbuilt_core.error"]

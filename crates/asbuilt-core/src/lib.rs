@@ -5,9 +5,10 @@
 //! and paths, and relations between them labeled with the item names
 //! they reference. This crate owns that model, the `asbuilt.toml`
 //! [`Config`] that adds what the code does not say (externals, the
-//! theme, the documentation settings), the `.c4` emitter and its reader, the
-//! drift check, and the generator of the documentation tree. It never
-//! spawns a process.
+//! theme, the documentation settings, the declared architecture), the
+//! `.c4` emitter and its reader, the drift check, the architecture check,
+//! and the generator of the documentation tree. It never spawns a
+//! process.
 
 #![doc(
     html_logo_url = "https://padamson.github.io/asbuilt/mark.svg",
@@ -16,6 +17,7 @@
 
 pub mod check;
 pub mod config;
+pub mod conform;
 pub mod docs;
 pub mod emit;
 pub mod error;
@@ -28,8 +30,10 @@ pub mod theme;
 
 pub use check::{Change, ElementField, Outcome, compare, summarize};
 pub use config::{
-    ColorScheme, Config, DocsConfig, External, ExternalRelation, OutputConfig, ThemeColor,
+    Allow, Architecture, ColorScheme, Config, ConformConfig, DocsConfig, External,
+    ExternalRelation, Layer, OutputConfig, ThemeColor,
 };
+pub use conform::{Report, conform};
 pub use docs::{DocsOptions, Site};
 pub use emit::{EmitOptions, emit, view_ids};
 pub use error::{Error, Result};

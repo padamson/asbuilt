@@ -1,5 +1,6 @@
 //! The `asbuilt` command line: `survey` writes the model, `check` fails
-//! when the committed one is stale, `docs` writes the documentation
+//! when the committed one is stale, `conform` fails when the code breaks
+//! the architecture declared in `asbuilt.toml`, `docs` writes the documentation
 //! tree, and `validate`, `export json` and `render` hand the model to
 //! the pinned LikeC4.
 
@@ -41,6 +42,17 @@ enum Command {
         /// `text`: on drift, the diff on stdout and what changed with the
         /// verdict on stderr; `<model> is current` on stdout otherwise.
         /// `json`: one object on stdout with all of it.
+        #[arg(long, value_enum, default_value_t = FormatArg::Text)]
+        format: FormatArg,
+    },
+    /// Survey in memory and check the code against the architectures under `[conform]`; exit 1 on a broken rule.
+    Conform {
+        /// The repository root; the current directory by default.
+        root: Option<PathBuf>,
+        /// `text`: each violation and excused edge, then a paste-ready
+        /// `[[conform.allow]]` entry per violation, on stdout, with the
+        /// verdict on stderr; `<root> conforms to <architectures>` on
+        /// stdout otherwise. `json`: one object on stdout with all of it.
         #[arg(long, value_enum, default_value_t = FormatArg::Text)]
         format: FormatArg,
     },
@@ -115,7 +127,7 @@ enum ExportFormat {
     },
 }
 
-/// `check --format`, kept here so the library's `Format` carries no clap.
+/// `check --format` and `conform --format`, kept here so the library's `Format` carries no clap.
 #[derive(Clone, Copy, clap::ValueEnum)]
 enum FormatArg {
     Text,
@@ -141,6 +153,13 @@ fn main() {
             output.as_deref(),
         ),
         Command::Check { root, format } => commands::check(
+            root.as_deref().unwrap_or(".".as_ref()),
+            config,
+            (*format).into(),
+            &mut std::io::stdout().lock(),
+            &mut std::io::stderr().lock(),
+        ),
+        Command::Conform { root, format } => commands::conform(
             root.as_deref().unwrap_or(".".as_ref()),
             config,
             (*format).into(),

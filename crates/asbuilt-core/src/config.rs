@@ -22,14 +22,20 @@ pub const FILE_NAME: &str = "asbuilt.toml";
 pub const PIN_KEY: &str = "asbuilt";
 
 /// asbuilt's own top-level tables, as the file writes them.
-const OWN_TABLES: [&str; 4] = ["[output]", "[docs]", "[theme]", "[[externals]]"];
+const OWN_TABLES: [&str; 5] = [
+    "[output]",
+    "[docs]",
+    "[theme]",
+    "[[externals]]",
+    "[conform]",
+];
 
 /// The parsed `asbuilt.toml`.
 ///
 /// Other top-level entries stay in `sections`, where a front-end's table
 /// (`[rust]`, say) waits to be deserialized with that front-end's schema;
 /// [`Config::check_tables`] rejects any that names no front-end. Unknown
-/// keys *inside* `[output]` or an `[[externals]]` entry are rejected
+/// keys *inside* `[output]`, `[conform]`, or an `[[externals]]` entry are rejected
 /// when parsing.
 ///
 /// ```
@@ -68,6 +74,11 @@ pub struct Config {
     pub theme: BTreeMap<String, ThemeColor>,
     #[serde(default)]
     pub externals: Vec<External>,
+    /// `[conform]`: the architectures `asbuilt conform` holds the code
+    /// to, and the exceptions to their rules. `None` when the file has no
+    /// such table.
+    #[serde(default)]
+    pub conform: Option<ConformConfig>,
     #[serde(flatten)]
     pub sections: BTreeMap<String, toml::Value>,
     /// Where this config was read from, for error messages. `None` for a
@@ -126,8 +137,8 @@ impl TryFrom<toml::Value> for ThemeColor {
                     None => Ok(None),
                     Some(toml::Value::String(s)) => Ok(Some(s.clone())),
                     Some(other) => Err(format!(
-                        "theme color {key} is a {}, not a \"#rrggbb\" string",
-                        other.type_str()
+                        "theme color {key} is {}, not a \"#rrggbb\" string",
+                        a_type(other)
                     )),
                 };
                 let light = text("light")?.ok_or_else(|| {
@@ -137,8 +148,8 @@ impl TryFrom<toml::Value> for ThemeColor {
             }
             other => {
                 return Err(format!(
-                    "a theme color is \"#rrggbb\" or {{ light = \"#rrggbb\", dark = \"#rrggbb\" }}, not a {}",
-                    other.type_str()
+                    "a theme color is \"#rrggbb\" or {{ light = \"#rrggbb\", dark = \"#rrggbb\" }}, not {}",
+                    a_type(&other)
                 ));
             }
         };
@@ -151,6 +162,18 @@ impl TryFrom<toml::Value> for ThemeColor {
         }
         Ok(ThemeColor { light, dark })
     }
+}
+
+/// A TOML value's type with its article, for an error: `an integer`,
+/// `a table`.
+fn a_type(value: &toml::Value) -> String {
+    let name = value.type_str();
+    let article = if name.starts_with(['a', 'e', 'i', 'o', 'u']) {
+        "an"
+    } else {
+        "a"
+    };
+    format!("{article} {name}")
 }
 
 /// `#rrggbb`, six hex digits after the `#`.
@@ -276,6 +299,86 @@ pub struct ExternalRelation {
     pub title: String,
     #[serde(default)]
     pub technology: Option<String>,
+}
+
+/// `[conform]`: the declared architectures and the exceptions to them.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
+pub struct ConformConfig {
+    #[serde(default)]
+    pub architecture: Vec<Architecture>,
+    /// Top-level rather than under an architecture, so where an entry is
+    /// pasted in the file cannot decide what it excuses.
+    #[serde(default)]
+    pub allow: Vec<Allow>,
+}
+
+/// One `[[conform.architecture]]`: groups of elements and the layers they
+/// sit in. Ids are written as the model spells them or as LikeC4 does
+/// (`-` as `_`); both resolve.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Architecture {
+    pub name: String,
+    /// The element whose children are the architecture's members; the
+    /// surveyed crates when absent.
+    #[serde(default)]
+    pub within: Option<String>,
+    /// Top layer first. A group may use only groups in lower layers.
+    pub layers: Vec<Layer>,
+    /// Group name to its members. A member stands for itself and
+    /// everything under it.
+    pub groups: BTreeMap<String, Vec<String>>,
+    /// Members left out of the rules: never checked, and a path through
+    /// one is not followed.
+    #[serde(default)]
+    pub exempt: Vec<String>,
+}
+
+/// One entry of `layers`: a group name, or an array of names that share
+/// the layer and may not use each other. Parsed by hand, as
+/// [`ThemeColor`] is, so a mistake names the value.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(try_from = "toml::Value")]
+pub struct Layer(pub Vec<String>);
+
+impl TryFrom<toml::Value> for Layer {
+    type Error = String;
+
+    fn try_from(value: toml::Value) -> std::result::Result<Self, String> {
+        let shape = |other: &toml::Value| {
+            format!(
+                "a layer is a group name or an array of them, not {}",
+                a_type(other)
+            )
+        };
+        match value {
+            toml::Value::String(group) => Ok(Layer(vec![group])),
+            toml::Value::Array(items) if !items.is_empty() => items
+                .into_iter()
+                .map(|item| match item {
+                    toml::Value::String(group) => Ok(group),
+                    other => Err(shape(&other)),
+                })
+                .collect::<std::result::Result<_, _>>()
+                .map(Layer),
+            toml::Value::Array(_) => Err("a layer array names at least one group".to_string()),
+            other => Err(shape(&other)),
+        }
+    }
+}
+
+/// One `[[conform.allow]]`: a recorded exception to an architecture's
+/// rules, for the edges from under `from` to under `to`.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Allow {
+    /// The `name` of the architecture whose rule this excuses.
+    pub architecture: String,
+    pub from: String,
+    pub to: String,
+    /// Why the edge stays; an empty reason is refused.
+    pub reason: String,
 }
 
 /// Parsing alone: the pin's place and shape are checked by the loaders,
@@ -537,7 +640,7 @@ technology = "stdio"
     fn an_unknown_entry_lists_asbuilts_tables_then_the_front_ends() {
         assert_eq!(
             unknown("[rsut]\n").2,
-            "asbuilt = \"X.Y.Z\", [output], [docs], [theme], [[externals]], [rust]"
+            "asbuilt = \"X.Y.Z\", [output], [docs], [theme], [[externals]], [conform], [rust]"
         );
     }
 
@@ -703,6 +806,18 @@ technology = "stdio"
     }
 
     #[test]
+    fn a_type_takes_an_before_a_vowel_and_a_before_a_consonant() {
+        assert_eq!(
+            [
+                toml::Value::Integer(1),
+                toml::Value::Table(Default::default())
+            ]
+            .map(|v| a_type(&v)),
+            ["an integer", "a table"]
+        );
+    }
+
+    #[test]
     fn an_unknown_key_in_a_theme_color_is_rejected_naming_it() {
         let err = theme_error("{ light = \"#f0a884\", drak = \"#b5673f\" }");
         assert!(err.contains("unknown key \"drak\""), "{err}");
@@ -717,12 +832,12 @@ technology = "stdio"
     #[test]
     fn a_theme_color_of_another_type_is_rejected_naming_the_type() {
         assert!(
-            theme_error("3").contains("not a integer"),
+            theme_error("3").contains("not an integer"),
             "{}",
             theme_error("3")
         );
         let err = theme_error("{ light = 3 }");
-        assert!(err.contains("light is a integer"), "{err}");
+        assert!(err.contains("light is an integer"), "{err}");
     }
 
     #[test]

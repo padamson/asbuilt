@@ -1,8 +1,8 @@
 # asbuilt.toml
 
 Optional, at the repository root. Every key has a default; an unknown key
-inside `[output]`, `[docs]`, `[rust]`, an `[[externals]]` entry, or a
-`[theme]` color table is an error naming the file, and so is a
+inside `[output]`, `[docs]`, `[rust]`, `[conform]`, an `[[externals]]`
+entry, or a `[theme]` color table is an error naming the file, and so is a
 top-level entry asbuilt does not read (`[rsut]`, `[[external]]` for
 `[[externals]]`, or a key such as `title` outside `[docs]`).
 
@@ -90,3 +90,67 @@ reports drift until you do. A key naming a kind the model does not have
 fails the survey with the kinds it does have; a color that is not
 `#rrggbb`, a table without `light`, or an unknown key in the table fails
 the config with the key or value named.
+
+## Architecture rules
+
+`[conform]` declares the architecture `asbuilt conform` holds the code
+to. Nothing else reads it: the emitted model is the same with it and
+without it. Both arrive in 0.5.0; an earlier release rejects `[conform]`
+as a top-level table it does not read, so pin 0.5.0 or later first.
+
+```toml
+[[conform.architecture]]
+name   = "core"                     # named by exceptions and in each violation
+within = "my_core"                  # its children are the members; omit for the surveyed crates
+layers = [["front", "drift"], "derive", "data", "base"]   # top first; an array is one layer
+exempt = ["my_core.util"]           # members the rules leave out
+
+[conform.architecture.groups]
+front  = ["my_core.frontend"]
+drift  = ["my_core.check", "my_core.read"]
+derive = ["my_core.emit", "my_core.theme"]
+data   = ["my_core.config", "my_core.model"]
+base   = ["my_core.error"]
+
+[[conform.allow]]
+architecture = "core"               # the architecture whose rule this excuses
+from   = "my_core.model.legacy"     # by prefix: the element and everything under it
+to     = "my_core.emit"
+reason = "the v1 import path; removed with the v1 API"
+```
+
+A group may use only groups in lower layers, and groups listed together
+in one layer may not use each other; members of one group may use each
+other. Each group and `exempt` entry names a member, and a member
+stands for itself and everything under it, so a new module joins its
+parent's group with no config change (`a.b` holds `a.b.c`, not `a.bc`). Ids are written as the model spells them or as
+LikeC4 does (`-` as `_`).
+
+The scope is every surveyed crate (`extra_manifests` included) without
+`within`, or the children of the element `within` names. Every member
+of the scope must be in a group or under `exempt`, so a new crate (or a
+new module, under `within`) fails `conform` until it is placed, and so
+does a group or `exempt` entry that names no element. A `tests` or
+`examples` element is in no scope: it needs no group, and a relation
+from one is never a violation. Edges to `[[externals]]` are not
+checked. An `exempt` member is not checked either, and a path through
+it is not followed: rules apply to each relation on its own.
+
+Exit 2 (the config cannot be checked) for the following. The ones that
+need no model (layers against groups, names, and exceptions) are checked
+whenever `asbuilt.toml` is read, so they fail `survey` and `check` as
+well: a group `layers` names but
+`groups` does not declare, a group in no layer or in two, an id in two
+groups (or in a group and `exempt`) or under another entry's member, an
+entry that is not a member (a module of a crate, without `within`; a
+grandchild of `within`; a `tests` element), a `within` naming no element, and two
+architectures with one `name`.
+
+`[[conform.allow]]` is a top-level array, so an entry pasted anywhere in
+the file belongs to the architecture it names. It suppresses that
+architecture's violations whose ends are under its `from` and `to`, and
+`conform` lists each edge it excused on every run. An exception that
+excuses nothing fails the run, so fixing the code retires it. An empty
+`reason`, or an `architecture` the file does not declare, is exit 2.
+When `conform` finds violations it prints an entry for each with `reason
+= ""`, ready to paste; it never edits `asbuilt.toml` itself.

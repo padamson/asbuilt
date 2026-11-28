@@ -1,9 +1,9 @@
 ---
 name: asbuilt
-description: Use when a repo has an `asbuilt.toml` or a `docs/architecture/model.c4`, when `asbuilt check` fails in a pre-commit hook or CI, or when asked to draw, update, or explain a code base's architecture with LikeC4. Covers survey, check, externals and theme config, curated views, the documentation tree, and what the model does and does not record.
+description: Use when a repo has an `asbuilt.toml` or a `docs/architecture/model.c4`, when `asbuilt check` or `asbuilt conform` fails in a pre-commit hook or CI, or when asked to draw, update, or explain a code base's architecture with LikeC4. Covers survey, check, conform and its architecture rules, externals and theme config, curated views, the documentation tree, and what the model does and does not record.
 license: MIT OR Apache-2.0
 metadata:
-  version: "0.5.29"
+  version: "0.6.0"
 ---
 
 # asbuilt
@@ -22,7 +22,8 @@ saying so.
 
 - The repo has an `asbuilt.toml` at its root, or a committed
   `docs/architecture/model.c4`.
-- A pre-commit hook or CI step running `asbuilt check` is red.
+- A pre-commit hook or CI step running `asbuilt check` or `asbuilt
+  conform` is red.
 - You are asked to draw, update, or explain the architecture of a Rust
   code base.
 
@@ -89,9 +90,25 @@ resolved (`conn.send()` records nothing), and `#[cfg(test)]` items are
 skipped. A module that reaches another only through those is missing
 its edge; the fix is in asbuilt, not in a hand-written overlay.
 
+## Architecture rules
+
+`asbuilt conform` (0.5.0 and later) holds the code to an architecture
+declared under `[conform]` in `asbuilt.toml`; an earlier release rejects
+the table, so check `asbuilt --version` and the pin before adding one.
+The table declares groups of crates or modules in layers, where a group
+may use only the groups below it. `conform` exits 1 on a
+relation that points up (or between groups sharing a layer), naming the
+edge, its groups, and the items behind it, and on a crate or module in
+no group. A red `conform` is fixed in the code, or by moving the member
+to the group it belongs in, or by a `[[conform.allow]]` with a `reason`
+someone can defend; `conform` prints one to paste for each violation,
+with an empty `reason` that fails until it is written. Never write a
+reason you do not know; ask. `check` and `conform` are separate gates:
+the model can match the code while the code breaks the architecture.
+
 ## Commands
 
-`survey` and `check` need only cargo. `validate`, `export json`,
+`survey`, `check`, and `conform` need only cargo. `validate`, `export json`,
 `render`, and `docs` shell out to `npx likec4` at the release the CLI pins, and `render` and
 `docs` also need Graphviz `dot` (`docs --no-render` reuses rendered
 SVGs and needs neither). `asbuilt docs` writes a static HTML tree

@@ -8,6 +8,7 @@ config from somewhere other than `<root>/asbuilt.toml`.
 |---|---|---|
 | `asbuilt survey [root] [-o PATH]` | writes the model at the configured path, or at `-o` (relative to the root); creates parent directories; prints nothing on success | cargo |
 | `asbuilt check [root] [--format text\|json]` | surveys in memory and compares with the committed model; when current, prints `<model> is current`; on drift, prints the unified diff on stdout and on stderr what changed (`+ module app.store`, `- app.client -[calls]-> app.server`, `~ crate app: description`) then the verdict; `--format json` (the default is `text`) puts all of it in one object on stdout (see "check's JSON") | cargo |
+| `asbuilt conform [root] [--format text\|json]` (0.5.0 and later) | surveys in memory and checks the code against each architecture under `[conform]` in `asbuilt.toml` (see "What `conform` reports"); reads no committed model, so a stale one is `check`'s to report | cargo |
 | `asbuilt validate [root]` | `likec4 validate` over the model directory, which also checks curated `.c4` files beside the model | Node |
 | `asbuilt export json [root] [-o PATH]` | `likec4 export json`, normalized (the machine-specific `links[].relative` removed), to `<model dir>/model.json` by default | Node |
 | `asbuilt render [root] [-o DIR]` | `likec4 gen dot` then `dot -Tsvg`, one SVG per view with its `.dot` beside it, into `<model dir>/views` by default; see "What `render` replaces" | Node, Graphviz |
@@ -54,6 +55,76 @@ changed (an element's `kind`, `title`, `description`, `technology`,
 changed relation's `names` are those its label `gained` and `lost`;
 both are empty when it was only reordered or a name repeated. Ids are as
 the `.c4` file writes them.
+
+## What `conform` reports
+
+`conform` checks each relation the survey finds against the layers of
+each declared architecture (`[[conform.architecture]]`, in
+[config.md](config.md)). A relation from a group to one in a higher
+layer, or between two groups listed in one layer, is a violation. Each
+relation is checked on its own: a path through an `exempt` member, or
+through any other group, is not followed. `conform` catches the
+references the model records (a named type, a call, a construction, an
+`impl`, a `use`) and not a value reached through a method chain whose
+type is never named, nor anything in `std`.
+
+As text, each violation is a block on stdout:
+
+```
+service.logic (logic) -> service.api (api)
+  breaks layers in service: logic is below api
+  calls handle
+```
+
+then a line for each element in no group, each group or `exempt` entry
+that names no element, and each exception that excused nothing; then the
+edges each exception excused (also on a clean run, so a new edge under
+an exception's prefixes shows); then, under a `# To accept, paste and
+give each a reason` line, a `[[conform.allow]]` entry per violation with
+`reason = ""`. Each kind comes in that order across every architecture.
+An entry matches by prefix, so one printed for an edge to a crate covers
+the edges to its modules as well. The verdict goes to stderr: `asbuilt: 1 violation of service`,
+counting violations, mapping problems, and stale exceptions together.
+With nothing wrong, stdout is `<root dir> conforms to <architectures>`
+(after any excused edges) and stderr is empty.
+
+`--format json` writes one object on stdout:
+
+```json
+{
+  "conforms": false,
+  "architectures": [
+    {
+      "name": "service",
+      "conforms": false,
+      "violations": [
+        {"rule": "layers", "breach": "upward",
+         "from": "service.logic", "to": "service.api",
+         "from_group": "logic", "to_group": "api",
+         "evidence": [{"source": "relation", "kind": "calls", "items": ["handle"]}]}
+      ],
+      "mapping": {
+        "unplaced": [{"id": "service.cache", "kind": "component", "noun": "module"}],
+        "names_nothing": [{"group": "api", "entry": "service.old"}]
+      },
+      "exceptions": [
+        {"from": "service.store", "to": "service.api", "reason": "the v1 path",
+         "stale": false, "excused": [{"rule": "layers", "…": "a violation, as above"}]}
+      ]
+    }
+  ]
+}
+```
+
+`breach` is `upward` (to a higher layer) or `same_layer`. `evidence` is
+a list so that later sources (a manifest entry) add to it without
+changing the shape; today each entry is a `relation` with its strongest
+`kind` and the `items` that make it. `mapping.unplaced` lists a member
+of the scope in no group (not its children again), with the language's
+noun for its kind; `names_nothing` lists a group entry (`group` is
+`null` for `exempt`) that names no element. An exception is `stale`
+when `excused` is empty, and a stale one fails the run. Ids are as the
+`.c4` file writes them.
 
 ## What `render` replaces
 
@@ -176,12 +247,17 @@ directory above the tree from every page.
   release wrote; see the diff`, and then the verdict), `docs` refused
   because the committed model is stale, or
   `validate` found the model directory invalid (LikeC4's diagnostics on
-  stderr).
+  stderr), or `conform` found a violation, an element in no group, an
+  entry naming nothing, or a stale exception.
 - `2`: anything else: `asbuilt.toml` pinning another release (checked
   before anything runs), no model yet, no `Cargo.toml` at the root, a
   config typo, an externals `from` or a `[theme]` key naming nothing, a
   bin named like a module, `npx` or `dot` missing, `docs` refusing tree
-  files it did not write. The message names the file, id, or directory.
+  files it did not write, `conform` with no `[[conform.architecture]]`
+  or with an architecture it cannot check (a group in no layer or two,
+  an id in two groups or under another group's member, an entry that is
+  not a member of the scope, a `within` naming nothing, an exception with an empty
+  `reason` or naming an undeclared architecture). The message names the file, id, or directory.
 
 ## The pre-commit hook and the CI action
 
@@ -192,15 +268,16 @@ repos:
     rev: v0.4.0
     hooks:
       - id: asbuilt-check
+      - id: asbuilt-conform     # 0.5.0 and later, with a [[conform.architecture]] in asbuilt.toml
 ```
 
-The hook is defined in asbuilt's `.pre-commit-hooks.yaml` and runs the
+The hooks are defined in asbuilt's `.pre-commit-hooks.yaml` and run the
 `asbuilt` on the PATH (`language: system`), so install the release `rev`
 names. Pin that release in `asbuilt.toml` (`asbuilt = "X.Y.Z"`) and a
 contributor on any other one gets the install line instead of a diff;
 the CI action reads the same line, so one edit moves both. Without a pin, a stale model reported right after an upgrade is
 the binary and the committed model disagreeing about the new release's
-output, fixed by `asbuilt survey`. It runs when a `.rs` file, a `Cargo.toml`,
+output, fixed by `asbuilt survey`. `asbuilt-check` runs when a `.rs` file, a `Cargo.toml`,
 `asbuilt.toml`, or anything under `docs/architecture/` changes; a model
 kept elsewhere (`[output] path`) overrides `files:` on the hook:
 
@@ -208,6 +285,9 @@ kept elsewhere (`[output] path`) overrides `files:` on the hook:
       - id: asbuilt-check
         files: (\.rs$|Cargo\.toml$|asbuilt\.toml$|^arch/)
 ```
+
+`asbuilt-conform` (0.5.0 and later) runs on the same files less the
+model directory, since it reads only the code and the config.
 
 In CI, the action installs the pinned release and runs `asbuilt check`:
 
@@ -227,7 +307,8 @@ saying so, and checks no attestation. A newer release on
 crates.io is a notice, never a failure. Run it on every platform the
 code builds on, which proves the survey byte-identical across them. It
 runs one command per step, so `validate` (needs Node) is a second step
-with `command: validate`, not a replacement for `check`. For `render`,
+with `command: validate`, not a replacement for `check`, and so is
+`conform`, with `command: conform`. For `render`,
 and `docs` without `--no-render`, it installs Graphviz when `dot` is
 missing: Graphviz's own package, pinned by checksum, on Ubuntu 24.04
 and 26.04 (amd64); apt on other Linux runners, with a warning, since

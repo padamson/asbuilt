@@ -1,0 +1,20 @@
+# Conforms as committed, and two tests in tests/conform.rs read it in
+# place; any test that adds a wrong-way reference works on a copy.
+
+[[conform.architecture]]
+name = "crates"
+layers = ["web", "service", "domain"]
+
+[conform.architecture.groups]
+web = ["web"]
+service = ["service"]
+domain = ["domain"]
+
+[[conform.architecture]]
+name = "service"
+within = "service"
+layers = ["api", "logic"]
+
+[conform.architecture.groups]
+api = ["service.api"]
+logic = ["service.logic"]

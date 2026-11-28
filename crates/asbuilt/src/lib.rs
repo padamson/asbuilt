@@ -1,6 +1,7 @@
 //! The `asbuilt` CLI crate: `main.rs` parses arguments, and this
-//! library runs the subcommands (`commands`) and every call to the
-//! pinned LikeC4 (`likec4`).
+//! library runs the subcommands (`commands`), renders what `conform`
+//! found (`conform`), and makes every call to the pinned LikeC4
+//! (`likec4`).
 //!
 //! Everything downstream of the model (validation, export, rendering)
 //! is LikeC4's, reached by shelling out to `npx likec4` at one pinned
@@ -13,11 +14,22 @@
 )]
 
 pub mod commands;
+pub mod conform;
 pub mod likec4;
 
 /// The LikeC4 release every `npx likec4` call is pinned to. The emitter
 /// facts in `asbuilt-core` were verified against this version.
 pub const LIKEC4_VERSION: &str = "1.60.0";
+
+/// An element as the JSON reports of `check` and `conform` name one: its
+/// `id`, its `kind`, and the surveyed language's `noun` for that kind.
+pub(crate) fn element_json(
+    id: &str,
+    kind: &str,
+    noun: &dyn Fn(&str) -> String,
+) -> serde_json::Value {
+    serde_json::json!({"id": id, "kind": kind, "noun": noun(kind)})
+}
 
 /// The package spec handed to `npx --yes`, so every call resolves the
 /// same release.

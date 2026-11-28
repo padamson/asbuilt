@@ -1,6 +1,6 @@
 //! The subcommands, as functions that return an exit code, so the binary
-//! is a thin `main` and the tests can drive each path. `survey` and
-//! `check` need no Node; `validate`, `export json` and `render` shell
+//! is a thin `main` and the tests can drive each path. `survey`, `check`
+//! and `conform` need no Node; `validate`, `export json` and `render` shell
 //! out to the pinned LikeC4 (and `render` to Graphviz).
 
 use std::io::{self, Write};
@@ -15,12 +15,16 @@ use asbuilt_core::{
 };
 use asbuilt_rust::RustFrontend;
 
+use crate::element_json;
 use crate::likec4::{self, LikeC4Error};
 
 pub const EXIT_OK: i32 = 0;
 /// The committed model no longer matches a fresh survey, or LikeC4
 /// rejects the model directory.
 pub const EXIT_DRIFT: i32 = 1;
+/// The code breaks a rule of a declared architecture; the same code as
+/// [`EXIT_DRIFT`], named for what `conform` reports.
+pub const EXIT_VIOLATION: i32 = EXIT_DRIFT;
 /// Anything else that went wrong.
 pub const EXIT_ERROR: i32 = 2;
 
@@ -51,6 +55,19 @@ pub enum CliError {
     )]
     OutputNotOurs { path: PathBuf },
 
+    #[error(
+        "{path} declares no architecture; add a [[conform.architecture]] table for `asbuilt conform` to check"
+    )]
+    NoArchitecture { path: PathBuf },
+
+    /// A `[conform]` that cannot be checked, with the file it is in.
+    #[error("{path}: {source}")]
+    Conform {
+        path: PathBuf,
+        #[source]
+        source: Box<asbuilt_core::Error>,
+    },
+
     #[error(transparent)]
     LikeC4(#[from] LikeC4Error),
 }
@@ -61,6 +78,12 @@ pub enum CliError {
 fn load_config(root: &Path, config_path: Option<&Path>) -> Result<Config, CliError> {
     let config = Config::load_for(root, config_path, env!("CARGO_PKG_VERSION"))?;
     config.check_tables(&[RustFrontend.name()])?;
+    if let Some(conform) = &config.conform {
+        conform.validate().map_err(|source| CliError::Conform {
+            path: config.file_path(),
+            source: Box::new(source),
+        })?;
+    }
     Ok(config)
 }
 
@@ -82,6 +105,15 @@ fn canonical_root(root: &Path) -> Result<PathBuf, CliError> {
     })?;
     let text = canonical.to_string_lossy();
     Ok(PathBuf::from(text.strip_prefix(r"\\?\").unwrap_or(&text)))
+}
+
+/// The root directory's own name, for a title or a verdict; `asbuilt` for
+/// a root with none (`/`).
+fn root_name(root: &Path) -> Result<String, CliError> {
+    Ok(canonical_root(root)?
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "asbuilt".to_string()))
 }
 
 /// Canonicalize the deepest ancestor of `path` that exists and re-append
@@ -333,7 +365,54 @@ pub fn check(
     Ok(code)
 }
 
-/// How `check` reports.
+/// Survey in memory and check the fresh model against each architecture
+/// under `[conform]`. The committed model is not read: a stale one is
+/// `check`'s to report. As text: the violations, exceptions and
+/// paste-ready entries on `out` and the verdict on `err`, or a line on
+/// `out` saying the root conforms. As JSON: one object on `out`. Exit 1
+/// when anything breaks a rule, 2 when the config cannot be checked.
+pub fn conform(
+    root: &Path,
+    config_path: Option<&Path>,
+    format: Format,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> Result<i32, CliError> {
+    let config = load_config(root, config_path)?;
+    let Some(declared) = config
+        .conform
+        .as_ref()
+        .filter(|conform| !conform.architecture.is_empty())
+    else {
+        return Err(CliError::NoArchitecture {
+            path: config.file_path(),
+        });
+    };
+    let model = survey_model(root, &config)?;
+    let report = asbuilt_core::conform(&model, declared).map_err(|source| CliError::Conform {
+        path: config.file_path(),
+        source: Box::new(source),
+    })?;
+    let detected = detected(root);
+    let noun = |kind: &str| noun(&detected, kind);
+    match format {
+        Format::Json => {
+            let _ = writeln!(out, "{:#}", crate::conform::json(&report, &noun));
+        }
+        Format::Text => {
+            let text = crate::conform::text(&report, &root_name(root)?, &noun);
+            let _ = write!(out, "{}", text.out);
+            let _ = write!(err, "{}", text.err);
+        }
+    }
+    Ok(if report.conforms() {
+        EXIT_OK
+    } else {
+        EXIT_VIOLATION
+    })
+}
+
+/// How `check` and `conform` report.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Format {
     /// On drift, the diff on stdout and what changed with the verdict on
@@ -376,7 +455,7 @@ fn report(
 /// relation's `"names"` are those its label `"gained"` and `"lost"`.
 fn change_json(change: &Change, noun: &dyn Fn(&str) -> String) -> serde_json::Value {
     use serde_json::json;
-    let element = |id: &str, kind: &str| json!({"id": id, "kind": kind, "noun": noun(kind)});
+    let element = |id: &str, kind: &str| element_json(id, kind, noun);
     let relation = |from: &str, to: &str, kind: &str| json!({"from": from, "to": to, "kind": kind});
     match change {
         Change::ElementAdded { id, kind } => {
@@ -770,10 +849,7 @@ pub fn docs(root: &Path, args: &DocsArgs<'_>, err: &mut dyn Write) -> Result<i32
     if !no_render {
         likec4::render(&model_dir, &svg_dir)?;
     }
-    let root_name = canonical_root(root)?
-        .file_name()
-        .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_else(|| "asbuilt".to_string());
+    let root_name = root_name(root)?;
     let flag_or_config = |flag: Option<&str>, configured: &Option<String>| {
         flag.map(str::to_string).or_else(|| configured.clone())
     };

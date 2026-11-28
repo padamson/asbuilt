@@ -223,6 +223,7 @@ jobs:
           cargo build --locked --release -p asbuilt --target ${{ matrix.target }}
           ./target/${{ matrix.target }}/release/asbuilt --version
           ./target/${{ matrix.target }}/release/asbuilt check
+          ./target/${{ matrix.target }}/release/asbuilt conform
 
   # The published action (action.yml), run from this checkout against a
   # release that exists. 0.2.0 exercises every install path: an attested
