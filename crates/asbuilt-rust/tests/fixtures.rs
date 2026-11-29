@@ -7,7 +7,9 @@
 
 use std::path::{Path, PathBuf};
 
-use asbuilt_core::model::{Element, Model, Relation, RelationKind, sanitize_id};
+use asbuilt_core::model::{
+    Dependency, DependencyTable, Element, Model, Relation, RelationKind, sanitize_id,
+};
 use asbuilt_core::{Config, EmitOptions, emit};
 use asbuilt_core::{Written, WrittenElement, WrittenRelation};
 use asbuilt_rust::{RustConfig, RustFrontend, analyze};
@@ -421,6 +423,104 @@ fn a_bin_named_like_its_crate_beside_a_lib_is_still_a_bin_component() {
     let (model, _) = survey("targets");
     assert_eq!(element(&model, "tool.tool").tags, ["bin"]);
     assert_eq!(relation(&model, "tool.tool", "tool.api").items, ["call"]);
+}
+
+// dependencies
+
+/// The dependency `from` declares on `package`, in any table.
+fn declared<'a>(model: &'a Model, from: &str, package: &str) -> Vec<&'a Dependency> {
+    model
+        .dependencies
+        .iter()
+        .filter(|d| d.from == id(from) && d.package == package)
+        .collect()
+}
+
+#[test]
+fn a_path_dependency_on_a_surveyed_crate_names_its_element() {
+    let (model, _) = survey("dependencies");
+    let elements: Vec<_> = declared(&model, "app", "core-lib")
+        .iter()
+        .map(|d| d.element.clone())
+        .collect();
+    assert_eq!(elements, [Some(id("core_lib"))]);
+}
+
+#[test]
+fn a_path_dependency_through_the_workspace_table_names_its_element() {
+    let (model, _) = survey("dependencies");
+    let elements: Vec<_> = declared(&model, "tool", "core-lib")
+        .iter()
+        .map(|d| d.element.clone())
+        .collect();
+    assert_eq!(elements, [Some(id("core_lib"))]);
+}
+
+#[test]
+fn a_registry_dependency_named_like_a_surveyed_crate_names_no_element() {
+    let (model, _) = survey("dependencies");
+    let elements: Vec<_> = declared(&model, "tool", "gen")
+        .iter()
+        .map(|d| d.element.clone())
+        .collect();
+    assert_eq!(elements, [None]);
+}
+
+#[test]
+fn a_build_dependency_is_kept_with_its_table() {
+    let (model, _) = survey("dependencies");
+    let tables: Vec<_> = declared(&model, "app", "gen")
+        .iter()
+        .map(|d| d.table)
+        .collect();
+    assert_eq!(tables, [DependencyTable::Build]);
+}
+
+#[test]
+fn a_dependency_on_a_package_outside_the_survey_names_no_element() {
+    let (model, _) = survey("dependencies");
+    let elements: Vec<_> = declared(&model, "app", "winapi")
+        .iter()
+        .map(|d| d.element.clone())
+        .collect();
+    assert_eq!(elements, [None]);
+}
+
+#[test]
+fn a_platform_specific_dependency_keeps_its_platform() {
+    let (model, _) = survey("dependencies");
+    let platforms: Vec<_> = declared(&model, "app", "winapi")
+        .iter()
+        .map(|d| d.platform.clone())
+        .collect();
+    assert_eq!(platforms, [Some("cfg(windows)".to_string())]);
+}
+
+#[test]
+fn a_renamed_dependency_is_recorded_by_its_package_name() {
+    let (model, _) = survey("dependencies");
+    assert_eq!(
+        (
+            declared(&model, "app", "serde_json").len(),
+            declared(&model, "app", "json").len()
+        ),
+        (1, 0)
+    );
+}
+
+#[test]
+fn a_dev_dependency_is_not_recorded() {
+    let (model, _) = survey("dependencies");
+    assert_eq!(
+        declared(&model, "app", "tempfile"),
+        Vec::<&Dependency>::new()
+    );
+}
+
+#[test]
+fn the_dependencies_snapshot_is_current() {
+    let (_, text) = survey("dependencies");
+    assert_snapshot("dependencies", &text);
 }
 
 #[test]

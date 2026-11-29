@@ -1,0 +1,10 @@
+[package]
+name = "tool"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+core-lib.workspace = true
+# The published gen, not the member: a registry dependency is never the
+# surveyed crate it shares a name with.
+gen = "0.1"

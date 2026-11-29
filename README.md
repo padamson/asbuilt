@@ -211,6 +211,22 @@ written for an edge to a crate covers that crate's modules too. An exception tha
 fails too, so fixing the code retires it. `--format json` gives the
 same as one object.
 
+Over crates (no `within`), what each `Cargo.toml` declares counts too. A
+`[dependencies]` or `[build-dependencies]` entry on another crate that
+breaks a layer fails before any code uses it, and a group can be held to
+a list of external crates, so a domain stays free of I/O, async
+runtimes, and frameworks:
+
+```toml
+[conform.architecture.externals]   # below the [[conform.architecture]] whose groups it names
+domain = ["thiserror"]             # [] allows none; a group with no entry is not checked
+```
+
+A listed crate that no member declares fails the run, as a stale
+exception does. `[dev-dependencies]` never count, and only direct
+dependencies do: a crate that pulls in `tokio` through another
+dependency is not seen.
+
 It checks each relation on its own, and catches what the model records:
 named types, calls, constructions, `impl`s, and `use`s. A value reached
 through a method chain whose type is never named makes no edge, and

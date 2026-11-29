@@ -1,12 +1,13 @@
-//! Crates and their targets, from `cargo metadata --no-deps --offline`
-//! on the root manifest and on each `[rust] extra_manifests` entry.
-//! `--no-deps` reads manifests only: no resolution, no network, no
-//! lockfile written.
+//! Crates, their targets, and the dependencies they declare, from
+//! `cargo metadata --no-deps --offline` on the root manifest and on each
+//! `[rust] extra_manifests` entry. `--no-deps` reads manifests only: no
+//! resolution, no network, no lockfile written.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use cargo_metadata::{MetadataCommand, Package, TargetKind as CargoTargetKind};
+use asbuilt_core::model::DependencyTable;
+use cargo_metadata::{DependencyKind, MetadataCommand, Package, TargetKind as CargoTargetKind};
 
 use crate::config::RustConfig;
 use crate::error::RustFrontendError;
@@ -26,6 +27,39 @@ pub struct CrateSpec {
     pub manifest_dir: PathBuf,
     /// Sorted by kind then name.
     pub targets: Vec<TargetSpec>,
+    /// Its `[dependencies]` and `[build-dependencies]`, on every
+    /// platform; `[dev-dependencies]` are left out.
+    pub dependencies: Vec<DeclaredDependency>,
+}
+
+/// One entry of a manifest's `[dependencies]` or `[build-dependencies]`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DeclaredDependency {
+    /// The package's own name, not the name a `rename` gives it.
+    pub package: String,
+    /// The directory of a `path` dependency (given directly, or through
+    /// `workspace = true`), as cargo reports it.
+    pub path: Option<PathBuf>,
+    pub table: DependencyTable,
+    /// `cfg(windows)` or a target triple, for a `[target.'...']` table.
+    pub platform: Option<String>,
+}
+
+impl DeclaredDependency {
+    /// `None` for a dev-dependency, which is never an edge.
+    fn from_cargo(dependency: &cargo_metadata::Dependency) -> Option<Self> {
+        let table = match dependency.kind {
+            DependencyKind::Normal => DependencyTable::Normal,
+            DependencyKind::Build => DependencyTable::Build,
+            _ => return None,
+        };
+        Some(Self {
+            package: dependency.name.clone(),
+            path: dependency.path.clone().map(PathBuf::from),
+            table,
+            platform: dependency.target.as_ref().map(ToString::to_string),
+        })
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -137,6 +171,11 @@ impl CrateSpec {
             manifest_path,
             manifest_dir,
             targets,
+            dependencies: package
+                .dependencies
+                .iter()
+                .filter_map(DeclaredDependency::from_cargo)
+                .collect(),
         }
     }
 }

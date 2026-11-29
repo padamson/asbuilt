@@ -147,7 +147,9 @@ table kept raw for it to parse.'
     conform = component 'conform' {
       description 'The architecture check behind `asbuilt conform`: the groups and
 layers declared under `[conform]`, held against the relations a survey
-found. Each relation is checked on its own (a path through another
+found and the dependencies each package declares, and each group\'s
+`externals` list held against the external packages its members
+declare. Each relation is checked on its own (a path through another
 element is not followed), and the result is a [`Report`] of values the
 CLI formats.'
       metadata {
@@ -275,10 +277,10 @@ its own ancestors or descendants.'
       link ../../crates/asbuilt-rust/src/config.rs
     }
     discover = component 'discover' {
-      description 'Crates and their targets, from `cargo metadata --no-deps --offline`
-on the root manifest and on each `[rust] extra_manifests` entry.
-`--no-deps` reads manifests only: no resolution, no network, no
-lockfile written.'
+      description 'Crates, their targets, and the dependencies they declare, from
+`cargo metadata --no-deps --offline` on the root manifest and on each
+`[rust] extra_manifests` entry. `--no-deps` reads manifests only: no
+resolution, no network, no lockfile written.'
       metadata {
         path 'crates/asbuilt-rust/src/discover.rs'
       }
@@ -535,8 +537,8 @@ to know that: every other asset path is relative.'
   asbuilt.commands -[names]-> asbuilt_core.model 'Model, SURVEY_KINDS'
   asbuilt.commands -[constructs]-> asbuilt_core.svg 'ViewSource'
   asbuilt.commands -[names]-> asbuilt_rust 'RustFrontend'
-  asbuilt.conform -[names]-> asbuilt_core.conform 'ArchitectureReport, Breach, Evidence, Exception, MappingProblem, Report, Rule, Violation'
-  asbuilt.conform -[calls]-> asbuilt_core.model 'sanitize_id'
+  asbuilt.conform -[names]-> asbuilt_core.conform 'ArchitectureReport, Breach, Evidence, Exception, ExternalViolation, MappingProblem, Report, Rule, Violation'
+  asbuilt.conform -[calls]-> asbuilt_core.model 'DependencyTable, sanitize_id'
   asbuilt.likec4 -[uses]-> graphviz 'renders with'
   asbuilt.likec4 -[uses]-> likec4 'runs'
   asbuilt.tests -[constructs]-> asbuilt.commands 'CliError, Format, commands, conform'
@@ -548,7 +550,7 @@ to know that: every other asset path is relative.'
   asbuilt_core.config -[constructs]-> asbuilt_core.error 'Error, Result'
   asbuilt_core.conform -[names]-> asbuilt_core.config 'Allow, Architecture, ConformConfig'
   asbuilt_core.conform -[constructs]-> asbuilt_core.error 'Error, LayerProblem, Result'
-  asbuilt_core.conform -[calls]-> asbuilt_core.model 'Element, ElementKind, Id, Model, Relation, RelationKind, is_lineal, sanitize_segment'
+  asbuilt_core.conform -[calls]-> asbuilt_core.model 'Dependency, DependencyTable, Element, ElementKind, Id, Model, Relation, RelationKind, is_lineal, sanitize_segment'
   asbuilt_core.docs -[names]-> asbuilt_core.config 'ColorScheme, ThemeColor'
   asbuilt_core.docs -[calls]-> asbuilt_core.emit 'children_of, link_encode, view_ids'
   asbuilt_core.docs -[calls]-> asbuilt_core.model 'Element, ElementKind, Id, Model, Relation, RelationKind, SURVEY_KINDS, dotted, sanitize_id'
@@ -572,13 +574,14 @@ to know that: every other asset path is relative.'
   asbuilt_rust -[names]-> asbuilt_core.config 'Config'
   asbuilt_rust -[constructs]-> asbuilt_core.error 'Error, Result'
   asbuilt_rust -[implements]-> asbuilt_core.frontend 'Frontend'
-  asbuilt_rust -[constructs]-> asbuilt_core.model 'Element, ElementKind, Id, Model'
+  asbuilt_rust -[constructs]-> asbuilt_core.model 'Dependency, Element, ElementKind, Id, Model'
   asbuilt_rust.aggregate -[constructs]-> asbuilt_core.model 'Id, Relation, RelationKind, is_lineal'
   asbuilt_rust.aggregate -[constructs]-> asbuilt_rust.resolve 'Location, ResolveTree, TargetKey, TargetRole, resolve'
   asbuilt_rust.aggregate -[names]-> asbuilt_rust.visit 'ModuleFacts'
   asbuilt_rust.aggregate -[names]-> asbuilt_rust.walk 'ModulePath'
   asbuilt_rust.config -[names]-> asbuilt_core.config 'Config'
   asbuilt_rust.config -[names]-> asbuilt_core.error 'Result'
+  asbuilt_rust.discover -[names]-> asbuilt_core.model 'DependencyTable'
   asbuilt_rust.discover -[names]-> asbuilt_rust.config 'RustConfig'
   asbuilt_rust.discover -[constructs]-> asbuilt_rust.error 'RustFrontendError'
   asbuilt_rust.discover -[uses]-> cargo 'runs'
@@ -587,7 +590,7 @@ to know that: every other asset path is relative.'
   asbuilt_rust.tests -[calls]-> asbuilt_core.config 'Config'
   asbuilt_rust.tests -[calls]-> asbuilt_core.emit 'emit'
   asbuilt_rust.tests -[calls]-> asbuilt_core.frontend 'survey'
-  asbuilt_rust.tests -[calls]-> asbuilt_core.model 'Element, ElementKind, Model, Relation, RelationKind, sanitize_id'
+  asbuilt_rust.tests -[calls]-> asbuilt_core.model 'Dependency, DependencyTable, Element, ElementKind, Model, Relation, RelationKind, sanitize_id'
   asbuilt_rust.tests -[calls]-> asbuilt_core.read 'read'
   asbuilt_rust.tests -[constructs]-> asbuilt_rust.config 'RustConfig'
   asbuilt_rust.tests -[calls]-> asbuilt_rust.discover 'TECHNOLOGY_BINARY, TECHNOLOGY_EXAMPLES, TECHNOLOGY_LIBRARY, TECHNOLOGY_LIBRARY_AND_BINARY, TECHNOLOGY_PROC_MACRO, TECHNOLOGY_PROC_MACRO_AND_BINARY, TECHNOLOGY_TESTS, TargetKind, discover'

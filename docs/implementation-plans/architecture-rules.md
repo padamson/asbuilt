@@ -20,7 +20,7 @@ accepted.
 **Status:** Accepted with ADR 0001: rules over groups are the config
 surface, with patterns as presets that expand to them, and the model's
 relations are the evidence, with the manifest as a second source where the
-groups hold crates. Slice 1 is built.
+groups hold crates. Slices 1 and 3 are built.
 
 ---
 
@@ -433,7 +433,7 @@ reason  = "..."
 
 ### Slice 3: what `Cargo.toml` declares
 
-**Status:** Not Started
+**Status:** Completed
 
 **User Value:** Between crates, a declared dependency that breaks a rule
 fails before any code uses it, and a group of crates can be held to a
@@ -446,37 +446,37 @@ domain = ["thiserror"]
 ```
 
 **Acceptance Criteria:**
-- [ ] Where a group's members are crates, a `[dependencies]` or `[build-dependencies]` entry (on any platform) on another surveyed crate is an edge: one that breaks a rule is a violation even when no relation backs it, with `evidence` of `source` `manifest` naming the table and the dependency (the roadmap's `conform_fails_on_a_declared_dependency_no_code_uses`)
-- [ ] A relation and a manifest entry for the same pair make one violation with two pieces of evidence
-- [ ] A crate in a group with an `externals` entry that declares an external crate not in the list is a violation naming the crate, the package, and the table (the roadmap's `conform_fails_on_an_external_crate_not_in_the_list`)
-- [ ] A group with no `externals` entry is not checked for external crates; an empty list forbids every one
-- [ ] A list entry that names no dependency of any member is a violation, as a stale exception is
-- [ ] A `[dev-dependencies]` entry is never an edge and never a violation
-- [ ] An `externals` entry for a group whose members are modules is a config error (a manifest belongs to a crate), and manifest evidence is never attributed to a module
-- [ ] asbuilt's own crate architecture lists `asbuilt-core`'s five (`pulldown-cmark`, `serde`, `similar`, `thiserror`, and `toml`) and conforms
+- [x] Where a group's members are crates, a `[dependencies]` or `[build-dependencies]` entry (on any platform) on another surveyed crate is an edge: one that breaks a rule is a violation even when no relation backs it, with `evidence` of `source` `manifest` naming the table, the package, and the platform (the roadmap's `conform_fails_on_a_declared_dependency_no_code_uses`)
+- [x] A relation and a manifest entry for the same pair of crates make one violation with two pieces of evidence: the entry is evidence on each relation between the two crates that breaks the rule (a relation from a module of one to the other included), and a violation of its own only when no relation backs it
+- [x] A crate in a group with an `externals` entry that declares an external crate not in the list is a violation naming the crate, the package, and the table (the roadmap's `conform_fails_on_an_external_crate_not_in_the_list`)
+- [x] A group with no `externals` entry is not checked for external crates; an empty list forbids every one
+- [x] A list entry that names no dependency of any member fails the run, as a stale exception does (`mapping.unused_externals`)
+- [x] A `[dev-dependencies]` entry is never an edge and never a violation
+- [x] An `externals` table in an architecture with `within` is a config error (its members are modules, and a manifest belongs to a crate), and so is an entry for an undeclared group; manifest evidence is never attributed to a module
+- [x] asbuilt's own crate architecture lists `asbuilt-core`'s five (`pulldown-cmark`, `serde`, `similar`, `thiserror`, and `toml`) and conforms
 
 **Core Library Implementation:**
-- [ ] `model.rs`: `Model::dependencies: Vec<Dependency>`, each with `from: Id`, `to: DependencyTarget` (`Element(Id)` for a surveyed crate, `External(String)` for any other package, by name), `table` (`Normal` or `Build`), and `platform: Option<String>`; `normalize` sorts and deduplicates them and `merge` appends them
-- [ ] `emit.rs` untouched; a test holds that a model with dependencies emits the same text as one without
-- [ ] `conform.rs`: manifest edges beside relation edges for crate members, and the allowlist check
+- [x] `model.rs`: `Model::dependencies: Vec<Dependency>`, each with `from: Id`, `package` (the name its own manifest gives it), `element: Option<Id>` (the surveyed crate, `None` for any other package), `table` (`DependencyTable::Normal` or `Build`), and `platform: Option<String>`; `normalize` sorts and deduplicates them and `merge` appends them
+- [x] `emit.rs` untouched; a test holds that a model with dependencies emits the same text as one without
+- [x] `conform.rs`: manifest edges beside relation edges for crate members, and the allowlist check
 
 **Rust front-end (`asbuilt-rust`):**
-- [ ] `discover.rs`: keep each package's declared dependencies from the `cargo metadata --no-deps --offline` call it already makes; drop `Development`
-- [ ] Record the package name, not a `rename` (which changes the `use` path, not the package)
-- [ ] Fixture tests in `tests/fixtures/`: a path dependency, a build dependency, a platform-specific dependency, a renamed dependency, and a dev dependency, asserting the dependency list
+- [x] `discover.rs`: keep each package's declared dependencies from the `cargo metadata --no-deps --offline` call it already makes; drop `Development`
+- [x] Record the package name, not a `rename` (which changes the `use` path, not the package)
+- [x] Fixture tests in `tests/fixtures/dependencies/`: a path dependency, a build dependency, a platform-specific dependency, a renamed dependency, and a dev dependency, asserting the dependency list
 
 **Library Unit Tests:**
-- [ ] Manifest-only and relation-only evidence each produce the violation; both together produce one violation with two pieces of evidence
-- [ ] An allowed, a forbidden, and a stale `externals` entry; the empty list; the key absent; the module-group config error
+- [x] Manifest-only and relation-only evidence each produce the violation; both together produce one violation with two pieces of evidence
+- [x] An allowed, a forbidden, and a stale `externals` entry; the empty list; the key absent; the module-group config error
 
 **CLI Implementation:**
-- [ ] Manifest evidence in a violation's text, and the external violation's text and JSON form (`rule` of `externals` with the package and table)
+- [x] Manifest evidence in a violation's text (by its `Cargo.toml` table, `[target.'cfg(unix)'.dependencies]` for one platform), and the external violation's text and JSON form (`rule` of `externals` with the crate, its group, the package, and the manifest evidence), with no paste-ready exception
 
 **CLI Integration Tests:**
-- [ ] The conform fixture with a wrong-way dependency declared and not used, and with an external crate added to its innermost crate
+- [x] The conform fixture with a wrong-way dependency declared and not used, and with an external crate added to its innermost crate
 
 **Documentation:**
-- [ ] `config.md`, `cli.md`, CHANGELOG
+- [x] `config.md`, `cli.md`, CHANGELOG
 
 **Notes:**
 - Only direct dependencies count. "The domain pulls in tokio through a crate it uses" needs the resolved graph, which this design rules out; the allowlist is where that judgment is made instead.
@@ -615,7 +615,7 @@ them.
 | Research and ADR | Must Have | None | Items 1 to 4 done and ADR 0001 accepted; item 5 after `roadmap-now-wasm-graphviz` |
 | Slice 1: groups in layers | Must Have | Research and ADR | Completed |
 | Slice 2: cycles, as a finding | Must Have | Slice 1 | Not Started |
-| Slice 3: what `Cargo.toml` declares | Must Have | Slice 1 | Not Started |
+| Slice 3: what `Cargo.toml` declares | Must Have | Slice 1 | Completed |
 | Slice 4: a view per architecture | Should Have | Slice 1 (slice 2 for marked cycles) | Not Started |
 | Slice 5: the other rules, and presets | Nice to Have | Slice 1 | Not Started |
 | Later: a drawn hexagon | Nice to Have | Slices 4 and 5 | Not Started |
@@ -659,6 +659,9 @@ complete when ALL of the following are true:
 
 - Slice 1: the six groups for `asbuilt-core` held as written, with a
   seventh, `rules`, in the top layer for the new `conform` module.
+- Slice 3: `cargo metadata --no-deps --offline` reports a registry
+  dependency's name, table, and platform without the index, so the
+  manifest needs no lockfile and no network, as the survey already did.
 
 ### Challenges Encountered
 
@@ -670,6 +673,14 @@ complete when ALL of the following are true:
   `within` is that member.
 
 ### Adjustments Made to Plan
+
+- Slice 3: Cargo requires a declaration for every crate a relation
+  reaches, so a manifest entry as a violation of its own would report
+  every wrong-way relation between crates twice. A `[dependencies]`
+  entry rides as evidence on the relations between the same two crates,
+  and an exception that excuses those relations covers it. A
+  `[build-dependencies]` entry is always a violation of its own: the
+  survey reads no build script, so no relation can stand for it.
 
 - 2026-11-10, second pass: rules over groups replace patterns as the
   config surface, and patterns become presets that expand to them;

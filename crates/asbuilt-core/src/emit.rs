@@ -393,6 +393,19 @@ mod tests {
     }
 
     #[test]
+    fn declared_dependencies_do_not_change_the_emitted_model() {
+        let mut declaring = sample();
+        declaring.dependencies = vec![crate::model::Dependency {
+            from: id("app"),
+            package: "serde".into(),
+            element: None,
+            table: crate::model::DependencyTable::Normal,
+            platform: Some("cfg(unix)".into()),
+        }];
+        assert_eq!(emit(&declaring, &options()), emit(&sample(), &options()));
+    }
+
+    #[test]
     fn the_header_is_the_first_line() {
         let text = emit(&sample(), &options());
         assert_eq!(text.lines().next(), Some(HEADER));

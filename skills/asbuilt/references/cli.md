@@ -66,7 +66,10 @@ relation is checked on its own: a path through an `exempt` member, or
 through any other group, is not followed. `conform` catches the
 references the model records (a named type, a call, a construction, an
 `impl`, a `use`) and not a value reached through a method chain whose
-type is never named, nor anything in `std`.
+type is never named, nor anything in `std`. Where the members are crates
+it also reads what each `Cargo.toml` declares: a dependency on another
+surveyed crate is an edge, and an external crate off its group's
+`externals` list is a violation.
 
 As text, each violation is a block on stdout:
 
@@ -76,8 +79,24 @@ service.logic (logic) -> service.api (api)
   calls handle
 ```
 
+A violation between crates lists each manifest entry behind it by its
+`Cargo.toml` table (`[dependencies] svc_api`,
+`[target.'cfg(unix)'.build-dependencies] gen`): a `[dependencies]` entry
+under the relation it backs, and an entry no relation backs (every
+build dependency among them) in a violation of its own between the two
+crates.
+An external crate off its group's list is a block of its own, with no
+paste-ready entry (the list is where the decision goes):
+
+```
+svc_domain (domain) -> tokio
+  breaks externals in service: tokio is not on domain's list
+  [dependencies] tokio
+```
+
 then a line for each element in no group, each group or `exempt` entry
-that names no element, and each exception that excused nothing; then the
+that names no element, each `externals` entry no member declares, and
+each exception that excused nothing; then the
 edges each exception excused (also on a clean run, so a new edge under
 an exception's prefixes shows); then, under a `# To accept, paste and
 give each a reason` line, a `[[conform.allow]]` entry per violation with
@@ -101,11 +120,16 @@ With nothing wrong, stdout is `<root dir> conforms to <architectures>`
         {"rule": "layers", "breach": "upward",
          "from": "service.logic", "to": "service.api",
          "from_group": "logic", "to_group": "api",
-         "evidence": [{"source": "relation", "kind": "calls", "items": ["handle"]}]}
+         "evidence": [{"source": "relation", "kind": "calls", "items": ["handle"]}]},
+        {"rule": "externals", "from": "svc_domain", "from_group": "domain",
+         "package": "tokio",
+         "evidence": [{"source": "manifest", "table": "dependencies",
+                       "package": "tokio", "platform": null}]}
       ],
       "mapping": {
         "unplaced": [{"id": "service.cache", "kind": "component", "noun": "module"}],
-        "names_nothing": [{"group": "api", "entry": "service.old"}]
+        "names_nothing": [{"group": "api", "entry": "service.old"}],
+        "unused_externals": [{"group": "domain", "package": "thiserror"}]
       },
       "exceptions": [
         {"from": "service.store", "to": "service.api", "reason": "the v1 path",
@@ -116,13 +140,19 @@ With nothing wrong, stdout is `<root dir> conforms to <architectures>`
 }
 ```
 
-`breach` is `upward` (to a higher layer) or `same_layer`. `evidence` is
-a list so that later sources (a manifest entry) add to it without
-changing the shape; today each entry is a `relation` with its strongest
-`kind` and the `items` that make it. `mapping.unplaced` lists a member
+A violation's `rule` is `layers` or `externals`. A `layers` violation
+has a `breach`, `upward` (to a higher layer) or `same_layer`, and both
+ends with their groups; an `externals` one has the declaring crate, its
+group, and the `package`. Each `evidence` entry is a `relation`, with
+its strongest `kind` and the `items` that make it, or a `manifest`
+entry, with its `table` (`dependencies` or `build-dependencies`), the
+`package` as its own manifest names it, and the `platform` its
+`[target.'...']` table names (`null` for none). Layer violations come
+first, then external ones. `mapping.unplaced` lists a member
 of the scope in no group (not its children again), with the language's
 noun for its kind; `names_nothing` lists a group entry (`group` is
-`null` for `exempt`) that names no element. An exception is `stale`
+`null` for `exempt`) that names no element; `unused_externals` lists an
+`externals` entry that no member of its group declares. An exception is `stale`
 when `excused` is empty, and a stale one fails the run. Ids are as the
 `.c4` file writes them.
 

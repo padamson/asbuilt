@@ -25,8 +25,9 @@ change.
 - `crates/asbuilt-core`: the language-agnostic model, the LikeC4 emitter,
   `asbuilt.toml` parsing, externals, the drift check, and the
   architecture check (`conform`). Never spawns a process.
-- `crates/asbuilt-rust`: the Rust front-end. `cargo metadata` for crates,
-  `syn` for references, pure resolution over an in-memory module tree.
+- `crates/asbuilt-rust`: the Rust front-end. `cargo metadata` for crates
+  and the dependencies they declare, `syn` for references, pure
+  resolution over an in-memory module tree.
 - `crates/asbuilt`: the CLI. The only crate that shells out to `npx likec4`
   (validate, export, render, docs), at the version pinned in its `lib.rs`.
   `docs` writes the documentation tree from `asbuilt_core::docs`, a pure

@@ -1,5 +1,6 @@
 # Conforms as committed, and two tests in tests/conform.rs read it in
-# place; any test that adds a wrong-way reference works on a copy.
+# place; any test that adds a wrong-way reference or dependency works on
+# a copy.
 
 [[conform.architecture]]
 name = "crates"
@@ -9,6 +10,10 @@ layers = ["web", "service", "domain"]
 web = ["web"]
 service = ["service"]
 domain = ["domain"]
+
+# The external crates the domain may declare: thiserror alone.
+[conform.architecture.externals]
+domain = ["thiserror"]
 
 [[conform.architecture]]
 name = "service"

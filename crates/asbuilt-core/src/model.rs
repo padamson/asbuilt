@@ -19,7 +19,37 @@ pub type Id = Vec<String>;
 pub struct Model {
     pub elements: Vec<Element>,
     pub relations: Vec<Relation>,
+    /// What each package's manifest declares it depends on, for
+    /// `asbuilt conform`.
+    pub dependencies: Vec<Dependency>,
     pub deployment: Deployment,
+}
+
+/// One dependency a package's manifest declares: a `[dependencies]` or
+/// `[build-dependencies]` entry, on any platform.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Dependency {
+    /// The declaring package's element.
+    pub from: Id,
+    /// The package depended on, as its own manifest names it (not the
+    /// name a rename gives it in the declaring one).
+    pub package: String,
+    /// The surveyed package's element when the dependency is one;
+    /// `None` for any other package.
+    pub element: Option<Id>,
+    pub table: DependencyTable,
+    /// The platform the entry is limited to (`cfg(windows)`, a target
+    /// triple), as the manifest writes it.
+    pub platform: Option<String>,
+}
+
+/// Which table of a manifest declares a dependency.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum DependencyTable {
+    /// What the package's own code builds against.
+    Normal,
+    /// What only its build script builds against.
+    Build,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -315,10 +345,13 @@ pub fn sanitize_id(id: &[String]) -> String {
 impl Model {
     /// Sort elements by id, merge relations on `(source, target)`
     /// (strongest kind, union of items, first technology), and sort
-    /// them. Every path to the emitter goes through here, so output
-    /// order never depends on discovery order.
+    /// them; sort dependencies and drop repeats. Every path to the
+    /// emitter goes through here, so output order never depends on
+    /// discovery order.
     pub fn normalize(&mut self) {
         self.elements.sort_by(|a, b| a.id.cmp(&b.id));
+        self.dependencies.sort();
+        self.dependencies.dedup();
 
         let mut merged: BTreeMap<(Id, Id), Relation> = BTreeMap::new();
         for rel in self.relations.drain(..) {
@@ -350,6 +383,7 @@ impl Model {
     pub fn merge(&mut self, other: Model) {
         self.elements.extend(other.elements);
         self.relations.extend(other.relations);
+        self.dependencies.extend(other.dependencies);
         self.deployment.nodes.extend(other.deployment.nodes);
         self.deployment.instances.extend(other.deployment.instances);
         self.normalize();
@@ -596,6 +630,52 @@ mod tests {
         let ids: Vec<_> = model.elements.iter().map(|e| dotted(&e.id)).collect();
         assert_eq!(ids, ["a", "b"]);
         assert_eq!(model.relations.len(), 1);
+    }
+
+    fn dependency(from: &str, package: &str, table: DependencyTable) -> Dependency {
+        Dependency {
+            from: id(from),
+            package: package.to_string(),
+            element: None,
+            table,
+            platform: None,
+        }
+    }
+
+    #[test]
+    fn normalize_sorts_dependencies_and_drops_repeats() {
+        let mut model = Model {
+            dependencies: vec![
+                dependency("b", "serde", DependencyTable::Normal),
+                dependency("a", "toml", DependencyTable::Build),
+                dependency("b", "serde", DependencyTable::Normal),
+                dependency("a", "toml", DependencyTable::Normal),
+            ],
+            ..Default::default()
+        };
+        model.normalize();
+        assert_eq!(
+            model.dependencies,
+            vec![
+                dependency("a", "toml", DependencyTable::Normal),
+                dependency("a", "toml", DependencyTable::Build),
+                dependency("b", "serde", DependencyTable::Normal),
+            ]
+        );
+    }
+
+    #[test]
+    fn merge_keeps_the_other_models_dependencies() {
+        let mut model = Model {
+            dependencies: vec![dependency("b", "serde", DependencyTable::Normal)],
+            ..Default::default()
+        };
+        model.merge(Model {
+            dependencies: vec![dependency("a", "toml", DependencyTable::Normal)],
+            ..Default::default()
+        });
+        let packages: Vec<_> = model.dependencies.iter().map(|d| &d.package).collect();
+        assert_eq!(packages, ["toml", "serde"]);
     }
 
     #[test]

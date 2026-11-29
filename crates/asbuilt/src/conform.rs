@@ -5,9 +5,10 @@
 //! writes them, which is also a spelling `asbuilt.toml` resolves.
 
 use asbuilt_core::conform::{
-    ArchitectureReport, Breach, Evidence, Exception, MappingProblem, Report, Rule, Violation,
+    ArchitectureReport, Breach, Evidence, Exception, ExternalViolation, MappingProblem, Report,
+    Rule, Violation,
 };
-use asbuilt_core::model::sanitize_id;
+use asbuilt_core::model::{DependencyTable, sanitize_id};
 
 use crate::element_json;
 
@@ -23,7 +24,8 @@ pub struct Text {
     pub err: String,
 }
 
-/// The report as text. With problems: a block per violation, a line per
+/// The report as text. With problems: a block per violation (an
+/// external package off its group's list among them), a line per
 /// mapping problem and stale exception, the edges each exception excused,
 /// then a paste-ready `[[conform.allow]]` entry per violation; the verdict
 /// on stderr. Without: the excused edges and `<root_name> conforms to
@@ -35,6 +37,12 @@ pub fn text(report: &Report, root_name: &str, noun: &dyn Fn(&str) -> String) -> 
             .architectures
             .iter()
             .flat_map(|a| a.violations.iter().map(|v| violation(v, &a.name))),
+    );
+    blocks.extend(
+        report
+            .architectures
+            .iter()
+            .flat_map(|a| a.externals.iter().map(|v| unlisted(v, &a.name))),
     );
     blocks.extend(report.architectures.iter().flat_map(|a| {
         a.mapping
@@ -107,14 +115,52 @@ fn violation(v: &Violation, architecture: &str) -> String {
         sanitize_id(&v.to),
         v.to_group
     );
-    for evidence in &v.evidence {
-        match evidence {
-            Evidence::Relation { kind, items } => {
-                block.push_str(&format!("  {} {}\n", kind.keyword(), items.join(", ")));
-            }
-        }
-    }
+    block.push_str(&evidence_lines(&v.evidence));
     block
+}
+
+/// An external package its group's list leaves out: the declaring crate
+/// with its group, the package, the rule, then each manifest entry.
+fn unlisted(v: &ExternalViolation, architecture: &str) -> String {
+    let (group, package, rule) = (&v.group, &v.package, ExternalViolation::RULE);
+    format!(
+        "{} ({group}) -> {package}\n  breaks {rule} in {architecture}: {package} is not on {group}'s list\n{}",
+        sanitize_id(&v.from),
+        evidence_lines(&v.evidence)
+    )
+}
+
+/// Each piece of evidence on its own line, indented under its violation.
+fn evidence_lines(evidence: &[Evidence]) -> String {
+    evidence
+        .iter()
+        .map(|e| format!("  {}\n", evidence_line(e)))
+        .collect()
+}
+
+/// One piece of evidence on a line: a relation's kind and items, or the
+/// manifest table and the package it declares, as `Cargo.toml` writes the
+/// table (`[target.'cfg(unix)'.dependencies]` for one platform).
+fn evidence_line(evidence: &Evidence) -> String {
+    match evidence {
+        Evidence::Relation { kind, items } => format!("{} {}", kind.keyword(), items.join(", ")),
+        Evidence::Manifest {
+            table,
+            package,
+            platform,
+        } => match platform {
+            None => format!("[{}] {package}", table_name(*table)),
+            Some(platform) => format!("[target.'{platform}'.{}] {package}", table_name(*table)),
+        },
+    }
+}
+
+/// The table's name in `Cargo.toml`, the only manifest a front-end reads.
+fn table_name(table: DependencyTable) -> &'static str {
+    match table {
+        DependencyTable::Normal => "dependencies",
+        DependencyTable::Build => "build-dependencies",
+    }
 }
 
 fn mapping(problem: &MappingProblem, architecture: &str, noun: &dyn Fn(&str) -> String) -> String {
@@ -127,6 +173,9 @@ fn mapping(problem: &MappingProblem, architecture: &str, noun: &dyn Fn(&str) -> 
         MappingProblem::NamesNothing { group, entry } => format!(
             "{} in {architecture} names {entry}, which is not in the model\n",
             group.as_deref().unwrap_or("exempt")
+        ),
+        MappingProblem::UnusedExternal { group, package } => format!(
+            "externals of {group} in {architecture} lists {package}, which no member of {group} declares as an external crate; remove it\n"
         ),
     }
 }
@@ -160,9 +209,10 @@ fn allow_entry(v: &Violation, architecture: &str) -> String {
 }
 
 /// The report as one JSON object: `conforms`, then per architecture its
-/// `name`, `conforms`, `violations`, `mapping` (`unplaced` and
-/// `names_nothing`), and `exceptions` (each with `stale` and what it
-/// `excused`).
+/// `name`, `conforms`, `violations` (an unlisted external package among
+/// them, under the rule `externals`), `mapping` (`unplaced`,
+/// `names_nothing`, and `unused_externals`), and `exceptions` (each with
+/// `stale` and what it `excused`).
 pub fn json(report: &Report, noun: &dyn Fn(&str) -> String) -> serde_json::Value {
     serde_json::json!({
         "conforms": report.conforms(),
@@ -178,6 +228,7 @@ fn architecture_json(a: &ArchitectureReport, noun: &dyn Fn(&str) -> String) -> s
     use serde_json::json;
     let mut unplaced = Vec::new();
     let mut names_nothing = Vec::new();
+    let mut unused_externals = Vec::new();
     for problem in &a.mapping {
         match problem {
             MappingProblem::Unplaced { id, kind } => {
@@ -186,13 +237,26 @@ fn architecture_json(a: &ArchitectureReport, noun: &dyn Fn(&str) -> String) -> s
             MappingProblem::NamesNothing { group, entry } => {
                 names_nothing.push(json!({"group": group, "entry": entry}))
             }
+            MappingProblem::UnusedExternal { group, package } => {
+                unused_externals.push(json!({"group": group, "package": package}))
+            }
         }
     }
+    let violations: Vec<_> = a
+        .violations
+        .iter()
+        .map(violation_json)
+        .chain(a.externals.iter().map(unlisted_json))
+        .collect();
     json!({
         "name": a.name,
         "conforms": a.conforms(),
-        "violations": a.violations.iter().map(violation_json).collect::<Vec<_>>(),
-        "mapping": {"unplaced": unplaced, "names_nothing": names_nothing},
+        "violations": violations,
+        "mapping": {
+            "unplaced": unplaced,
+            "names_nothing": names_nothing,
+            "unused_externals": unused_externals,
+        },
         "exceptions": a.exceptions.iter().map(|e| json!({
             "from": e.from,
             "to": e.to,
@@ -205,23 +269,14 @@ fn architecture_json(a: &ArchitectureReport, noun: &dyn Fn(&str) -> String) -> s
 
 /// One violation: `rule` (`layers`), `breach` (`upward` or `same_layer`),
 /// both ends and their groups, and `evidence`, a list whose entries carry
-/// a `source` (`relation`, with its `kind` and `items`).
+/// a `source` (`relation`, with its `kind` and `items`, or `manifest`,
+/// with its `table`, `package`, and `platform`).
 fn violation_json(v: &Violation) -> serde_json::Value {
     use serde_json::json;
     let breach = match v.rule {
         Rule::Layers(breach) => breach.keyword(),
     };
-    let evidence: Vec<_> = v
-        .evidence
-        .iter()
-        .map(|evidence| match evidence {
-            Evidence::Relation { kind, items } => json!({
-                "source": "relation",
-                "kind": kind.keyword(),
-                "items": items,
-            }),
-        })
-        .collect();
+    let evidence: Vec<_> = v.evidence.iter().map(evidence_json).collect();
     json!({
         "rule": v.rule.keyword(),
         "breach": breach,
@@ -233,9 +288,51 @@ fn violation_json(v: &Violation) -> serde_json::Value {
     })
 }
 
+/// An external package off its group's list: `rule` (`externals`), the
+/// declaring crate and its group, the `package`, and the manifest
+/// `evidence`.
+fn unlisted_json(v: &ExternalViolation) -> serde_json::Value {
+    serde_json::json!({
+        "rule": ExternalViolation::RULE,
+        "from": sanitize_id(&v.from),
+        "from_group": v.group,
+        "package": v.package,
+        "evidence": v.evidence.iter().map(evidence_json).collect::<Vec<_>>(),
+    })
+}
+
+fn evidence_json(evidence: &Evidence) -> serde_json::Value {
+    use serde_json::json;
+    match evidence {
+        Evidence::Relation { kind, items } => json!({
+            "source": "relation",
+            "kind": kind.keyword(),
+            "items": items,
+        }),
+        Evidence::Manifest {
+            table,
+            package,
+            platform,
+        } => json!({
+            "source": "manifest",
+            "table": table_name(*table),
+            "package": package,
+            "platform": platform,
+        }),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn each_dependency_table_is_named_as_cargo_toml_names_it() {
+        assert_eq!(
+            [DependencyTable::Normal, DependencyTable::Build].map(table_name),
+            ["dependencies", "build-dependencies"]
+        );
+    }
     use asbuilt_core::{ElementKind, RelationKind};
 
     fn id(s: &str) -> Vec<String> {
@@ -260,6 +357,7 @@ mod tests {
         ArchitectureReport {
             name: name.into(),
             violations: vec![],
+            externals: vec![],
             mapping: vec![],
             exceptions: vec![],
         }
@@ -469,6 +567,141 @@ mod tests {
         );
     }
 
+    fn manifest(package: &str, platform: Option<&str>) -> Evidence {
+        Evidence::Manifest {
+            table: DependencyTable::Normal,
+            package: package.into(),
+            platform: platform.map(str::to_string),
+        }
+    }
+
+    fn unlisted() -> ExternalViolation {
+        ExternalViolation {
+            from: id("domain"),
+            group: "core".into(),
+            package: "tokio".into(),
+            evidence: vec![Evidence::Manifest {
+                table: DependencyTable::Build,
+                package: "tokio".into(),
+                platform: None,
+            }],
+        }
+    }
+
+    #[test]
+    fn manifest_evidence_names_its_table_and_package_indented() {
+        let mut r = with_violation();
+        r.architectures[0].violations[0].evidence = vec![manifest("app-top", None)];
+        let out = render(&r).out;
+        assert!(out.contains("\n  [dependencies] app-top\n"), "{out}");
+    }
+
+    #[test]
+    fn manifest_evidence_for_one_platform_names_the_target_table() {
+        let mut r = with_violation();
+        r.architectures[0].violations[0].evidence = vec![manifest("app-top", Some("cfg(unix)"))];
+        let out = render(&r).out;
+        assert!(
+            out.contains("\n  [target.'cfg(unix)'.dependencies] app-top\n"),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn manifest_evidence_as_json_carries_its_table_package_and_platform() {
+        let mut v = upward();
+        v.evidence = vec![manifest("app-top", Some("cfg(unix)"))];
+        assert_eq!(
+            violation_json(&v)["evidence"],
+            serde_json::json!([{
+                "source": "manifest",
+                "table": "dependencies",
+                "package": "app-top",
+                "platform": "cfg(unix)",
+            }])
+        );
+    }
+
+    #[test]
+    fn an_unlisted_external_names_its_crate_group_and_package_then_its_table() {
+        let mut a = architecture("crates");
+        a.externals.push(unlisted());
+        let out = render(&report(vec![a])).out;
+        assert!(
+            out.starts_with("domain (core) -> tokio\n")
+                && out.contains("\n  breaks externals in crates: ")
+                && out.contains("\n  [build-dependencies] tokio\n"),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn an_unlisted_external_gets_no_paste_ready_exception() {
+        let mut a = architecture("crates");
+        a.externals.push(unlisted());
+        let out = render(&report(vec![a])).out;
+        assert!(!out.contains(PASTE_HEADER), "{out}");
+    }
+
+    #[test]
+    fn an_unlisted_external_counts_in_the_verdict() {
+        let mut a = architecture("crates");
+        a.externals.push(unlisted());
+        assert_eq!(
+            render(&report(vec![a])).err,
+            "asbuilt: 1 violation of crates\n"
+        );
+    }
+
+    #[test]
+    fn an_unlisted_external_as_json_is_a_violation_of_the_externals_rule() {
+        let mut a = architecture("crates");
+        a.violations.push(upward());
+        a.externals.push(unlisted());
+        assert_eq!(
+            architecture_json(&a, &rust_noun)["violations"][1],
+            serde_json::json!({
+                "rule": "externals",
+                "from": "domain",
+                "from_group": "core",
+                "package": "tokio",
+                "evidence": [{
+                    "source": "manifest",
+                    "table": "build-dependencies",
+                    "package": "tokio",
+                    "platform": null,
+                }],
+            })
+        );
+    }
+
+    #[test]
+    fn an_unused_external_is_named_with_its_group() {
+        let mut a = architecture("crates");
+        a.mapping.push(MappingProblem::UnusedExternal {
+            group: "core".into(),
+            package: "thiserror".into(),
+        });
+        let out = render(&report(vec![a])).out;
+        assert!(
+            out.contains("thiserror") && out.contains("core") && out.contains(" crates"),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn the_json_mapping_lists_unused_externals() {
+        let mut a = architecture("crates");
+        a.mapping.push(MappingProblem::UnusedExternal {
+            group: "core".into(),
+            package: "thiserror".into(),
+        });
+        assert_eq!(
+            architecture_json(&a, &rust_noun)["mapping"]["unused_externals"],
+            serde_json::json!([{"group": "core", "package": "thiserror"}])
+        );
+    }
+
     #[test]
     fn a_same_layer_violation_as_json_says_so() {
         let mut v = upward();
@@ -494,6 +727,7 @@ mod tests {
             serde_json::json!({
                 "unplaced": [{"id": "app.new", "kind": "component", "noun": "module"}],
                 "names_nothing": [{"group": null, "entry": "app.gone"}],
+                "unused_externals": [],
             })
         );
     }

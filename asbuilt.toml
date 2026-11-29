@@ -91,6 +91,11 @@ cli = ["asbuilt"]
 rust = ["asbuilt_rust"]
 core = ["asbuilt_core"]
 
+# The core keeps to five external crates: Markdown, serde, the diff the
+# drift check prints, errors, and TOML. A sixth is a decision, made here.
+[conform.architecture.externals]
+core = ["pulldown-cmark", "serde", "similar", "thiserror", "toml"]
+
 # Then asbuilt-core's modules: what reads or checks a model at the top,
 # the emitter and what it styles below that, the model and the config
 # under them, and the error type at the bottom.

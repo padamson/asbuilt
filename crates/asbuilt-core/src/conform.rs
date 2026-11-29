@@ -1,6 +1,8 @@
 //! The architecture check behind `asbuilt conform`: the groups and
 //! layers declared under `[conform]`, held against the relations a survey
-//! found. Each relation is checked on its own (a path through another
+//! found and the dependencies each package declares, and each group's
+//! `externals` list held against the external packages its members
+//! declare. Each relation is checked on its own (a path through another
 //! element is not followed), and the result is a [`Report`] of values the
 //! CLI formats.
 
@@ -10,7 +12,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::config::{Allow, Architecture, ConformConfig};
 use crate::error::{Error, LayerProblem, Result};
 use crate::model::{
-    Element, ElementKind, Id, Model, Relation, RelationKind, is_lineal, sanitize_segment,
+    Dependency, DependencyTable, Element, ElementKind, Id, Model, Relation, RelationKind,
+    is_lineal, sanitize_segment,
 };
 
 /// What `conform` found, one entry per declared architecture, in the
@@ -33,6 +36,8 @@ pub struct ArchitectureReport {
     pub name: String,
     /// The edges that break a rule and no exception excuses.
     pub violations: Vec<Violation>,
+    /// The external packages a group's `externals` list leaves out.
+    pub externals: Vec<ExternalViolation>,
     /// Where the groups and the model disagree.
     pub mapping: Vec<MappingProblem>,
     /// Each exception for this architecture, with what it excused.
@@ -44,6 +49,7 @@ impl ArchitectureReport {
     /// everything that fails the run.
     pub fn problems(&self) -> usize {
         self.violations.len()
+            + self.externals.len()
             + self.mapping.len()
             + self.exceptions.iter().filter(|e| e.is_stale()).count()
     }
@@ -99,13 +105,45 @@ impl Breach {
 }
 
 /// What makes the edge: a relation the survey found, with the strongest
-/// kind and the item names behind it.
+/// kind and the item names behind it, or a dependency a manifest
+/// declares.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Evidence {
     Relation {
         kind: RelationKind,
         items: Vec<String>,
     },
+    Manifest {
+        table: DependencyTable,
+        package: String,
+        platform: Option<String>,
+    },
+}
+
+impl ExternalViolation {
+    /// The rule's name as the config and the JSON write it.
+    pub const RULE: &'static str = "externals";
+}
+
+impl Evidence {
+    fn of(dependency: &Dependency) -> Self {
+        Evidence::Manifest {
+            table: dependency.table,
+            package: dependency.package.clone(),
+            platform: dependency.platform.clone(),
+        }
+    }
+}
+
+/// A package a member declares as a dependency that its group's
+/// `externals` list does not name.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExternalViolation {
+    pub from: Id,
+    pub group: String,
+    pub package: String,
+    /// Each manifest entry that declares it.
+    pub evidence: Vec<Evidence>,
 }
 
 /// Where the declared groups and the surveyed model disagree.
@@ -119,6 +157,8 @@ pub enum MappingProblem {
         group: Option<String>,
         entry: String,
     },
+    /// An `externals` entry that no member of its group declares.
+    UnusedExternal { group: String, package: String },
 }
 
 /// A `[[conform.allow]]` entry and the violations it excused. One that
@@ -217,6 +257,7 @@ impl ConformConfig {
                 });
             }
             check_layers(architecture)?;
+            check_externals(architecture)?;
         }
         for allow in &self.allow {
             if !names.contains(allow.architecture.as_str()) {
@@ -251,11 +292,18 @@ fn key_of_entry(entry: &str) -> Key {
     entry.split('.').map(sanitize_segment).collect()
 }
 
-/// The model's elements and relations by key, built once for every
-/// architecture.
+/// Whether the edge `from -> to` lies under the pair `(over_from,
+/// over_to)`: each end at or under its id.
+fn under((over_from, over_to): (&Key, &Key), from: &Key, to: &Key) -> bool {
+    from.starts_with(over_from) && to.starts_with(over_to)
+}
+
+/// The model's elements, relations, and dependencies by key, built once
+/// for every architecture.
 struct Index<'m> {
     elements: BTreeMap<Key, &'m Element>,
     relations: Vec<(Key, Key, &'m Relation)>,
+    dependencies: Vec<(Key, &'m Dependency)>,
 }
 
 impl<'m> Index<'m> {
@@ -266,6 +314,11 @@ impl<'m> Index<'m> {
                 .relations
                 .iter()
                 .map(|r| (key_of(&r.source), key_of(&r.target), r))
+                .collect(),
+            dependencies: model
+                .dependencies
+                .iter()
+                .map(|d| (key_of(&d.from), d))
                 .collect(),
         }
     }
@@ -367,6 +420,18 @@ impl<'i, 'm> Scope<'i, 'm> {
     }
 }
 
+/// Where `key` sits: in the group of the entry it is at or under, or
+/// `exempt`, or nowhere.
+fn placement<'a>(entries: &[Entry<'a>], key: &Key) -> Placement<'a> {
+    entries
+        .iter()
+        .find(|entry| key.starts_with(&entry.key))
+        .map_or(Placement::Unplaced, |entry| match entry.group {
+            Some(group) => Placement::Group(group),
+            None => Placement::Exempt,
+        })
+}
+
 fn check(
     index: &Index,
     architecture: &Architecture,
@@ -417,15 +482,7 @@ fn check(
         }
     }
 
-    let placement = |key: &Key| -> Placement {
-        entries
-            .iter()
-            .find(|entry| key.starts_with(&entry.key))
-            .map_or(Placement::Unplaced, |entry| match entry.group {
-                Some(group) => Placement::Group(group),
-                None => Placement::Exempt,
-            })
-    };
+    let placement = |key: &Key| placement(&entries, key);
 
     let mut mapping: Vec<MappingProblem> = index
         .elements
@@ -446,50 +503,115 @@ fn check(
             }),
     );
 
-    let mut found: Vec<(&Key, &Key, Violation)> = Vec::new();
-    for (from, to, relation) in &index.relations {
+    // The groups at an edge's two ends and how it breaks `layers`, or
+    // `None` for an edge the rule allows or does not see.
+    let breach = |from: &Key, to: &Key| -> Option<(Breach, &str, &str)> {
         if !scope.holds(from) || !scope.holds(to) {
-            continue;
+            return None;
         }
         let (Placement::Group(from_group), Placement::Group(to_group)) =
             (placement(from), placement(to))
         else {
-            continue;
+            return None;
         };
         if from_group == to_group {
-            continue;
+            return None;
         }
         let breach = match layer_of[from_group].cmp(&layer_of[to_group]) {
-            Ordering::Less => continue,
+            Ordering::Less => return None,
             Ordering::Greater => Breach::Upward,
             Ordering::Equal => Breach::SameLayer,
         };
-        let violation = Violation {
-            rule: Rule::Layers(breach),
-            from: relation.source.clone(),
-            to: relation.target.clone(),
-            from_group: from_group.to_string(),
-            to_group: to_group.to_string(),
-            evidence: vec![Evidence::Relation {
+        Some((breach, from_group, to_group))
+    };
+    let violation = |(breach, from_group, to_group): (Breach, &str, &str),
+                     from: &Id,
+                     to: &Id,
+                     evidence: Vec<Evidence>| Violation {
+        rule: Rule::Layers(breach),
+        from: from.clone(),
+        to: to.clone(),
+        from_group: from_group.to_string(),
+        to_group: to_group.to_string(),
+        evidence,
+    };
+
+    let mut found: Vec<(Key, Key, Violation)> = Vec::new();
+    for (from, to, relation) in &index.relations {
+        if let Some(broken) = breach(from, to) {
+            let evidence = vec![Evidence::Relation {
                 kind: relation.kind,
                 items: relation.items.clone(),
-            }],
-        };
-        found.push((from, to, violation));
+            }];
+            let v = violation(broken, &relation.source, &relation.target, evidence);
+            found.push((from.clone(), to.clone(), v));
+        }
     }
+
+    // Where the members are packages, each declared dependency on another
+    // is an edge too. A `[dependencies]` entry is evidence on every
+    // relation between the same two packages that breaks the rule. What no
+    // relation backs is a violation of its own, and that includes every
+    // build dependency, since the survey reads no build script. Under
+    // `within` no member is a package.
+    struct Declared<'a> {
+        from: &'a Id,
+        to: &'a Id,
+        normal: Vec<Evidence>,
+        build: Vec<Evidence>,
+    }
+    let mut declared: BTreeMap<(Key, Key), Declared> = BTreeMap::new();
+    for (from, dependency) in &index.dependencies {
+        if let Some(to) = &dependency.element {
+            let entry = declared
+                .entry((from.clone(), key_of(to)))
+                .or_insert_with(|| Declared {
+                    from: &dependency.from,
+                    to,
+                    normal: Vec::new(),
+                    build: Vec::new(),
+                });
+            match dependency.table {
+                DependencyTable::Normal => entry.normal.push(Evidence::of(dependency)),
+                DependencyTable::Build => entry.build.push(Evidence::of(dependency)),
+            }
+        }
+    }
+    for ((from, to), entry) in declared {
+        let Some(broken) = breach(&from, &to) else {
+            continue;
+        };
+        let mut backed = false;
+        for (relation_from, relation_to, v) in &mut found {
+            if under((&from, &to), relation_from, relation_to) {
+                v.evidence.extend(entry.normal.iter().cloned());
+                backed = true;
+            }
+        }
+        let unbacked: Vec<Evidence> = if backed {
+            entry.build
+        } else {
+            entry.normal.into_iter().chain(entry.build).collect()
+        };
+        if !unbacked.is_empty() {
+            let v = violation(broken, entry.from, entry.to, unbacked);
+            found.push((from, to, v));
+        }
+    }
+    found.sort_by(|a, b| (&a.0, &a.1).cmp(&(&b.0, &b.1)));
+
+    let (externals, unused) = unlisted_externals(index, architecture, &entries);
+    mapping.extend(unused);
 
     let allow_keys: Vec<(Key, Key)> = allows
         .iter()
         .map(|allow| (key_of_entry(&allow.from), key_of_entry(&allow.to)))
         .collect();
-    let excuses = |(allow_from, allow_to): &(Key, Key), from: &Key, to: &Key| {
-        from.starts_with(allow_from) && to.starts_with(allow_to)
-    };
     let mut excused: Vec<Vec<Violation>> = vec![Vec::new(); allows.len()];
     let mut violations = Vec::new();
     for (from, to, violation) in found {
         let matching: Vec<usize> = (0..allows.len())
-            .filter(|&i| excuses(&allow_keys[i], from, to))
+            .filter(|&i| under((&allow_keys[i].0, &allow_keys[i].1), &from, &to))
             .collect();
         match matching.split_last() {
             None => violations.push(violation),
@@ -515,9 +637,70 @@ fn check(
     Ok(ArchitectureReport {
         name: name.clone(),
         violations,
+        externals,
         mapping,
         exceptions,
     })
+}
+
+/// Each external package a member declares that its group's `externals`
+/// list leaves out, and each listed package no member of the group
+/// declares.
+fn unlisted_externals(
+    index: &Index,
+    architecture: &Architecture,
+    entries: &[Entry],
+) -> (Vec<ExternalViolation>, Vec<MappingProblem>) {
+    let mut unlisted: BTreeMap<(Key, &str), ExternalViolation> = BTreeMap::new();
+    let mut listed_and_declared: BTreeSet<(&str, &str)> = BTreeSet::new();
+    for (from, dependency) in &index.dependencies {
+        if dependency.element.is_some() {
+            continue;
+        }
+        let Placement::Group(group) = placement(entries, from) else {
+            continue;
+        };
+        let Some(list) = architecture.externals.get(group) else {
+            continue;
+        };
+        let package = dependency.package.as_str();
+        if let Some(listed) = list.iter().find(|listed| same_package(listed, package)) {
+            listed_and_declared.insert((group, listed));
+            continue;
+        }
+        unlisted
+            .entry((from.clone(), package))
+            .or_insert_with(|| ExternalViolation {
+                from: dependency.from.clone(),
+                group: group.to_string(),
+                package: package.to_string(),
+                evidence: Vec::new(),
+            })
+            .evidence
+            .push(Evidence::of(dependency));
+    }
+    let unused = architecture
+        .externals
+        .iter()
+        .flat_map(|(group, list)| {
+            list.iter()
+                .filter(|package| {
+                    !listed_and_declared.contains(&(group.as_str(), package.as_str()))
+                })
+                .map(|package| MappingProblem::UnusedExternal {
+                    group: group.clone(),
+                    package: package.clone(),
+                })
+        })
+        .collect();
+    (unlisted.into_values().collect(), unused)
+}
+
+/// Whether two package names are one, with `-` and `_` taken as the same
+/// character, as crates.io takes them.
+fn same_package(a: &str, b: &str) -> bool {
+    let fold = |c: char| if c == '_' { '-' } else { c };
+    a.chars().map(fold).eq(b.chars().map(fold))
 }
 
 /// `layers` and `groups` name the same groups, each once.
@@ -544,6 +727,30 @@ fn check_layers(architecture: &Architecture) -> Result<()> {
         Some(group) => Err(problem(group, LayerProblem::Unlayered)),
         None => Ok(()),
     }
+}
+
+/// `externals` lists packages for groups the architecture declares, and
+/// only where the members are packages.
+fn check_externals(architecture: &Architecture) -> Result<()> {
+    if let Some(within) = &architecture.within
+        && !architecture.externals.is_empty()
+    {
+        return Err(Error::ExternalsWithin {
+            architecture: architecture.name.clone(),
+            within: within.clone(),
+        });
+    }
+    if let Some(group) = architecture
+        .externals
+        .keys()
+        .find(|group| !architecture.groups.contains_key(*group))
+    {
+        return Err(Error::ExternalsUnknownGroup {
+            architecture: architecture.name.clone(),
+            group: group.clone(),
+        });
+    }
+    Ok(())
 }
 
 /// Each group's layer, top first, in a validated architecture.
@@ -1204,6 +1411,466 @@ groups = { top = ["nope.top"] }
         assert!(matches!(
             error(&model, &config),
             Error::DuplicateArchitecture { name } if name == "app"
+        ));
+    }
+
+    /// Crates `top`, `low`, and `base`, each with a module `m`.
+    fn three_crates(relations: Vec<Relation>, dependencies: Vec<Dependency>) -> Model {
+        let mut elements = Vec::new();
+        for name in ["top", "low", "base"] {
+            elements.push(element(name, ElementKind::Container));
+            elements.push(element(&format!("{name}.m"), ElementKind::Component));
+        }
+        Model {
+            elements,
+            relations,
+            dependencies,
+            ..Default::default()
+        }
+    }
+
+    /// The three crates in three layers, top first, with `extra` appended
+    /// to the architecture table.
+    fn crate_layers(extra: &str) -> ConformConfig {
+        config(&format!(
+            r#"
+[[conform.architecture]]
+name = "crates"
+layers = ["top", "low", "base"]
+groups = {{ top = ["top"], low = ["low"], base = ["base"] }}
+{extra}
+"#
+        ))
+    }
+
+    fn on_crate(from: &str, to: &str, table: DependencyTable) -> Dependency {
+        Dependency {
+            from: id(from),
+            package: format!("{to}-pkg"),
+            element: Some(id(to)),
+            table,
+            platform: None,
+        }
+    }
+
+    fn on_external(from: &str, package: &str, table: DependencyTable) -> Dependency {
+        Dependency {
+            from: id(from),
+            package: package.into(),
+            element: None,
+            table,
+            platform: None,
+        }
+    }
+
+    fn manifest(package: &str, table: DependencyTable) -> Evidence {
+        Evidence::Manifest {
+            table,
+            package: package.into(),
+            platform: None,
+        }
+    }
+
+    #[test]
+    fn a_declared_dependency_up_a_layer_no_relation_backs_is_a_violation() {
+        let model = three_crates(
+            vec![],
+            vec![on_crate("low", "top", DependencyTable::Normal)],
+        );
+        assert_eq!(
+            run(&model, &crate_layers("")).violations,
+            vec![Violation {
+                rule: Rule::Layers(Breach::Upward),
+                from: id("low"),
+                to: id("top"),
+                from_group: "low".into(),
+                to_group: "top".into(),
+                evidence: vec![manifest("top-pkg", DependencyTable::Normal)],
+            }]
+        );
+    }
+
+    #[test]
+    fn manifest_evidence_keeps_the_entrys_platform() {
+        let mut dependency = on_crate("low", "top", DependencyTable::Normal);
+        dependency.platform = Some("cfg(windows)".into());
+        let model = three_crates(vec![], vec![dependency]);
+        let evidence: Vec<_> = run(&model, &crate_layers(""))
+            .violations
+            .into_iter()
+            .flat_map(|v| v.evidence)
+            .collect();
+        assert_eq!(
+            evidence,
+            [Evidence::Manifest {
+                table: DependencyTable::Normal,
+                package: "top-pkg".into(),
+                platform: Some("cfg(windows)".into()),
+            }]
+        );
+    }
+
+    #[test]
+    fn a_declaration_is_evidence_on_every_relation_between_its_crates() {
+        let model = three_crates(
+            vec![calls("low.m", "top.m"), calls("low.m", "top")],
+            vec![on_crate("low", "top", DependencyTable::Normal)],
+        );
+        let last: Vec<_> = run(&model, &crate_layers(""))
+            .violations
+            .into_iter()
+            .map(|v| v.evidence.last().cloned())
+            .collect();
+        assert_eq!(
+            last,
+            [
+                Some(manifest("top-pkg", DependencyTable::Normal)),
+                Some(manifest("top-pkg", DependencyTable::Normal))
+            ]
+        );
+    }
+
+    #[test]
+    fn violations_are_ordered_by_their_ends_whether_a_relation_or_a_declaration_made_them() {
+        let model = three_crates(
+            vec![calls("low.m", "top.m")],
+            vec![on_crate("base", "top", DependencyTable::Normal)],
+        );
+        let ends: Vec<_> = run(&model, &crate_layers(""))
+            .violations
+            .into_iter()
+            .map(|v| (v.from, v.to))
+            .collect();
+        assert_eq!(ends, [(id("base"), id("top")), (id("low.m"), id("top.m"))]);
+    }
+
+    #[test]
+    fn a_declared_dependency_down_a_layer_conforms() {
+        let model = three_crates(
+            vec![],
+            vec![on_crate("top", "base", DependencyTable::Build)],
+        );
+        assert!(run(&model, &crate_layers("")).conforms());
+    }
+
+    #[test]
+    fn a_relation_and_a_declaration_between_the_same_crates_are_one_violation() {
+        let model = three_crates(
+            vec![calls("low.m", "top.m")],
+            vec![on_crate("low", "top", DependencyTable::Normal)],
+        );
+        let evidence: Vec<_> = run(&model, &crate_layers(""))
+            .violations
+            .into_iter()
+            .map(|v| v.evidence)
+            .collect();
+        assert_eq!(
+            evidence,
+            [vec![
+                Evidence::Relation {
+                    kind: RelationKind::Calls,
+                    items: vec!["f".into()],
+                },
+                manifest("top-pkg", DependencyTable::Normal),
+            ]]
+        );
+    }
+
+    #[test]
+    fn a_declaration_in_two_tables_is_two_pieces_of_evidence_on_one_violation() {
+        let model = three_crates(
+            vec![],
+            vec![
+                on_crate("low", "top", DependencyTable::Normal),
+                on_crate("low", "top", DependencyTable::Build),
+            ],
+        );
+        let evidence: Vec<_> = run(&model, &crate_layers(""))
+            .violations
+            .into_iter()
+            .map(|v| v.evidence)
+            .collect();
+        assert_eq!(
+            evidence,
+            [vec![
+                manifest("top-pkg", DependencyTable::Normal),
+                manifest("top-pkg", DependencyTable::Build),
+            ]]
+        );
+    }
+
+    #[test]
+    fn a_declaration_on_another_crate_pair_is_not_evidence_for_a_relation() {
+        let model = three_crates(
+            vec![calls("low.m", "top.m")],
+            vec![on_crate("base", "top", DependencyTable::Normal)],
+        );
+        let pairs: BTreeSet<_> = run(&model, &crate_layers(""))
+            .violations
+            .into_iter()
+            .map(|v| (v.from, v.to, v.evidence.len()))
+            .collect();
+        assert_eq!(
+            pairs,
+            BTreeSet::from([(id("base"), id("top"), 1), (id("low.m"), id("top.m"), 1)])
+        );
+    }
+
+    #[test]
+    fn an_exception_for_the_relation_also_covers_its_crates_declaration() {
+        let model = three_crates(
+            vec![calls("low.m", "top.m")],
+            vec![on_crate("low", "top", DependencyTable::Normal)],
+        );
+        let mut config = crate_layers("");
+        config.allow = self::config(
+            "[[conform.allow]]\narchitecture = \"crates\"\nfrom = \"low.m\"\nto = \"top\"\nreason = \"r\"\n",
+        )
+        .allow;
+        assert!(run(&model, &config).conforms());
+    }
+
+    #[test]
+    fn a_relation_does_not_back_a_build_dependency() {
+        // The survey reads no build script, so no relation needs a
+        // `[build-dependencies]` entry, and an exception for one must not
+        // excuse it.
+        let model = three_crates(
+            vec![calls("low.m", "top.m")],
+            vec![
+                on_crate("low", "top", DependencyTable::Normal),
+                on_crate("low", "top", DependencyTable::Build),
+            ],
+        );
+        let mut config = crate_layers("");
+        config.allow = self::config(
+            "[[conform.allow]]\narchitecture = \"crates\"\nfrom = \"low.m\"\nto = \"top\"\nreason = \"r\"\n",
+        )
+        .allow;
+        let found: Vec<_> = run(&model, &config)
+            .violations
+            .into_iter()
+            .map(|v| (v.from, v.evidence))
+            .collect();
+        assert_eq!(
+            found,
+            [(id("low"), vec![manifest("top-pkg", DependencyTable::Build)])]
+        );
+    }
+
+    #[test]
+    fn a_declaration_from_an_exempt_crate_is_not_checked() {
+        let model = three_crates(
+            vec![],
+            vec![on_crate("base", "top", DependencyTable::Normal)],
+        );
+        let config = config(
+            r#"
+[[conform.architecture]]
+name = "crates"
+layers = ["top", "low"]
+groups = { top = ["top"], low = ["low"] }
+exempt = ["base"]
+"#,
+        );
+        assert!(run(&model, &config).conforms());
+    }
+
+    #[test]
+    fn an_external_package_on_the_groups_list_conforms() {
+        let model = three_crates(
+            vec![],
+            vec![on_external("base", "thiserror", DependencyTable::Normal)],
+        );
+        assert!(
+            run(
+                &model,
+                &crate_layers(r#"externals = { base = ["thiserror"] }"#)
+            )
+            .conforms()
+        );
+    }
+
+    #[test]
+    fn a_listed_package_matches_a_declaration_spelled_with_the_other_separator() {
+        let model = three_crates(
+            vec![],
+            vec![on_external(
+                "base",
+                "pulldown-cmark",
+                DependencyTable::Normal,
+            )],
+        );
+        let report = run(
+            &model,
+            &crate_layers(r#"externals = { base = ["pulldown_cmark"] }"#),
+        );
+        assert_eq!((report.externals, report.mapping), (vec![], vec![]));
+    }
+
+    #[test]
+    fn an_external_package_off_the_groups_list_is_a_violation_naming_it() {
+        let model = three_crates(
+            vec![],
+            vec![on_external("base", "tokio", DependencyTable::Normal)],
+        );
+        assert_eq!(
+            run(
+                &model,
+                &crate_layers(r#"externals = { base = ["thiserror"] }"#)
+            )
+            .externals,
+            vec![ExternalViolation {
+                from: id("base"),
+                group: "base".into(),
+                package: "tokio".into(),
+                evidence: vec![manifest("tokio", DependencyTable::Normal)],
+            }]
+        );
+    }
+
+    #[test]
+    fn an_empty_list_allows_no_external_package() {
+        let model = three_crates(
+            vec![],
+            vec![on_external("base", "thiserror", DependencyTable::Build)],
+        );
+        let packages: Vec<_> = run(&model, &crate_layers("externals = { base = [] }"))
+            .externals
+            .into_iter()
+            .map(|v| v.package)
+            .collect();
+        assert_eq!(packages, ["thiserror"]);
+    }
+
+    #[test]
+    fn a_group_with_no_list_is_not_checked_for_external_packages() {
+        let model = three_crates(
+            vec![],
+            vec![on_external("top", "tokio", DependencyTable::Normal)],
+        );
+        assert!(run(&model, &crate_layers("externals = { base = [] }")).conforms());
+    }
+
+    #[test]
+    fn a_surveyed_crate_is_not_an_external_package() {
+        let model = three_crates(
+            vec![],
+            vec![on_crate("top", "base", DependencyTable::Normal)],
+        );
+        assert!(run(&model, &crate_layers("externals = { top = [] }")).conforms());
+    }
+
+    #[test]
+    fn an_external_package_in_two_tables_is_one_violation() {
+        let model = three_crates(
+            vec![],
+            vec![
+                on_external("base", "tokio", DependencyTable::Normal),
+                on_external("base", "tokio", DependencyTable::Build),
+            ],
+        );
+        let evidence: Vec<_> = run(&model, &crate_layers("externals = { base = [] }"))
+            .externals
+            .into_iter()
+            .map(|v| v.evidence.len())
+            .collect();
+        assert_eq!(evidence, [2]);
+    }
+
+    #[test]
+    fn a_listed_package_no_member_declares_is_a_mapping_problem() {
+        let model = three_crates(vec![], vec![]);
+        assert_eq!(
+            run(
+                &model,
+                &crate_layers(r#"externals = { base = ["thiserror"] }"#)
+            )
+            .mapping,
+            vec![MappingProblem::UnusedExternal {
+                group: "base".into(),
+                package: "thiserror".into(),
+            }]
+        );
+    }
+
+    #[test]
+    fn a_listed_package_another_group_declares_is_still_unused() {
+        let model = three_crates(
+            vec![],
+            vec![on_external("top", "thiserror", DependencyTable::Normal)],
+        );
+        let report = run(
+            &model,
+            &crate_layers(r#"externals = { base = ["thiserror"], top = ["thiserror"] }"#),
+        );
+        assert_eq!(
+            report.mapping,
+            vec![MappingProblem::UnusedExternal {
+                group: "base".into(),
+                package: "thiserror".into(),
+            }]
+        );
+    }
+
+    #[test]
+    fn a_package_listed_twice_and_unused_is_reported_once() {
+        let model = three_crates(vec![], vec![]);
+        let report = run(
+            &model,
+            &crate_layers(r#"externals = { base = ["serde", "serde"] }"#),
+        );
+        assert_eq!(report.mapping.len(), 1, "{report:?}");
+    }
+
+    #[test]
+    fn a_report_with_only_an_external_violation_does_not_conform() {
+        let model = three_crates(
+            vec![],
+            vec![on_external("base", "tokio", DependencyTable::Normal)],
+        );
+        assert!(!run(&model, &crate_layers("externals = { base = [] }")).conforms());
+    }
+
+    #[test]
+    fn an_externals_list_under_within_is_a_config_error() {
+        let model = crate_with(&["top", "mid", "low"], vec![]);
+        let config = config(
+            r#"
+[[conform.architecture]]
+name = "app"
+within = "app"
+layers = ["top", "mid", "low"]
+groups = { top = ["app.top"], mid = ["app.mid"], low = ["app.low"] }
+externals = { low = [] }
+"#,
+        );
+        assert!(matches!(
+            error(&model, &config),
+            Error::ExternalsWithin { architecture, within }
+                if (architecture.as_str(), within.as_str()) == ("app", "app")
+        ));
+    }
+
+    #[test]
+    fn an_externals_list_for_an_undeclared_group_is_a_config_error() {
+        let model = Model {
+            elements: vec![element("a", ElementKind::Container)],
+            ..Default::default()
+        };
+        let config = config(
+            r#"
+[[conform.architecture]]
+name = "crates"
+layers = ["a"]
+groups = { a = ["a"] }
+externals = { b = [] }
+"#,
+        );
+        assert!(matches!(
+            error(&model, &config),
+            Error::ExternalsUnknownGroup { architecture, group }
+                if (architecture.as_str(), group.as_str()) == ("crates", "b")
         ));
     }
 

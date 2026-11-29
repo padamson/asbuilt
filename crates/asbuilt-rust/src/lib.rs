@@ -8,7 +8,8 @@
 //! [`walk`] follows `mod` declarations from each target root into a
 //! module tree, [`visit`] collects what each file references,
 //! [`resolve`] turns those paths into modules and items, and
-//! [`aggregate`] makes relations of them. Only the first two touch the
+//! [`aggregate`] makes relations of them; the dependencies each manifest
+//! declares come from [`discover`] as well. Only the first two touch the
 //! filesystem, through [`source::FileSource`]. [`analyze`] runs them
 //! in order; [`RustFrontend`] is the same behind the core's trait.
 
@@ -29,7 +30,7 @@ pub mod walk;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path, PathBuf};
 
-use asbuilt_core::model::{Element, ElementKind, Id, Model};
+use asbuilt_core::model::{Dependency, Element, ElementKind, Id, Model};
 use asbuilt_core::{Config, Frontend};
 
 pub use config::RustConfig;
@@ -185,6 +186,31 @@ fn element(id: Id, kind: ElementKind, title: String) -> Element {
         path: None,
         tags: vec![],
     }
+}
+
+/// What each surveyed crate declares, with a `path` dependency on a
+/// surveyed crate's directory resolved to that crate's element.
+fn dependencies(crates: &[CrateSpec]) -> Vec<Dependency> {
+    let surveyed: BTreeMap<&Path, &str> = crates
+        .iter()
+        .map(|krate| (krate.manifest_dir.as_path(), krate.crate_name.as_str()))
+        .collect();
+    crates
+        .iter()
+        .flat_map(|krate| {
+            krate.dependencies.iter().map(|declared| Dependency {
+                from: vec![krate.crate_name.clone()],
+                package: declared.package.clone(),
+                element: declared
+                    .path
+                    .as_deref()
+                    .and_then(|dir| surveyed.get(dir))
+                    .map(|crate_name| vec![crate_name.to_string()]),
+                table: declared.table,
+                platform: declared.platform.clone(),
+            })
+        })
+        .collect()
 }
 
 /// Survey the workspace at `root` into a model.
@@ -344,6 +370,7 @@ pub fn analyze(root: &Path, config: &RustConfig) -> Result<Model, RustFrontendEr
     let mut model = Model {
         elements,
         relations,
+        dependencies: dependencies(&crates),
         ..Default::default()
     };
     model.normalize();
@@ -353,7 +380,44 @@ pub fn analyze(root: &Path, config: &RustConfig) -> Result<Model, RustFrontendEr
 #[cfg(test)]
 mod tests {
     use super::*;
+    use asbuilt_core::model::DependencyTable;
+    use discover::DeclaredDependency;
     use std::fs;
+
+    fn crate_at(package: &str, dir: &str, dependencies: Vec<DeclaredDependency>) -> CrateSpec {
+        CrateSpec {
+            package: package.into(),
+            crate_name: package.into(),
+            lib: Some(TargetKind::Lib),
+            technology: "library crate",
+            manifest_path: Path::new(dir).join("Cargo.toml"),
+            manifest_dir: dir.into(),
+            targets: Vec::new(),
+            dependencies,
+        }
+    }
+
+    #[test]
+    fn a_path_dependency_elsewhere_named_like_a_surveyed_crate_names_no_element() {
+        let crates = [
+            crate_at("utils", "/w/utils", vec![]),
+            crate_at(
+                "app",
+                "/w/app",
+                vec![DeclaredDependency {
+                    package: "utils".into(),
+                    path: Some("/w/vendor/utils".into()),
+                    table: DependencyTable::Normal,
+                    platform: None,
+                }],
+            ),
+        ];
+        let elements: Vec<_> = dependencies(&crates)
+            .into_iter()
+            .map(|d| d.element)
+            .collect();
+        assert_eq!(elements, [None]);
+    }
 
     #[test]
     fn a_directory_with_a_cargo_manifest_is_detected() {

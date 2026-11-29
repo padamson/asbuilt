@@ -38,5 +38,8 @@ pub use docs::{DocsOptions, Site};
 pub use emit::{EmitOptions, emit, view_ids};
 pub use error::{Error, Result};
 pub use frontend::{Frontend, survey};
-pub use model::{Deployment, Element, ElementKind, Id, Model, Relation, RelationKind};
+pub use model::{
+    Dependency, DependencyTable, Deployment, Element, ElementKind, Id, Model, Relation,
+    RelationKind,
+};
 pub use read::{Written, WrittenElement, WrittenRelation, read};

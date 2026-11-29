@@ -3,7 +3,7 @@ name: asbuilt
 description: Use when a repo has an `asbuilt.toml` or a `docs/architecture/model.c4`, when `asbuilt check` or `asbuilt conform` fails in a pre-commit hook or CI, or when asked to draw, update, or explain a code base's architecture with LikeC4. Covers survey, check, conform and its architecture rules, externals and theme config, curated views, the documentation tree, and what the model does and does not record.
 license: MIT OR Apache-2.0
 metadata:
-  version: "0.6.0"
+  version: "0.6.1"
 ---
 
 # asbuilt
@@ -99,11 +99,16 @@ The table declares groups of crates or modules in layers, where a group
 may use only the groups below it. `conform` exits 1 on a
 relation that points up (or between groups sharing a layer), naming the
 edge, its groups, and the items behind it, and on a crate or module in
-no group. A red `conform` is fixed in the code, or by moving the member
-to the group it belongs in, or by a `[[conform.allow]]` with a `reason`
-someone can defend; `conform` prints one to paste for each violation,
-with an empty `reason` that fails until it is written. Never write a
-reason you do not know; ask. `check` and `conform` are separate gates:
+no group. Between crates, a dependency `Cargo.toml` declares counts as
+an edge too, and a group of crates can be held to a list of external
+crates (`[conform.architecture.externals]`). A red `conform` is fixed in
+the code, or by moving the member to the group it belongs in, or by a
+`[[conform.allow]]` with a `reason` someone can defend; `conform` prints
+one to paste for each violation, with an empty `reason` that fails until
+it is written. An external crate off its list is fixed by removing the
+dependency or by adding it to the list, which is the same kind of
+decision as an exception. Never write a reason you do not know, nor add
+a crate to a list nobody approved; ask. `check` and `conform` are separate gates:
 the model can match the code while the code breaks the architecture.
 
 ## Commands

@@ -112,8 +112,87 @@ fn conform_names_each_relation_that_breaks_a_rule() {
             "to": "web",
             "from_group": "service",
             "to_group": "web",
-            "evidence": [{"source": "relation", "kind": "calls", "items": ["serve"]}],
+            "evidence": [
+                {"source": "relation", "kind": "calls", "items": ["serve"]},
+                {"source": "manifest", "table": "dependencies", "package": "web", "platform": null},
+            ],
         }])
+    );
+}
+
+#[test]
+fn conform_fails_on_a_declared_dependency_no_code_uses() {
+    let ws = scratch_copy();
+    ws.append("service/Cargo.toml", "web = { path = \"../web\" }\n");
+
+    let out = conform(ws.root(), &["--format", "json"]);
+
+    assert_eq!(out.status.code(), Some(1), "{}", text(&out.stderr));
+    assert_eq!(
+        architecture(&json_of(&out), "crates")["violations"],
+        json!([{
+            "rule": "layers",
+            "breach": "upward",
+            "from": "service",
+            "to": "web",
+            "from_group": "service",
+            "to_group": "web",
+            "evidence": [
+                {"source": "manifest", "table": "dependencies", "package": "web", "platform": null},
+            ],
+        }])
+    );
+}
+
+#[test]
+fn conform_fails_on_an_external_crate_not_in_the_list() {
+    let ws = scratch_copy();
+    ws.append(
+        "domain/Cargo.toml",
+        "\n[build-dependencies]\nrand = \"0.9\"\n",
+    );
+
+    let out = conform(ws.root(), &["--format", "json"]);
+
+    assert_eq!(out.status.code(), Some(1), "{}", text(&out.stderr));
+    assert_eq!(
+        architecture(&json_of(&out), "crates")["violations"],
+        json!([{
+            "rule": "externals",
+            "from": "domain",
+            "from_group": "domain",
+            "package": "rand",
+            "evidence": [
+                {"source": "manifest", "table": "build-dependencies", "package": "rand", "platform": null},
+            ],
+        }])
+    );
+}
+
+#[test]
+fn a_dev_dependency_is_never_an_edge() {
+    let ws = scratch_copy();
+    ws.append(
+        "domain/Cargo.toml",
+        "\n[dev-dependencies]\nweb = { path = \"../web\" }\ntokio = \"1\"\n",
+    );
+
+    let out = conform(ws.root(), &["--format", "json"]);
+
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stdout));
+}
+
+#[test]
+fn a_declared_dependency_breaking_a_rule_prints_its_table_and_package() {
+    let ws = scratch_copy();
+    ws.append("service/Cargo.toml", "web = { path = \"../web\" }\n");
+
+    let stdout = text(&conform(ws.root(), &[]).stdout);
+
+    assert!(
+        stdout.starts_with("service (service) -> web (web)\n")
+            && stdout.contains("\n  [dependencies] web\n"),
+        "{stdout}"
     );
 }
 

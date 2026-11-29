@@ -33,7 +33,7 @@
     {
       "id": "roadmap-now-rules",
       "title": "Architecture rules",
-      "blurb": "Groups and layers you declare in asbuilt.toml, checked by asbuilt conform beside check: a relation that points up a layer fails it, and cycles among modules are reported.",
+      "blurb": "Groups and layers you declare in asbuilt.toml, checked by asbuilt conform beside check: a relation or a declared Cargo dependency that points up a layer fails it, a group of crates keeps to a listed set of external crates, and cycles among modules are reported.",
       "horizon": "now",
       "status": "in-progress",
       "acceptance": [

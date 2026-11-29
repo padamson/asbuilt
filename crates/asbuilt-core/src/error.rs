@@ -133,6 +133,23 @@ pub enum Error {
         scope: String,
     },
 
+    /// An `externals` table in an architecture with `within`: its
+    /// members are modules, and a manifest belongs to a package.
+    #[error(
+        "conform.architecture \"{architecture}\": externals lists packages a group's members may depend on, and the members of within = \"{within}\" are not packages"
+    )]
+    ExternalsWithin {
+        architecture: String,
+        within: String,
+    },
+
+    /// An `externals` entry for a group the architecture does not
+    /// declare.
+    #[error(
+        "conform.architecture \"{architecture}\": externals names group \"{group}\", which groups does not declare"
+    )]
+    ExternalsUnknownGroup { architecture: String, group: String },
+
     /// A `[[conform.allow]]` with an empty `reason`; an exception is a
     /// recorded decision, and the reason is the record.
     #[error(

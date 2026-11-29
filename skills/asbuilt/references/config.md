@@ -136,15 +136,63 @@ from one is never a violation. Edges to `[[externals]]` are not
 checked. An `exempt` member is not checked either, and a path through
 it is not followed: rules apply to each relation on its own.
 
+Without `within`, where the members are crates, a `[dependencies]` or
+`[build-dependencies]` entry on another surveyed crate (on any platform)
+is an edge as well, so a wrong-way dependency fails `conform` before any
+code uses it. A relation between the same two crates that breaks the
+rule carries a `[dependencies]` entry as a second piece of evidence
+instead; the entry is a violation of its own only when no relation backs
+it. A `[build-dependencies]` entry is always a violation of its own,
+since the survey does not read build scripts, so an exception for a
+relation does not cover it. A `[dev-dependencies]` entry is never an
+edge, and a `[dependencies]` entry counts even when only the crate's
+tests use it, so keep test-only dependencies under
+`[dev-dependencies]`. Only direct dependencies count: a crate that pulls
+in `tokio` through another dependency is not seen.
+
+A group of crates can be held to a list of external crates (any package
+that is not a surveyed crate), under the architecture whose groups it
+names:
+
+```toml
+[[conform.architecture]]
+name   = "service"
+layers = ["api", ["application", "persistence"], "domain"]
+
+[conform.architecture.groups]
+api         = ["svc_api"]
+application = ["svc_application"]
+persistence = ["svc_persistence"]
+domain      = ["svc_domain"]
+
+[conform.architecture.externals]
+domain = ["thiserror"]              # [] allows none; a group with no entry is not checked
+```
+
+A member that declares an external crate its group's list leaves out
+is a violation naming the crate, the package, and the table. Any crate
+the survey does not cover counts as external, a `path` dependency
+included: surveying one member of a larger workspace leaves its sibling
+crates out, so list them or survey from the workspace root. Packages
+are compared as `Cargo.toml` names them (the package, not a `rename`),
+with `-` and `_` taken as the same, as crates.io takes them. A listed
+package that no member of the group declares fails the run, as a stale
+exception does, so removing a dependency retires its entry. TOML
+attaches `[conform.architecture.externals]` to the
+`[[conform.architecture]]` above it, so keep it under that table.
+
 Exit 2 (the config cannot be checked) for the following. The ones that
-need no model (layers against groups, names, and exceptions) are checked
+need no model (layers against groups, names, `externals`, and
+exceptions) are checked
 whenever `asbuilt.toml` is read, so they fail `survey` and `check` as
 well: a group `layers` names but
 `groups` does not declare, a group in no layer or in two, an id in two
 groups (or in a group and `exempt`) or under another entry's member, an
 entry that is not a member (a module of a crate, without `within`; a
-grandchild of `within`; a `tests` element), a `within` naming no element, and two
-architectures with one `name`.
+grandchild of `within`; a `tests` element), a `within` naming no element, two
+architectures with one `name`, an `externals` table in an architecture
+with `within` (its members are modules, which declare no dependencies),
+and an `externals` entry for a group `groups` does not declare.
 
 `[[conform.allow]]` is a top-level array, so an entry pasted anywhere in
 the file belongs to the architecture it names. It suppresses that

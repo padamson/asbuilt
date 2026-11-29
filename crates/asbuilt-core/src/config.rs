@@ -2,7 +2,7 @@
 //! externals a survey of the code cannot find, and every front-end's own
 //! table kept raw for it to parse.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 
@@ -333,6 +333,11 @@ pub struct Architecture {
     /// one is not followed.
     #[serde(default)]
     pub exempt: Vec<String>,
+    /// Group name to the external packages its members may declare as
+    /// dependencies. A group with no entry is not checked; an empty list
+    /// allows none. Only for groups of packages, so not with `within`.
+    #[serde(default)]
+    pub externals: BTreeMap<String, BTreeSet<String>>,
 }
 
 /// One entry of `layers`: a group name, or an array of names that share
