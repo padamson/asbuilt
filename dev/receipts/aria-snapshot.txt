@@ -6,13 +6,13 @@
   - heading "Architecture models that cannot drift" [level=1] [box=33,229,1213,60]
   - paragraph [box=304,309,672,84]: asbuilt surveys a Rust code base into a LikeC4 model, the way as-built drawings describe a building as constructed rather than as designed, and fails CI when the committed model no longer matches the code.
   - paragraph [box=425,405,429,16]: Nothing in the model is hand-written. Nothing in the code is annotated.
-  - 'link "crates.io: unreleased" [box=472,449,128,20]':
+  - 'link "crates.io: unreleased" [box=522,449,128,20]':
     - /url: https://crates.io/crates/asbuilt
-    - 'img "crates.io: unreleased" [box=472,449,128,20]'
-  - link "CI" [box=608,449,101,20]:
+    - 'img "crates.io: unreleased" [box=522,449,128,20]'
+  - link "CI" [box=658,459,0,0]:
     - /url: https://github.com/padamson/asbuilt
-    - img "CI" [box=608,449,101,20]
-  - img "LikeC4 1.60.0" [box=717,449,92,20]
+    - img "CI" [box=658,459,0,0]
+  - img "LikeC4 1.60.0" [box=666,449,92,20]
   - link "See asbuilt's own architecture" [box=397,506,342,44]:
     - /url: architecture/
   - link "GitHub" [box=751,505,133,46]:
@@ -178,27 +178,27 @@
 - paragraph [box=173,5913,270,16]: Architecture review
 - progressbar "0.5.0 progress" [box=173,5937,270,6]
 - paragraph [box=173,5947,270,16]: 0 of 4 done
-- list [box=173,5979,270,828]:
+- list [box=173,5979,270,888]:
   - listitem [box=173,5979,270,190]:
     - heading "Architecture diff between revisions" [level=4] [box=173,5979,187,48]
     - text: Planned
     - paragraph [box=173,6031,270,100]: asbuilt diff main..HEAD names how the architecture changed between two commits (modules added, relations moved), and the action can post it on a pull request.
     - button "4 criteria for Architecture diff between revisions" [box=173,6139,104,30]: 4 criteria
-  - listitem [box=173,6185,270,190]:
+  - listitem [box=173,6185,270,250]:
     - heading "Architecture rules" [level=4] [box=173,6185,163,48]
     - text: In progress
-    - paragraph [box=173,6237,270,100]: "Groups and layers you declare in asbuilt.toml, checked by asbuilt conform beside check: a relation that points up a layer fails it, and cycles among modules are reported."
-    - button "8 criteria for Architecture rules" [box=173,6345,104,30]: 8 criteria
-  - listitem [box=173,6391,270,170]:
-    - heading "Edges that list only what they draw" [level=4] [box=173,6391,187,48]
+    - paragraph [box=173,6237,270,160]: "Groups and layers you declare in asbuilt.toml, checked by asbuilt conform beside check: a relation or a declared Cargo dependency that points up a layer fails it, a group of crates keeps to a listed set of external crates, and cycles among modules are reported."
+    - button "8 criteria for Architecture rules" [box=173,6405,104,30]: 8 criteria
+  - listitem [box=173,6451,270,170]:
+    - heading "Edges that list only what they draw" [level=4] [box=173,6451,187,48]
     - text: Planned
-    - paragraph [box=173,6443,270,80]: An edge's popover lists the relations that edge draws, not every relation between its endpoints, so a filtered view stays filtered.
-    - button "2 criteria for Edges that list only what they draw" [box=173,6531,104,30]: 2 criteria
-  - listitem [box=173,6577,270,230]:
-    - heading "Rendering without a system Graphviz" [level=4] [box=173,6577,187,48]
+    - paragraph [box=173,6503,270,80]: An edge's popover lists the relations that edge draws, not every relation between its endpoints, so a filtered view stays filtered.
+    - button "2 criteria for Edges that list only what they draw" [box=173,6591,104,30]: 2 criteria
+  - listitem [box=173,6637,270,230]:
+    - heading "Rendering without a system Graphviz" [level=4] [box=173,6637,187,48]
     - text: Planned
-    - paragraph [box=173,6629,270,140]: "`render` and `docs` lay views out with the WebAssembly Graphviz that LikeC4 already ships, so they need Node and nothing else, every machine draws with the same Graphviz release, and the action stops installing one."
-    - button "3 criteria for Rendering without a system Graphviz" [box=173,6777,104,30]: 3 criteria
+    - paragraph [box=173,6689,270,140]: "`render` and `docs` lay views out with the WebAssembly Graphviz that LikeC4 already ships, so they need Node and nothing else, every machine draws with the same Graphviz release, and the action stops installing one."
+    - button "3 criteria for Rendering without a system Graphviz" [box=173,6837,104,30]: 3 criteria
 - heading "Next · 0.6.0" [level=3] [box=505,5881,270,28]
 - paragraph [box=505,5913,270,16]: Reach beyond Rust users
 - list [box=505,5945,270,1024]:
