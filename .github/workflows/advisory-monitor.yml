@@ -52,7 +52,9 @@ jobs:
         uses: padamson/cargo-lockpatrol@e791845e4a03af540c2348755c3695041cdd54fd # v0.2.0
         # The title and label the open issue was filed under, named here so
         # a release that changes the action's defaults still finds it.
-        # `locked: all`, as in the gate.
+        # `locked: all`, as in the hook, so a site lockfile behind its
+        # manifest reads as broken. The CI gate (the shared
+        # supply-chain.yml) runs lockpatrol's default, `locked: root`.
         with:
           locked: all
           issue: "true"

@@ -58,9 +58,14 @@ them. What covers them instead:
 - `scripts/deny-all-manifests.sh` runs `cargo deny check bans licenses
   sources` over the root and both crates with the one `deny.toml`, and
   cargo-lockpatrol runs the advisory check over every tracked `Cargo.lock`
-  with that file, telling a finding from a broken tool. The security job
-  and the hooks run both, each with `--locked`, so a lock behind its
-  manifest fails rather than being rewritten. The advisory monitor runs
+  with that file, telling a finding from a broken tool. The hooks run
+  both with `--locked`, so a lock behind its manifest fails rather than
+  being rewritten. CI's `supply-chain` job (the shared `supply-chain.yml`,
+  its `deny-manifests` naming both crates) holds only the root lock to its
+  manifest: it re-resolves a site lock that has fallen behind, for the
+  advisory check and the site crates' deny checks alike. The lockfile hook
+  and the `--locked` compile check in `Excluded crates compile`, a
+  required check, fail that lock first. The advisory monitor runs
   cargo-lockpatrol's action, which keeps the tracking issue; triage goes
   in the issue's comments, since each run rewrites its body. The three
   unmaintained-crate advisories the site's wasm and build-script tree
@@ -89,7 +94,7 @@ cargo test --doc --workspace
 cargo clippy --all-targets --all-features -- -D warnings
 cargo fmt --all
 cargo deny check bans licenses sources  # advisories belong to cargo-lockpatrol (next line); a plain `check` fails on the site-only ignores
-prek run cargo-lockpatrol --all-files  # advisories in every tracked Cargo.lock, the way CI gates them
+prek run cargo-lockpatrol --all-files  # advisories in every tracked Cargo.lock, each locked, as the monitor checks them
 cargo vet                # supply chain review
 ```
 
@@ -206,10 +211,12 @@ Run one mutation job at a time; every run writes `mutants.out/`. A
 stray run is stopped with `pkill -f cargo-mutants` (hyphen; the binary
 is `cargo-mutants`).
 
-CI runs the per-diff variant on every push and PR (`mutation-testing-diff`
-in `security.yml`). The full-codebase job (`mutation-testing`) is
-manual-only via `workflow_dispatch` — use it for occasional audits or
-big refactors, never on a schedule.
+CI runs the per-diff variant on every push and PR, and the full-codebase
+sweep only on `workflow_dispatch` — use it for occasional audits or big
+refactors, never on a schedule. Both come from `security.yml`'s
+`mutation` job, which calls `mutation.yml` in `padamson/rust-ci-workflows`.
+The CI diff job computes its own diff and runs `cargo mutants --in-diff`
+directly, not `scripts/mutants.sh`.
 
 Scope the baseline with `.cargo/mutants.toml`, which ships live (a
 `.mutants.toml` at the repo root is ignored silently); `--in-diff`
@@ -289,11 +296,14 @@ step is not a no-op.
    `gh workflow run pages.yml -f version=X.Y.Z --ref vX.Y.Z`
    (builds `/asbuilt/vX.Y.Z/` and makes it `latest`; `docs/versioned-site.md`)
 
-The tag triggers CI which, once `cargo-semver-checks` and the release
-reference check pass, builds, tests, creates a GitHub Release, and
-publishes the three crates in dependency order, skipping any whose
-version is already on crates.io (the first release is published by hand,
-since a trusted publisher can only be added to a crate that exists;
+The tag triggers CI. Once the release reference check passes, it runs
+`cargo deny`, the advisory check, and `cargo vet` on the tagged commit
+(the shared `supply-chain.yml` that `security.yml` also calls), and once
+`cargo-semver-checks` passes too, it builds and tests each target. Only
+when the builds and those gates have all passed does it create a GitHub
+Release and publish the three crates in dependency order, skipping any
+whose version is already on crates.io (the first release is published by
+hand, since a trusted publisher can only be added to a crate that exists;
 `release.yml` explains).
 
 <!-- Add custom skills under .claude/skills/ as needed -->

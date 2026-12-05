@@ -21,7 +21,8 @@ permissions:
 jobs:
   # Each target builds, tests, archives and attests on its own runner, then
   # hands its archive on as a workflow artifact. Nothing is public until
-  # `github-release`, which needs every one of them.
+  # `github-release`, which needs every one of them and the supply-chain
+  # gates.
   build-release:
     name: Build ${{ matrix.target }}
     needs: [semver-checks, release-refs]
@@ -139,11 +140,24 @@ jobs:
             *.zip
           if-no-files-found: error
 
+  # deny, the advisory check, and vet on the tagged commit, with the same
+  # pin and inputs security.yml uses; nothing is public unless they pass.
+  # They read advisories and imported audits when this job runs, so a
+  # re-run reads them again. Runs beside the build matrix.
+  supply-chain-gates:
+    name: Supply-chain gates
+    needs: [release-refs]
+    uses: padamson/rust-ci-workflows/.github/workflows/supply-chain.yml@07d9be408f21f565a66488d6931b1a39b3f872e0 # v0.2.0
+    with:
+      deny-manifests: |
+        crates/site
+        crates/site-e2e
+
   # One job publishes every archive, after every target built: a release is
   # whole or absent, never missing the targets whose runner failed.
   github-release:
     name: GitHub Release
-    needs: [build-release]
+    needs: [build-release, supply-chain-gates]
     runs-on: ubuntu-latest
     permissions:
       contents: write       # create the GitHub Release and attach files

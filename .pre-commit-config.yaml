@@ -179,9 +179,9 @@ repos:
         files: ^skills/
 
   # Builds the binary at the pinned rev (prek runs `cargo install`), so
-  # the hook is the release the CI gate and the monitor run, with the same
-  # `--locked all`. Needs cargo-deny on PATH. Dependabot's pre-commit entry
-  # moves this rev.
+  # the hook is the release the CI gate and the monitor run. `--locked all`
+  # as in the monitor; the gate runs the shared workflow's `locked: root`.
+  # Needs cargo-deny on PATH. Dependabot's pre-commit entry moves this rev.
   - repo: https://github.com/padamson/cargo-lockpatrol
     rev: e791845e4a03af540c2348755c3695041cdd54fd  # frozen: v0.2.0
     hooks:
