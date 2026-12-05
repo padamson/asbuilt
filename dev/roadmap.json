@@ -35,7 +35,7 @@
       "title": "Architecture rules",
       "blurb": "Groups and layers you declare in asbuilt.toml, checked by asbuilt conform beside check: a relation or a declared Cargo dependency that points up a layer fails it, a group of crates keeps to a listed set of external crates, and cycles among modules are reported.",
       "horizon": "now",
-      "status": "in-progress",
+      "status": "done",
       "acceptance": [
         {
           "criterion": "asbuilt conform exits 1 and names each relation that breaks a rule declared in asbuilt.toml",
@@ -50,7 +50,7 @@
           "test": "crates/asbuilt/tests/conform.rs::check_does_not_fail_on_a_broken_rule"
         },
         {
-          "criterion": "asbuilt conform reports each cycle among sibling modules, and fails on one only when the config says to",
+          "criterion": "asbuilt conform reports each cycle of calls, constructions, or implementations among sibling modules, and fails on one only when the config says to",
           "test": "crates/asbuilt/tests/conform.rs::conform_reports_a_module_cycle_without_failing"
         },
         {
