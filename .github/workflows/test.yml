@@ -124,7 +124,7 @@ jobs:
           shared-key: likec4
 
       - name: Install cargo-nextest
-        uses: taiki-e/install-action@25f51f6b1bf4e18876107cece836f4f77ac17c8c # v2.90.7
+        uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
           tool: cargo-nextest
 
@@ -211,7 +211,7 @@ jobs:
           shared-key: release-target-${{ matrix.target }}
 
       - name: Install cargo-nextest
-        uses: taiki-e/install-action@25f51f6b1bf4e18876107cece836f4f77ac17c8c # v2.90.7
+        uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
           tool: cargo-nextest
 
@@ -380,7 +380,7 @@ jobs:
           shared-key: test
 
       - name: Install cargo-nextest
-        uses: taiki-e/install-action@25f51f6b1bf4e18876107cece836f4f77ac17c8c # v2.90.7
+        uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
           tool: cargo-nextest
 
