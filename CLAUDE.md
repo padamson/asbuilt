@@ -237,7 +237,8 @@ asbuilt -- survey crates/asbuilt/tests/fixtures/consumer` regenerates it.
 ## Tests that need LikeC4
 
 Tests named `likec4_*` are `#[ignore]`d because they need `npx` (Node)
-and, for `render`, Graphviz `dot`. Run them with
+and the network. `render` lays views out with the WebAssembly Graphviz
+the pinned likec4 ships, so no system `dot` is needed. Run them with
 
 ```bash
 cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'

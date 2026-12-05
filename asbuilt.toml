@@ -59,13 +59,13 @@ title = "runs"
 [[externals]]
 id = "graphviz"
 kind = "process"
-title = "Graphviz dot"
-technology = "dot subprocess"
-description = "Renders the Graphviz files LikeC4 generates to SVG."
+title = "Graphviz (WebAssembly)"
+technology = "@hpcc-js/wasm-graphviz, the pinned LikeC4's own, via npx"
+description = "Lays out the Graphviz files LikeC4 generates as SVG, every view in one Node process: the build LikeC4 ships."
 
 [[externals.relations]]
 from = "asbuilt.likec4"
-title = "renders with"
+title = "lays out with"
 
 [[externals]]
 id = "chromium"

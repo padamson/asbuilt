@@ -33,8 +33,9 @@ installed, and layout differs between Graphviz releases.
   `--use-dot` flag switches to a system `dot`. So the package is already in
   the tree every asbuilt user installs.
 - LikeC4 1.60.0, pinned since issue #9, depends on `@hpcc-js/wasm-graphviz`
-  at exactly 1.29.2. The measurements below were taken against 1.22.2, so
-  they are rerun against 1.29.2 before slice 1.
+  at exactly 1.29.2, a build of Graphviz 16.1.0, and so do 1.61.0 and
+  1.61.1. The next two bullets were measured against 1.22.2 and the one
+  after them against 1.29.2.
 - LikeC4's CLI has no SVG export (`export png`/`jpg` drive Chromium through
   Playwright), so asbuilt has to call the WebAssembly Graphviz itself.
 - A Node script importing the cached package laid out all 10 of this repo's
@@ -46,22 +47,35 @@ installed, and layout differs between Graphviz releases.
   (classes, colors, and arrowheads, which the docs legend reads) except that
   a few edge paths had more control points. Canvases differed by at most
   0.6%: the WebAssembly build has no Pango and estimates text widths.
+- Rerun against 1.29.2 (2026-12-05): all 10 of this repo's views laid out
+  in 0.67 s, npx's startup included. Against the system `dot` 15.1.0,
+  every view had the same nodes, edges, classes, and titles, and canvases
+  differed by at most 1.4% (`view_asbuilt`, 2440 against 2407 wide).
 - `@hpcc-js/wasm-graphviz-cli` (1.11.4) is the wrong tool: its `main()`
   catches every error and exits 0, it takes one file per process and writes
   only to stdout, and a path that does not exist is parsed as DOT text.
 
 ## Design
 
-- asbuilt carries a short ES module (beside `likec4.rs`, in through
-  `include_str!`) that loads `@hpcc-js/wasm-graphviz` once, lays out every
-  `.dot` file it is given into an SVG beside it, and exits non-zero after
-  printing the file that failed and Graphviz's message.
+- asbuilt carries a short ES module (`layout.mjs`, beside `likec4.rs`, in
+  through `include_str!`) that loads `@hpcc-js/wasm-graphviz` once, lays out
+  every `.dot` file in the directory it is given into an SVG beside it, and
+  exits 1 after printing the file that failed and Graphviz's message (2
+  when the directory or LikeC4 cannot be found).
 - `render` writes the module into its scratch directory and runs it through
-  npx with the package pinned: `npx --yes -p @hpcc-js/wasm-graphviz@<pin>`
-  then `node <module> <files...>`. The pin is a constant beside
-  `LIKEC4_VERSION` in `lib.rs`, kept equal to the version LikeC4's own
-  `package.json` names; the upstream LikeC4 check names a mismatch when it
-  proposes a LikeC4 bump.
+  the install its other LikeC4 calls use: `npx --yes -p likec4@<pin> node
+  <module> <scratch dir> <pin>`. So the layout downloads nothing more, and
+  the Graphviz is the pinned LikeC4's own with no second pin to keep in
+  step. It passes the directory, not one argument per view, because
+  `npx.cmd` runs under `cmd.exe` on Windows, which caps a command line at
+  8191 characters.
+- A bare `import` resolves from the module's own location, not npx's
+  install, and npm names that install in no environment variable. So the
+  module looks beside each `PATH` entry (npx puts its `node_modules/.bin`
+  first) for `likec4` at the version it was given, and resolves
+  `@hpcc-js/wasm-graphviz` from there with `createRequire`, which follows
+  the package's `exports`. A project's own `node_modules/.bin` can come
+  earlier on `PATH` with another LikeC4, which the version check skips.
 - No system-`dot` option. Two render paths would mean two sets of tests and
   output that depends on the machine again, for a gain (Pango's text
   measurement) that the research puts under 1%.
@@ -71,50 +85,46 @@ installed, and layout differs between Graphviz releases.
   pinned-version check, `dot_banner` and the old-Graphviz advice with their
   tests, and the `dot_banner` exclude in `.cargo/mutants.toml`.
 
-## Open questions for slice 1
-
-1. **How the module finds the package.** A bare `import` resolves from the
-   module's own location, not npx's install. The candidate is to locate the
-   `node_modules/.bin` entry npx puts first on `PATH` and import
-   `../@hpcc-js/wasm-graphviz/dist/index.js` from there, or to use
-   `createRequire` on that directory. Verify on Linux, macOS, and Windows
-   (the Test matrix), since `npx -c` quoting differs under `cmd.exe`.
-2. **The classifier.** A session running `npx -p @hpcc-js/wasm-graphviz@1.22.2`
-   may be blocked as code from outside; an allow rule in
-   `.claude/settings.json` for that exact command clears it.
-
 ## Slices
 
 ### Slice 1: `render` through the WebAssembly Graphviz
 
-Unit tests in `crates/asbuilt/src/likec4.rs`, which are the roadmap's
-acceptance criteria:
+`render` takes a runner seam (`render_with`), so unit tests in
+`crates/asbuilt/src/likec4.rs` drive it with a fake `npx`. The roadmap's
+acceptance criteria are three of them:
 
-- `render_lays_out_with_the_pinned_wasm_graphviz`: the command `render`
-  builds is npx with the pinned package, and no command is `dot`.
-- `every_view_is_laid_out_in_one_run`: one invocation carries every `.dot`
-  file.
-- `a_view_that_fails_to_lay_out_fails_render_and_is_named`: the module's
-  failure output becomes a `LikeC4Error::Failed` that names the view.
+- `render_lays_out_with_the_pinned_wasm_graphviz`: `render` runs `likec4
+  gen dot` and then the layout run through the pinned LikeC4, and nothing
+  else.
+- `every_view_is_laid_out_in_one_run`: one layout run covers every view.
+- `a_view_that_fails_to_lay_out_fails_render_and_is_named`: the layout
+  run's failure is `render`'s error, its output unchanged.
 
-Plus a `likec4_` integration test that renders the consumer fixture with an
-empty `PATH` apart from Node, which is the proof no `dot` is needed (ignored,
-so it backs the criteria rather than being one).
+The `likec4_` lane backs them with the real calls: `render` with a `dot`
+first on `PATH` that leaves a marker if it is ever run, and the module
+naming a view Graphviz cannot lay out (exit 1). The two workflows that run
+that lane, the LikeC4 job in `test.yml` and the upstream LikeC4 check, drop
+their Graphviz install and render this repo's views before the tests.
+`dot_banner`, the old-Graphviz advice, their tests, and the
+`dot_banner` exclude in `.cargo/mutants.toml` go.
 
-### Slice 2: the action and the workflows
+### Slice 2: the action and the remaining workflows
 
-Remove the Graphviz install from the action and from this repo's workflows,
-and the action job's version check. The action jobs on all four runners
-(`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `windows-latest`) must
-render with no Graphviz installed.
+Remove the Graphviz install from the action (its step,
+`action/install-graphviz.sh`, and `action/needs-graphviz.sh`) and from
+`pages.yml`, and the action job's checks of them. The action jobs on all
+four runners (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`,
+`windows-latest`) must render with no Graphviz installed.
 
 ### Slice 3: docs
 
 `CHANGELOG.md` (a Changed entry: Graphviz is no longer needed, and the
-output is laid out by Graphviz 15.0.0 everywhere), the README's
+output is laid out by Graphviz 16.1.0 everywhere), the README's
 requirements (its Installation note, the action section, and the
-development list), `skills/asbuilt/SKILL.md` and `references/cli.md`, and
-the skill version.
+development list), `skills/asbuilt/SKILL.md` and `references/cli.md`, the
+skill version, and the site's copy (the install note in
+`components/install.rs`, the features blurb, the `asbuilt.toml` and
+`card_likec4.sh` snippets, its README, and `preview.sh`'s requirements).
 
 ## Definition of Done
 

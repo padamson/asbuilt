@@ -1,6 +1,6 @@
 //! A rendered view inlined into a page, so the page's colors reach it.
 //!
-//! The SVG `dot -Tsvg` wrote is rewritten: the prolog and comments go,
+//! The SVG Graphviz wrote is rewritten: the prolog and comments go,
 //! and Graphviz's tooltips give way to each known node's own name and a
 //! link to the page that documents it, and to each edge's endpoints
 //! (named on the edge too, with a wide invisible twin of its line to

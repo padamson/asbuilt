@@ -1,7 +1,7 @@
 //! The subcommands, as functions that return an exit code, so the binary
 //! is a thin `main` and the tests can drive each path. `survey`, `check`
 //! and `conform` need no Node; `validate`, `export json` and `render` shell
-//! out to the pinned LikeC4 (and `render` to Graphviz).
+//! out to the pinned LikeC4 (and `render` to its WebAssembly Graphviz).
 
 use std::io::{self, Write};
 use std::path::{Component, Path, PathBuf};

@@ -69,7 +69,7 @@ enum Command {
         format: ExportFormat,
     },
     /// Write the documentation tree: pages from a fresh survey, diagrams
-    /// from `render` (needs Node and Graphviz unless `--no-render`).
+    /// from `render` (needs Node unless `--no-render`).
     Docs {
         /// The repository root; the current directory by default.
         root: Option<PathBuf>,
@@ -107,7 +107,7 @@ enum Command {
         #[arg(long)]
         no_viewer: bool,
     },
-    /// Render every view to an SVG (needs Node and Graphviz `dot`).
+    /// Render every view to an SVG (needs Node).
     Render {
         /// The repository root; the current directory by default.
         root: Option<PathBuf>,

@@ -6,6 +6,7 @@
 mod common;
 
 use std::collections::BTreeMap;
+use std::path::Path;
 
 use asbuilt::likec4;
 use asbuilt_core::model::{Element, ElementKind, Id, Model, Relation, RelationKind};
@@ -302,7 +303,7 @@ fn rendered(model: &Model, view: &str) -> String {
 }
 
 #[test]
-#[ignore = "needs npx (Node), network and Graphviz dot; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
+#[ignore = "needs npx (Node) and network; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
 fn likec4_render_draws_each_relation_kind_with_its_head_and_line() {
     let pair = |head: &str, line: &str| (head.to_string(), line.to_string());
     assert_eq!(
@@ -342,7 +343,7 @@ fn merged_edge(first: RelationKind, second: RelationKind) -> Option<(String, Str
 }
 
 #[test]
-#[ignore = "needs npx (Node), network and Graphviz dot; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
+#[ignore = "needs npx (Node) and network; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
 fn likec4_render_draws_an_edge_merging_kinds_of_one_line_with_a_filled_triangle_on_it() {
     assert_eq!(
         merged_edge(RelationKind::Implements, RelationKind::Calls),
@@ -351,7 +352,7 @@ fn likec4_render_draws_an_edge_merging_kinds_of_one_line_with_a_filled_triangle_
 }
 
 #[test]
-#[ignore = "needs npx (Node), network and Graphviz dot; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
+#[ignore = "needs npx (Node) and network; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
 fn likec4_render_draws_an_edge_merging_kinds_of_two_lines_with_a_filled_triangle_dashed() {
     assert_eq!(
         merged_edge(RelationKind::Implements, RelationKind::Uses),
@@ -360,7 +361,7 @@ fn likec4_render_draws_an_edge_merging_kinds_of_two_lines_with_a_filled_triangle
 }
 
 #[test]
-#[ignore = "needs npx (Node), network and Graphviz dot; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
+#[ignore = "needs npx (Node) and network; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
 fn likec4_render_writes_one_svg_per_view_and_replaces_only_its_own_files() {
     let ws = consumer_copy();
     let dir = ws.root().join("docs/architecture");
@@ -399,7 +400,7 @@ fn likec4_render_writes_one_svg_per_view_and_replaces_only_its_own_files() {
 }
 
 #[test]
-#[ignore = "needs npx (Node), network and Graphviz dot; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
+#[ignore = "needs npx (Node) and network; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
 fn likec4_a_themed_kind_validates_and_renders_in_its_color() {
     let ws = consumer_copy();
     let config = ws.root().join("asbuilt.toml");
@@ -424,7 +425,7 @@ fn likec4_a_themed_kind_validates_and_renders_in_its_color() {
 }
 
 #[test]
-#[ignore = "needs npx (Node), network and Graphviz dot; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
+#[ignore = "needs npx (Node) and network; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
 fn likec4_the_cli_validate_export_and_render_subcommands_exit_zero() {
     let ws = consumer_copy();
     let root = ws.root().to_str().unwrap();
@@ -471,7 +472,7 @@ fn likec4_the_cli_validate_exits_one_on_a_broken_curated_view() {
 }
 
 #[test]
-#[ignore = "needs npx (Node), network and Graphviz dot; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
+#[ignore = "needs npx (Node) and network; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
 fn likec4_docs_renders_every_view_and_embeds_them() {
     let ws = consumer_copy();
     let out = std::process::Command::new(env!("CARGO_BIN_EXE_asbuilt"))
@@ -507,12 +508,76 @@ fn likec4_docs_renders_every_view_and_embeds_them() {
     assert!(app.contains("class=\"cluster c4-k-container\""), "{app}");
 }
 
-#[test]
-#[ignore = "needs Graphviz dot; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
-fn likec4_dot_banner_names_a_graphviz_version() {
-    let banner = likec4::dot_banner().expect("dot -V ran");
-    assert!(
-        likec4::graphviz_version(&banner).is_some(),
-        "got {banner:?}"
+/// A PATH whose first directory holds links to the `node` and `npx` the
+/// test process finds and a `dot` that leaves `marker` behind if it is
+/// ever run, then the system directories npm needs (it spawns `sh`). A
+/// Graphviz installed there is never reached: the stub comes first.
+#[cfg(unix)]
+fn path_with_a_tripwire_dot(ws: &Workspace, marker: &Path) -> std::ffi::OsString {
+    use std::os::unix::fs::PermissionsExt;
+
+    let bin = ws.root().join("tripwire-bin");
+    std::fs::create_dir_all(&bin).unwrap();
+    let path = std::env::var_os("PATH").expect("a PATH to find node on");
+    for program in ["node", "npx"] {
+        let found = std::env::split_paths(&path)
+            .map(|dir| dir.join(program))
+            .find(|candidate| candidate.is_file())
+            .unwrap_or_else(|| panic!("{program} is not on PATH"));
+        std::os::unix::fs::symlink(&found, bin.join(program)).unwrap();
+    }
+    let dot = ws.write(
+        "tripwire-bin/dot",
+        &format!("#!/bin/sh\ntouch '{}'\nexit 1\n", marker.display()),
     );
+    std::fs::set_permissions(&dot, std::fs::Permissions::from_mode(0o755)).unwrap();
+    std::env::join_paths([bin.as_path(), Path::new("/usr/bin"), Path::new("/bin")]).unwrap()
+}
+
+#[cfg(unix)]
+#[test]
+#[ignore = "needs npx (Node) and network; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
+fn likec4_render_never_runs_a_system_dot() {
+    let ws = consumer_copy();
+    let marker = ws.root().join("dot-ran");
+    let path = path_with_a_tripwire_dot(&ws, &marker);
+
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_asbuilt"))
+        .args(["render", ws.root().to_str().unwrap()])
+        .env("PATH", &path)
+        .output()
+        .unwrap();
+
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(!marker.exists(), "render ran `dot`");
+}
+
+#[test]
+#[ignore = "needs npx (Node) and network; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
+fn likec4_the_layout_run_names_the_view_graphviz_cannot_lay_out() {
+    let ws = Workspace::new();
+    let module = ws.write(likec4::LAYOUT_MODULE_FILE, likec4::LAYOUT_MODULE);
+    ws.write("views/index.dot", "digraph { a -> b }");
+    ws.write("views/view_broken.dot", "digraph { a -> }");
+
+    let result = likec4::run_program(
+        likec4::npx_program(),
+        &likec4::layout_args(&module, &ws.root().join("views")),
+    );
+
+    match result {
+        Err(likec4::LikeC4Error::Failed { status, output, .. }) => {
+            assert!(output.contains("view_broken.dot"), "got {output:?}");
+            assert_eq!(
+                status, "exit status: 1",
+                "the layout failure's code, not setup's 2"
+            );
+        }
+        other => panic!("expected Failed, got {other:?}"),
+    }
 }

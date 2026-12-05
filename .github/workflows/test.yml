@@ -104,8 +104,8 @@ jobs:
         run: cargo doc --no-deps --workspace
 
   # The `likec4_` tests are `#[ignore]`d because they need Node (for
-  # `npx likec4`) and Graphviz, which a fresh clone may lack. The ubuntu
-  # runner image has Node; this job adds Graphviz and runs only them.
+  # `npx likec4`, whose WebAssembly Graphviz lays the views out) and the
+  # network, which a fresh clone may lack. The ubuntu runner image has Node.
   likec4:
     name: LikeC4 validate
     runs-on: ubuntu-latest
@@ -128,19 +128,20 @@ jobs:
         with:
           tool: cargo-nextest
 
-      - name: Install Graphviz
-        run: action/install-graphviz.sh
-
       - name: Tool versions
-        run: node --version && npx --version && dot -V
+        run: node --version && npx --version
 
       # The committed model and the curated views beside it, through the
-      # real parser. First, because it also installs the pinned LikeC4
-      # into the npx cache once: the tests below start npx in parallel,
-      # and on a cold cache they race to unpack the same package into the
-      # same directory (npm's `ENOENT` on a tar entry).
+      # real parser, then laid out (no `likec4_` test renders this repo's
+      # own views). First, because `validate` also installs the pinned
+      # LikeC4 into the npx cache once: the tests below start npx in
+      # parallel, and on a cold cache they race to unpack the same package
+      # into the same directory (npm's `ENOENT` on a tar entry).
       - name: Validate this repo's own model
         run: cargo run -p asbuilt -- validate
+
+      - name: Render this repo's own views
+        run: cargo run -p asbuilt -- render
 
       - name: Run the tests that need LikeC4
         run: cargo nextest run --workspace --profile ci --run-ignored only -E 'test(/^likec4_/)'

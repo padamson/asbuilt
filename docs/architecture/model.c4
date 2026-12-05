@@ -83,7 +83,7 @@ the pinned LikeC4.'
       description 'The subcommands, as functions that return an exit code, so the binary
 is a thin `main` and the tests can drive each path. `survey`, `check`
 and `conform` need no Node; `validate`, `export json` and `render` shell
-out to the pinned LikeC4 (and `render` to Graphviz).'
+out to the pinned LikeC4 (and `render` to its WebAssembly Graphviz).'
       metadata {
         path 'crates/asbuilt/src/commands.rs'
       }
@@ -101,9 +101,9 @@ writes them, which is also a spelling `asbuilt.toml` resolves.'
       link ../../crates/asbuilt/src/conform.rs
     }
     likec4 = component 'likec4' {
-      description 'The pinned `npx likec4` calls, plus Graphviz for rendering. Everything
-downstream of the model is LikeC4\'s; this module runs it and reports
-what it said.'
+      description 'The pinned `npx likec4` calls, and the layout run that draws its views
+with the WebAssembly Graphviz LikeC4 ships. Everything downstream of
+the model is LikeC4\'s; this module runs it and reports what it said.'
       metadata {
         path 'crates/asbuilt/src/likec4.rs'
       }
@@ -513,10 +513,10 @@ to know that: every other asset path is relative.'
     description 'The browser the site\'s end-to-end tests drive against the built landing page.'
     technology 'Playwright driver, via playwright-rs'
   }
-  graphviz = process 'Graphviz dot' {
+  graphviz = process 'Graphviz (WebAssembly)' {
     #external
-    description 'Renders the Graphviz files LikeC4 generates to SVG.'
-    technology 'dot subprocess'
+    description 'Lays out the Graphviz files LikeC4 generates as SVG, every view in one Node process: the build LikeC4 ships.'
+    technology '@hpcc-js/wasm-graphviz, the pinned LikeC4\'s own, via npx'
   }
   likec4 = process 'LikeC4 CLI' {
     #external
@@ -540,11 +540,11 @@ to know that: every other asset path is relative.'
   asbuilt.commands -[names]-> asbuilt_rust 'RustFrontend'
   asbuilt.conform -[names]-> asbuilt_core.conform 'ArchitectureReport, Breach, Cycle, CycleReport, Evidence, Exception, ExternalViolation, MappingProblem, Report, Rule, Severity, Violation'
   asbuilt.conform -[calls]-> asbuilt_core.model 'DependencyTable, Relation, RelationKind, sanitize_id'
-  asbuilt.likec4 -[uses]-> graphviz 'renders with'
+  asbuilt.likec4 -[uses]-> graphviz 'lays out with'
   asbuilt.likec4 -[uses]-> likec4 'runs'
   asbuilt.tests -[calls]-> asbuilt.commands 'CliError, Format, commands, conform'
   asbuilt.tests -[uses]-> asbuilt.conform 'CYCLE_PASTE_HEADER, PASTE_HEADER'
-  asbuilt.tests -[calls]-> asbuilt.likec4 'LikeC4Error, RENDER_SCRATCH, dot_banner, export_json, graphviz_version, likec4, render, validate'
+  asbuilt.tests -[calls]-> asbuilt.likec4 'LAYOUT_MODULE, LAYOUT_MODULE_FILE, LikeC4Error, RENDER_SCRATCH, export_json, layout_args, likec4, npx_program, render, run_program, validate'
   asbuilt.tests -[calls]-> asbuilt_core.emit 'emit'
   asbuilt.tests -[constructs]-> asbuilt_core.model 'Element, ElementKind, Id, Model, Relation, RelationKind'
   asbuilt_core.check -[calls]-> asbuilt_core.read 'Written, WrittenElement, WrittenRelation, normalize, read'

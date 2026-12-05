@@ -497,7 +497,7 @@ fn render_rejects_a_misspelled_table_before_running_likec4() {
     );
 }
 
-// The LikeC4 and Graphviz wrappers without Node on the PATH: every one
+// The LikeC4 wrappers and the layout run without Node on the PATH: every one
 // must report that `npx` could not start and exit 2, which is what
 // separates a real call from a stub without needing Node at all. The
 // `likec4_` tests cover the calls themselves.

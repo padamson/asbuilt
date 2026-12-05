@@ -1,17 +1,17 @@
-//! The pinned `npx likec4` calls, plus Graphviz for rendering. Everything
-//! downstream of the model is LikeC4's; this module runs it and reports
-//! what it said.
+//! The pinned `npx likec4` calls, and the layout run that draws its views
+//! with the WebAssembly Graphviz LikeC4 ships. Everything downstream of
+//! the model is LikeC4's; this module runs it and reports what it said.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use crate::likec4_package;
+use crate::{LIKEC4_VERSION, likec4_package};
 
-/// Why a LikeC4 or Graphviz call did not succeed.
+/// Why a LikeC4 or layout call did not succeed.
 #[derive(Debug, thiserror::Error)]
 pub enum LikeC4Error {
-    /// The program could not be started at all (no Node, no Graphviz).
+    /// The program could not be started at all (no Node).
     #[error("could not run `{command}`: {source}")]
     NotRunnable {
         command: String,
@@ -37,6 +37,12 @@ pub enum LikeC4Error {
         #[source]
         source: serde_json::Error,
     },
+}
+
+/// What turns an I/O failure on `path` into [`LikeC4Error::Io`].
+fn io_error(path: &Path) -> impl FnOnce(std::io::Error) -> LikeC4Error {
+    let path = path.to_path_buf();
+    move |source| LikeC4Error::Io { path, source }
 }
 
 /// The `npx` executable for this platform.
@@ -152,10 +158,7 @@ pub fn normalize(value: &mut serde_json::Value) {
 /// the same on every machine.
 pub fn export_json(dir: &Path, out: &Path) -> Result<(), LikeC4Error> {
     run(&export_json_args(dir, out))?;
-    let text = std::fs::read_to_string(out).map_err(|source| LikeC4Error::Io {
-        path: out.to_path_buf(),
-        source,
-    })?;
+    let text = std::fs::read_to_string(out).map_err(io_error(out))?;
     let mut value: serde_json::Value =
         serde_json::from_str(&text).map_err(|source| LikeC4Error::Json {
             path: out.to_path_buf(),
@@ -164,10 +167,7 @@ pub fn export_json(dir: &Path, out: &Path) -> Result<(), LikeC4Error> {
     normalize(&mut value);
     let mut pretty = serde_json::to_string_pretty(&value).expect("a Value serializes");
     pretty.push('\n');
-    std::fs::write(out, pretty).map_err(|source| LikeC4Error::Io {
-        path: out.to_path_buf(),
-        source,
-    })
+    std::fs::write(out, pretty).map_err(io_error(out))
 }
 
 /// The arguments of `likec4 gen dot`: one Graphviz file per view into
@@ -176,24 +176,10 @@ pub fn gen_dot_args<'a>(dir: &'a Path, out_dir: &'a Path) -> Vec<&'a str> {
     vec!["gen", "dot", "-o", path_str(out_dir), path_str(dir)]
 }
 
-/// `likec4 gen dot` over `dir` into `out_dir`; returns the `.dot` files
-/// written, sorted.
-pub fn gen_dot(dir: &Path, out_dir: &Path) -> Result<Vec<PathBuf>, LikeC4Error> {
-    std::fs::create_dir_all(out_dir).map_err(|source| LikeC4Error::Io {
-        path: out_dir.to_path_buf(),
-        source,
-    })?;
-    run(&gen_dot_args(dir, out_dir))?;
-    dot_files_in(out_dir)
-}
-
 /// The `.dot` files directly under `dir`, sorted.
 pub fn dot_files_in(dir: &Path) -> Result<Vec<PathBuf>, LikeC4Error> {
     let mut files: Vec<PathBuf> = std::fs::read_dir(dir)
-        .map_err(|source| LikeC4Error::Io {
-            path: dir.to_path_buf(),
-            source,
-        })?
+        .map_err(io_error(dir))?
         .filter_map(|entry| entry.ok().map(|e| e.path()))
         .filter(|p| p.extension().is_some_and(|e| e == "dot"))
         .collect();
@@ -201,59 +187,28 @@ pub fn dot_files_in(dir: &Path) -> Result<Vec<PathBuf>, LikeC4Error> {
     Ok(files)
 }
 
-/// The arguments of `dot -Tsvg` for one Graphviz file, writing beside it.
-pub fn svg_args(dot_file: &Path) -> (PathBuf, Vec<String>) {
-    let svg = dot_file.with_extension("svg");
-    let args = vec![
-        "-Tsvg".to_string(),
-        path_str(dot_file).to_string(),
-        "-o".to_string(),
-        path_str(&svg).to_string(),
-    ];
-    (svg, args)
-}
+/// The ES module that lays views out: run by `node` with a directory, it
+/// loads the `@hpcc-js/wasm-graphviz` of the LikeC4 `npx -p` installed and
+/// writes an SVG beside every `.dot` file in that directory.
+pub const LAYOUT_MODULE: &str = include_str!("layout.mjs");
 
-/// What `dot -V` printed (to stderr), or `None` when it would not run.
-pub fn dot_banner() -> Option<String> {
-    run_program("dot", &["-V".to_string()]).ok()
-}
+/// The file [`render`] writes [`LAYOUT_MODULE`] to, in its scratch
+/// directory.
+pub const LAYOUT_MODULE_FILE: &str = "layout.mjs";
 
-/// The release `dot -V` names ("dot - graphviz version 2.43.0 (0)" is
-/// `2.43.0`), when it names one.
-pub fn graphviz_version(banner: &str) -> Option<&str> {
-    let rest = banner.split_once("graphviz version ")?.1;
-    rest.split_whitespace().next()
-}
-
-/// What a failed `dot` adds to its output when `banner` (from `dot -V`)
-/// names a Graphviz before 3.0: Ubuntu's apt ships 2.43, whose spline
-/// router fails ("triangulation failed") on some layouts a current release
-/// draws.
-fn old_graphviz_advice(banner: &str) -> Option<String> {
-    let version = graphviz_version(banner)?;
-    let major: u32 = version.split('.').next()?.parse().ok()?;
-    (major < 3).then(|| {
-        format!(
-            "This is Graphviz {version}, which fails to lay out some views a current release draws: install one from https://graphviz.org/download/"
-        )
-    })
-}
-
-/// `err` from a `dot` run, with [`old_graphviz_advice`] added to a failure's
-/// output. `banner` runs `dot -V`, only once the render has failed.
-fn with_graphviz_advice(
-    mut err: LikeC4Error,
-    banner: impl FnOnce() -> Option<String>,
-) -> LikeC4Error {
-    if let LikeC4Error::Failed { output, .. } = &mut err
-        && let Some(advice) = banner().and_then(|b| old_graphviz_advice(&b))
-    {
-        if !output.ends_with('\n') {
-            output.push('\n');
-        }
-        output.push_str(&advice);
-    }
-    err
+/// The arguments of the layout run: `npx` with the pinned LikeC4,
+/// running `node` on `module` over `dot_dir`, told the pinned version so
+/// it loads no other LikeC4's Graphviz.
+pub fn layout_args(module: &Path, dot_dir: &Path) -> Vec<String> {
+    vec![
+        "--yes".to_string(),
+        "-p".to_string(),
+        likec4_package(),
+        "node".to_string(),
+        path_str(module).to_string(),
+        path_str(dot_dir).to_string(),
+        LIKEC4_VERSION.to_string(),
+    ]
 }
 
 /// The directory a render writes into, inside its output directory so
@@ -261,16 +216,14 @@ fn with_graphviz_advice(
 /// files with an extension.
 pub const RENDER_SCRATCH: &str = ".asbuilt-render";
 
-/// The scratch directory under `out_dir`, with anything a crashed earlier
-/// run left there removed. Not created: `likec4 gen dot` creates it.
+/// The scratch directory under `out_dir`, created empty: anything a
+/// crashed earlier run left there is removed.
 pub fn prepare_scratch(out_dir: &Path) -> Result<PathBuf, LikeC4Error> {
     let scratch = out_dir.join(RENDER_SCRATCH);
     if scratch.exists() {
-        std::fs::remove_dir_all(&scratch).map_err(|source| LikeC4Error::Io {
-            path: scratch.clone(),
-            source,
-        })?;
+        std::fs::remove_dir_all(&scratch).map_err(io_error(&scratch))?;
     }
+    std::fs::create_dir_all(&scratch).map_err(io_error(&scratch))?;
     Ok(scratch)
 }
 
@@ -287,10 +240,6 @@ pub fn is_likec4_dot(path: &Path) -> bool {
 /// render did not make are never touched. Returns the SVGs now in
 /// `out_dir`, sorted.
 pub fn replace_renders(scratch: &Path, out_dir: &Path) -> Result<Vec<PathBuf>, LikeC4Error> {
-    let io = |path: &Path| {
-        let path = path.to_path_buf();
-        move |source| LikeC4Error::Io { path, source }
-    };
     let stem = |path: &Path| path.file_stem().map(|s| s.to_string_lossy().into_owned());
     let fresh: BTreeSet<String> = dot_files_in(scratch)?
         .iter()
@@ -299,10 +248,10 @@ pub fn replace_renders(scratch: &Path, out_dir: &Path) -> Result<Vec<PathBuf>, L
     for old in dot_files_in(out_dir)? {
         let made_earlier = stem(&old).is_some_and(|name| !fresh.contains(&name));
         if made_earlier && is_likec4_dot(&old) {
-            std::fs::remove_file(&old).map_err(io(&old))?;
+            std::fs::remove_file(&old).map_err(io_error(&old))?;
             let svg = old.with_extension("svg");
             if svg.is_file() {
-                std::fs::remove_file(&svg).map_err(io(&svg))?;
+                std::fs::remove_file(&svg).map_err(io_error(&svg))?;
             }
         }
     }
@@ -310,30 +259,37 @@ pub fn replace_renders(scratch: &Path, out_dir: &Path) -> Result<Vec<PathBuf>, L
     for name in &fresh {
         for ext in ["dot", "svg"] {
             let from = scratch.join(format!("{name}.{ext}"));
-            std::fs::rename(&from, out_dir.join(format!("{name}.{ext}"))).map_err(io(&from))?;
+            std::fs::rename(&from, out_dir.join(format!("{name}.{ext}")))
+                .map_err(io_error(&from))?;
         }
         svgs.push(out_dir.join(format!("{name}.svg")));
     }
-    std::fs::remove_dir_all(scratch).map_err(io(scratch))?;
+    std::fs::remove_dir_all(scratch).map_err(io_error(scratch))?;
     Ok(svgs)
 }
 
 /// Render every view of the model under `dir` to an SVG in `out_dir`:
-/// `likec4 gen dot` and Graphviz `dot -Tsvg` into a scratch directory,
-/// then, only once every view rendered, [`replace_renders`]. A failed
-/// render leaves `out_dir` as it was, the previous SVGs included, and
-/// removes a directory it created. Returns the SVGs written, sorted. The
-/// `.dot` files stay beside them.
+/// `likec4 gen dot` into a scratch directory, one layout run over every
+/// view there (see [`layout_args`]), then, only once every view is laid
+/// out, [`replace_renders`]. A failed render leaves `out_dir` as it was,
+/// the previous SVGs included, and removes a directory it created.
+/// Returns the SVGs written, sorted. The `.dot` files stay beside them.
 pub fn render(dir: &Path, out_dir: &Path) -> Result<Vec<PathBuf>, LikeC4Error> {
+    render_with(dir, out_dir, run_program)
+}
+
+/// [`render`], running each program through `run`.
+fn render_with(
+    dir: &Path,
+    out_dir: &Path,
+    mut run: impl FnMut(&str, &[String]) -> Result<String, LikeC4Error>,
+) -> Result<Vec<PathBuf>, LikeC4Error> {
     let existed = out_dir.exists();
     let scratch = prepare_scratch(out_dir)?;
-    let rendered = gen_dot(dir, &scratch).and_then(|dot_files| {
-        dot_files.iter().try_for_each(|dot_file| {
-            run_program("dot", &svg_args(dot_file).1)
-                .map(|_| ())
-                .map_err(|err| with_graphviz_advice(err, dot_banner))
-        })
-    });
+    let module = scratch.join(LAYOUT_MODULE_FILE);
+    let rendered = run(npx_program(), &npx_args(&gen_dot_args(dir, &scratch)))
+        .and_then(|_| std::fs::write(&module, LAYOUT_MODULE).map_err(io_error(&module)))
+        .and_then(|()| run(npx_program(), &layout_args(&module, &scratch)));
     if let Err(err) = rendered {
         // The primary error is the one to report; cleanup is best effort.
         let _ = std::fs::remove_dir_all(&scratch);
@@ -428,14 +384,19 @@ mod tests {
         );
     }
 
-    /// A render as `dot -Tsvg` leaves it: a LikeC4 `.dot` and its `.svg`.
-    fn write_view(dir: &Path, name: &str, svg: &str) {
-        std::fs::create_dir_all(dir).unwrap();
+    /// A `.dot` as `likec4 gen dot` writes it, naming its view.
+    fn write_dot(dir: &Path, name: &str) {
         std::fs::write(
             dir.join(format!("{name}.dot")),
             format!("digraph {{ graph [likec4_viewId={name}]; }}"),
         )
         .unwrap();
+    }
+
+    /// A render as the layout run leaves it: a LikeC4 `.dot` and its `.svg`.
+    fn write_view(dir: &Path, name: &str, svg: &str) {
+        std::fs::create_dir_all(dir).unwrap();
+        write_dot(dir, name);
         std::fs::write(dir.join(format!("{name}.svg")), svg).unwrap();
     }
 
@@ -501,15 +462,191 @@ mod tests {
         let scratch = prepare_scratch(out.path()).unwrap();
 
         assert_eq!(scratch, out.path().join(RENDER_SCRATCH));
-        assert!(!scratch.exists());
+        assert_eq!(std::fs::read_dir(&scratch).unwrap().count(), 0);
     }
 
     #[test]
-    fn prepare_scratch_without_a_leftover_is_nothing_to_remove() {
+    fn prepare_scratch_creates_the_scratch_directory() {
         let out = tempfile::tempdir().unwrap();
+
+        let scratch = prepare_scratch(out.path()).unwrap();
+
+        assert!(scratch.is_dir(), "{} is not a directory", scratch.display());
+    }
+
+    /// Stands in for `npx` under [`render_with`]: `likec4 gen dot` writes
+    /// a `.dot` per view into its `-o` directory, and the layout run
+    /// writes an SVG beside each one it finds in its directory, or fails
+    /// with `layout_failure`. Records every call, and the module file's
+    /// contents as the layout run found them.
+    struct FakeNpx {
+        views: Vec<&'static str>,
+        layout_failure: Option<String>,
+        calls: Vec<(String, Vec<String>)>,
+        module_seen: Option<String>,
+    }
+
+    impl FakeNpx {
+        fn drawing(views: &[&'static str]) -> Self {
+            Self {
+                views: views.to_vec(),
+                layout_failure: None,
+                calls: Vec::new(),
+                module_seen: None,
+            }
+        }
+
+        fn run(&mut self, program: &str, args: &[String]) -> Result<String, LikeC4Error> {
+            self.calls.push((program.to_string(), args.to_vec()));
+            if args.iter().any(|a| a == "gen") {
+                let out = Path::new(&args[args.iter().position(|a| a == "-o").unwrap() + 1]);
+                for view in &self.views {
+                    write_dot(out, view);
+                }
+                return Ok(String::new());
+            }
+            let [.., module, dot_dir, _version] = args else {
+                panic!("a layout run without a module, a directory, and a version: {args:?}");
+            };
+            self.module_seen = std::fs::read_to_string(module).ok();
+            if let Some(output) = &self.layout_failure {
+                return Err(LikeC4Error::Failed {
+                    command: format!("{program} {}", args.join(" ")),
+                    status: "exit status: 1".to_string(),
+                    output: output.clone(),
+                });
+            }
+            for dot in dot_files_in(Path::new(dot_dir))? {
+                std::fs::write(dot.with_extension("svg"), "<svg/>").unwrap();
+            }
+            Ok(String::new())
+        }
+    }
+
+    fn render_faked(fake: &mut FakeNpx, out: &Path) -> Result<Vec<PathBuf>, LikeC4Error> {
+        render_with(Path::new("docs/arch"), out, |program, args| {
+            fake.run(program, args)
+        })
+    }
+
+    fn strings(items: &[&str]) -> Vec<String> {
+        items.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn render_lays_out_with_the_pinned_wasm_graphviz() {
+        let out = tempfile::tempdir().unwrap();
+        let scratch = out.path().join(RENDER_SCRATCH);
+        let mut fake = FakeNpx::drawing(&["index"]);
+
+        render_faked(&mut fake, out.path()).unwrap();
+
+        let gen_dot = npx_args(&gen_dot_args(Path::new("docs/arch"), &scratch));
+        let layout = strings(&[
+            "--yes",
+            "-p",
+            &format!("likec4@{LIKEC4_VERSION}"),
+            "node",
+            path_str(&scratch.join(LAYOUT_MODULE_FILE)),
+            path_str(&scratch),
+            LIKEC4_VERSION,
+        ]);
         assert_eq!(
-            prepare_scratch(out.path()).unwrap(),
-            out.path().join(RENDER_SCRATCH)
+            fake.calls,
+            [
+                (npx_program().to_string(), gen_dot),
+                (npx_program().to_string(), layout)
+            ]
+        );
+    }
+
+    #[test]
+    fn every_view_is_laid_out_in_one_run() {
+        let out = tempfile::tempdir().unwrap();
+        let mut fake = FakeNpx::drawing(&["index", "view_a", "view_b"]);
+
+        let svgs = render_faked(&mut fake, out.path()).unwrap();
+
+        assert_eq!(
+            fake.calls.len(),
+            2,
+            "gen dot and one layout run: {:?}",
+            fake.calls
+        );
+        assert_eq!(
+            svgs,
+            ["index", "view_a", "view_b"].map(|v| out.path().join(format!("{v}.svg")))
+        );
+    }
+
+    // The layout module names the view (`likec4_the_layout_run_names_the_
+    // view_graphviz_cannot_lay_out` runs the real one); this holds render
+    // to reporting that run's output as it is, not a summary of its own.
+    #[test]
+    fn a_view_that_fails_to_lay_out_fails_render_and_is_named() {
+        let out = tempfile::tempdir().unwrap();
+        let mut fake = FakeNpx::drawing(&["index", "view_b"]);
+        let named = "Graphviz 16.1.0 could not lay out view_b.dot: syntax error in line 1\n";
+        fake.layout_failure = Some(named.to_string());
+
+        match render_faked(&mut fake, out.path()) {
+            Err(LikeC4Error::Failed { output, .. }) => assert_eq!(output, named),
+            other => panic!("expected Failed, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_failed_layout_leaves_the_previous_render_in_place() {
+        let out = tempfile::tempdir().unwrap();
+        write_view(out.path(), "index", "old");
+        let mut fake = FakeNpx::drawing(&["index"]);
+        fake.layout_failure = Some("could not lay out index.dot".to_string());
+
+        render_faked(&mut fake, out.path()).unwrap_err();
+
+        assert_eq!(
+            std::fs::read_to_string(out.path().join("index.svg")).unwrap(),
+            "old"
+        );
+        assert!(!out.path().join(RENDER_SCRATCH).exists());
+    }
+
+    #[test]
+    fn a_failed_first_render_removes_the_directory_it_created() {
+        let parent = tempfile::tempdir().unwrap();
+        let out = parent.path().join("views");
+        let mut fake = FakeNpx::drawing(&["index"]);
+        fake.layout_failure = Some("could not lay out index.dot".to_string());
+
+        render_faked(&mut fake, &out).unwrap_err();
+
+        assert!(!out.exists());
+    }
+
+    #[test]
+    fn the_layout_run_finds_the_layout_module_in_place() {
+        let out = tempfile::tempdir().unwrap();
+        let mut fake = FakeNpx::drawing(&["index"]);
+
+        render_faked(&mut fake, out.path()).unwrap();
+
+        assert_eq!(fake.module_seen.as_deref(), Some(LAYOUT_MODULE));
+    }
+
+    #[test]
+    fn a_render_leaves_only_the_views_in_its_directory() {
+        let out = tempfile::tempdir().unwrap();
+        let mut fake = FakeNpx::drawing(&["index"]);
+
+        render_faked(&mut fake, out.path()).unwrap();
+
+        let entries: BTreeSet<String> = std::fs::read_dir(out.path())
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(
+            entries,
+            BTreeSet::from(["index.dot".into(), "index.svg".into()])
         );
     }
 
@@ -519,113 +656,6 @@ mod tests {
             gen_dot_args(Path::new("docs/arch"), Path::new("docs/arch/views")),
             ["gen", "dot", "-o", "docs/arch/views", "docs/arch"]
         );
-    }
-
-    #[test]
-    fn svg_args_write_beside_the_dot_file_with_the_svg_extension() {
-        let (svg, args) = svg_args(Path::new("views/index.dot"));
-        assert_eq!(svg, PathBuf::from("views/index.svg"));
-        assert_eq!(args, ["-Tsvg", "views/index.dot", "-o", "views/index.svg"]);
-    }
-
-    const UBUNTU_APT_BANNER: &str = "dot - graphviz version 2.43.0 (0)\n";
-    const CURRENT_BANNER: &str = "dot - graphviz version 15.1.1 (20250805.1200)\n";
-
-    #[test]
-    fn graphviz_version_is_the_release_dot_v_names() {
-        assert_eq!(graphviz_version(UBUNTU_APT_BANNER), Some("2.43.0"));
-    }
-
-    #[test]
-    fn graphviz_version_of_output_that_is_not_dot_v_is_none() {
-        assert_eq!(graphviz_version("dot: command not found"), None);
-    }
-
-    #[test]
-    fn old_graphviz_advice_names_a_2_x_release_and_where_to_get_a_current_one() {
-        let advice = old_graphviz_advice(UBUNTU_APT_BANNER).expect("advice for 2.43");
-        assert!(advice.contains("Graphviz 2.43.0"), "got {advice:?}");
-        assert!(
-            advice.contains("https://graphviz.org/download/"),
-            "got {advice:?}"
-        );
-    }
-
-    #[test]
-    fn old_graphviz_advice_is_none_from_3_0_on() {
-        for banner in ["dot - graphviz version 3.0.0 (0)", CURRENT_BANNER] {
-            assert_eq!(old_graphviz_advice(banner), None, "for {banner:?}");
-        }
-    }
-
-    #[test]
-    fn old_graphviz_advice_is_none_when_the_version_is_not_a_number() {
-        assert_eq!(old_graphviz_advice("dot - graphviz version dev"), None);
-    }
-
-    fn failed_dot(output: &str) -> LikeC4Error {
-        LikeC4Error::Failed {
-            command: "dot -Tsvg v.dot -o v.svg".to_string(),
-            status: "exit status: 1".to_string(),
-            output: output.to_string(),
-        }
-    }
-
-    fn output_of(err: LikeC4Error) -> String {
-        match err {
-            LikeC4Error::Failed { output, .. } => output,
-            other => panic!("expected Failed, got {other:?}"),
-        }
-    }
-
-    #[test]
-    fn a_dot_failure_on_an_old_graphviz_carries_the_advice_after_its_output() {
-        let output = output_of(with_graphviz_advice(
-            failed_dot("triangulation failed\n"),
-            || Some(UBUNTU_APT_BANNER.to_string()),
-        ));
-        let advice = old_graphviz_advice(UBUNTU_APT_BANNER).unwrap();
-        assert_eq!(output, format!("triangulation failed\n{advice}"));
-    }
-
-    #[test]
-    fn the_advice_starts_a_line_of_its_own_after_output_without_a_final_newline() {
-        let output = output_of(with_graphviz_advice(
-            failed_dot("triangulation failed"),
-            || Some(UBUNTU_APT_BANNER.to_string()),
-        ));
-        let advice = old_graphviz_advice(UBUNTU_APT_BANNER).unwrap();
-        assert_eq!(output, format!("triangulation failed\n{advice}"));
-    }
-
-    #[test]
-    fn a_dot_failure_on_a_current_graphviz_is_left_as_it_was() {
-        let output = output_of(with_graphviz_advice(
-            failed_dot("triangulation failed\n"),
-            || Some(CURRENT_BANNER.to_string()),
-        ));
-        assert_eq!(output, "triangulation failed\n");
-    }
-
-    #[test]
-    fn a_dot_failure_whose_version_cannot_be_read_is_left_as_it_was() {
-        let output = output_of(with_graphviz_advice(
-            failed_dot("triangulation failed\n"),
-            || None,
-        ));
-        assert_eq!(output, "triangulation failed\n");
-    }
-
-    #[test]
-    fn a_dot_that_could_not_start_is_not_asked_its_version() {
-        let err = LikeC4Error::NotRunnable {
-            command: "dot -Tsvg v.dot".to_string(),
-            source: std::io::Error::from(std::io::ErrorKind::NotFound),
-        };
-        match with_graphviz_advice(err, || panic!("dot -V was run")) {
-            LikeC4Error::NotRunnable { command, .. } => assert_eq!(command, "dot -Tsvg v.dot"),
-            other => panic!("expected NotRunnable, got {other:?}"),
-        }
     }
 
     #[test]
@@ -679,15 +709,19 @@ mod tests {
     }
 
     #[test]
-    fn gen_dot_on_a_directory_that_cannot_be_created_is_an_io_error() {
+    fn a_render_whose_scratch_directory_cannot_be_made_is_an_io_error_naming_it() {
         // A path beneath a regular file cannot be created on any
         // platform; `/no/such/...` can, on Windows, under the drive root.
         let dir = tempfile::tempdir().unwrap();
         let file = dir.path().join("a-file");
         std::fs::write(&file, "").unwrap();
-        let out = file.join("dots");
-        match gen_dot(Path::new("."), &out) {
-            Err(LikeC4Error::Io { path, .. }) => assert_eq!(path, out),
+        let out = file.join("views");
+        let never_run = |program: &str, _: &[String]| -> Result<String, LikeC4Error> {
+            panic!("{program} ran though its scratch directory could not be made")
+        };
+
+        match render_with(Path::new("."), &out, never_run) {
+            Err(LikeC4Error::Io { path, .. }) => assert_eq!(path, out.join(RENDER_SCRATCH)),
             other => panic!("expected Io, got {other:?}"),
         }
     }

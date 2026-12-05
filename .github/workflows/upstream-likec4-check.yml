@@ -75,15 +75,12 @@ jobs:
         with:
           tool: cargo-nextest
 
-      - name: Install Graphviz
-        if: steps.current.outputs.version != steps.upstream.outputs.version
-        run: action/install-graphviz.sh
-
       # The pin moved in this checkout only. `validate` first installs the
       # release into the npx cache once, so the tests do not race to
-      # unpack it (test.yml's LikeC4 job explains). The unit tests that
-      # assert the old spec are not `likec4_` tests, so the filter skips
-      # them.
+      # unpack it (test.yml's LikeC4 job explains), and `render` lays this
+      # repo's views out with the release's own WebAssembly Graphviz. The
+      # unit tests that assert the old spec are not `likec4_` tests, so
+      # the filter skips them.
       - name: Run the LikeC4 tests against the latest release
         if: steps.current.outputs.version != steps.upstream.outputs.version
         id: probe
@@ -95,6 +92,7 @@ jobs:
           grep -q "\"${LATEST}\"" crates/asbuilt/src/lib.rs
           set +e
           log=$( (cargo run -p asbuilt -- validate && \
+                  cargo run -p asbuilt -- render && \
                   cargo nextest run --workspace --profile ci --run-ignored only -E 'test(/^likec4_/)') 2>&1)
           code=$?
           set -e
