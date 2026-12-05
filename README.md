@@ -113,7 +113,13 @@ and arrowhead.
 Descriptions come from the first paragraph of
 each module's `//!` doc. Paths resolve through `pub use` chains and glob
 re-exports to the defining module; an edge from a module to its own
-ancestor or descendant is never recorded. A macro's body counts when it
+ancestor or descendant is never recorded. A path enters another surveyed
+crate only under a name the referring crate's manifest gives it: a
+`path` dependency on that crate (or one the workspace's `[patch]` points
+at it), by its rename if it has one (tests,
+benches, and examples see `[dev-dependencies]` too, and every target its
+own crate's lib), so a crates.io package named like a member is not that
+member. A macro's body counts when it
 parses as Rust (`assert_eq!`, `vec!`, `fuzz_target!`); method calls on
 values are not resolved.
 

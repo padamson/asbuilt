@@ -25,6 +25,14 @@ specification {
 }
 
 model {
+  alias = container 'alias' {
+    description 'Takes core-lib under another name.'
+    technology 'library crate'
+    metadata {
+      path 'alias'
+    }
+    link ./alias
+  }
   app = container 'app' {
     description 'The app, which declares one dependency of each kind.'
     technology 'library crate'
@@ -49,6 +57,14 @@ model {
     }
     link ./gen
   }
+  patched = container 'patched' {
+    description 'Takes core-lib from crates.io, patched to the member.'
+    technology 'library crate'
+    metadata {
+      path 'patched'
+    }
+    link ./patched
+  }
   tool = container 'tool' {
     description 'A tool that takes core-lib through the workspace table.'
     technology 'library crate'
@@ -58,13 +74,15 @@ model {
     link ./tool
   }
 
+  alias -[calls]-> core_lib 'work'
   app -[calls]-> core_lib 'work'
+  patched -[calls]-> core_lib 'work'
 }
 
 views {
   view index {
     title 'Overview'
-    include app, core_lib, gen, tool
+    include alias, app, core_lib, gen, patched, tool
     autoLayout LeftRight
   }
 }

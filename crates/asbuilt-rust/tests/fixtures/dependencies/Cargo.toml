@@ -1,6 +1,10 @@
 [workspace]
-members = ["app", "core-lib", "gen", "tool"]
+members = ["alias", "app", "core-lib", "gen", "patched", "tool"]
 resolver = "2"
 
 [workspace.dependencies]
+core-lib = { path = "core-lib" }
+
+# `patched` declares core-lib from crates.io; this links it to the member.
+[patch.crates-io]
 core-lib = { path = "core-lib" }

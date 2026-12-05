@@ -136,8 +136,9 @@ mod tests {
             crate_name: "app".into(),
             role: TargetRole::Tests("smoke".into()),
         };
-        t.add_target(app.clone(), true);
-        t.add_target(tests.clone(), false);
+        t.add_target(app.clone());
+        t.add_target(tests.clone());
+        t.add_extern(&tests, "app", app.clone());
         t.module_mut(&app, &m("a"))
             .defines
             .extend(["Thing".to_string(), "make".to_string()]);
@@ -361,7 +362,9 @@ mod tests {
     #[test]
     fn a_use_of_a_module_is_labeled_with_the_module_name_and_of_a_crate_with_the_crate_name() {
         let (mut t, app, _) = tree();
-        t.add_target(TargetKey::main("other"), true);
+        let other = TargetKey::main("other");
+        t.add_target(other.clone());
+        t.add_extern(&app, "other", other);
         let mut facts = BTreeMap::new();
         facts.insert(
             location(&app, &m("b")),

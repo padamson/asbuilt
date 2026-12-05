@@ -1,0 +1,7 @@
+[package]
+name = "alias"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+base = { package = "core-lib", path = "../core-lib" }

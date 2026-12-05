@@ -30,14 +30,14 @@ pub mod walk;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path, PathBuf};
 
-use asbuilt_core::model::{Dependency, Element, ElementKind, Id, Model};
+use asbuilt_core::model::{Dependency, DependencyTable, Element, ElementKind, Id, Model};
 use asbuilt_core::{Config, Frontend};
 
 pub use config::RustConfig;
 pub use error::RustFrontendError;
 
 use aggregate::{EXAMPLES_COMPONENT, TESTS_COMPONENT, element_id};
-use discover::{CrateSpec, TargetKind, discover};
+use discover::{CrateSpec, Table, TargetKind, discover};
 use resolve::{Location, ResolveTree, TargetKey, TargetRole};
 use source::FsSource;
 use visit::ModuleFacts;
@@ -188,35 +188,97 @@ fn element(id: Id, kind: ElementKind, title: String) -> Element {
     }
 }
 
-/// What each surveyed crate declares, with a `path` dependency on a
-/// surveyed crate's directory resolved to that crate's element.
-fn dependencies(crates: &[CrateSpec]) -> Vec<Dependency> {
-    let surveyed: BTreeMap<&Path, &str> = crates
+/// Each surveyed crate's directory, as [`same_dir`] spells it, to its
+/// crate name.
+fn surveyed(crates: &[CrateSpec]) -> BTreeMap<PathBuf, &str> {
+    crates
         .iter()
-        .map(|krate| (krate.manifest_dir.as_path(), krate.crate_name.as_str()))
-        .collect();
+        .map(|krate| (same_dir(&krate.manifest_dir), krate.crate_name.as_str()))
+        .collect()
+}
+
+/// `dir` canonicalized, so two `cargo metadata` runs that reach one
+/// crate by different paths agree on it; as given when it does not exist.
+fn same_dir(dir: &Path) -> PathBuf {
+    dir.canonicalize().unwrap_or_else(|_| dir.to_path_buf())
+}
+
+/// What each surveyed crate declares in `[dependencies]` and
+/// `[build-dependencies]`, with a `path` dependency on a surveyed crate's
+/// directory resolved to that crate's element.
+fn dependencies(crates: &[CrateSpec]) -> Vec<Dependency> {
+    let surveyed = surveyed(crates);
     crates
         .iter()
         .flat_map(|krate| {
-            krate.dependencies.iter().map(|declared| Dependency {
-                from: vec![krate.crate_name.clone()],
-                package: declared.package.clone(),
-                element: declared
-                    .path
-                    .as_deref()
-                    .and_then(|dir| surveyed.get(dir))
-                    .map(|crate_name| vec![crate_name.to_string()]),
-                table: declared.table,
-                platform: declared.platform.clone(),
+            krate.dependencies.iter().filter_map(|declared| {
+                let table = match declared.table {
+                    Table::Normal => DependencyTable::Normal,
+                    Table::Build => DependencyTable::Build,
+                    Table::Dev => return None,
+                };
+                Some(Dependency {
+                    from: vec![krate.crate_name.clone()],
+                    package: declared.package.clone(),
+                    element: declared
+                        .path
+                        .as_deref()
+                        .and_then(|dir| surveyed.get(&same_dir(dir)))
+                        .map(|crate_name| vec![crate_name.to_string()]),
+                    table,
+                    platform: declared.platform.clone(),
+                })
             })
         })
         .collect()
+}
+
+/// The crate names code in `krate`'s target of `role` may start a path
+/// with, each to the surveyed crate it means: the crate's own lib, when
+/// it has one (the lib itself names it after `extern crate self as`);
+/// each `path` dependency on a surveyed crate,
+/// under the name the code uses for it; and, for tests and examples, each
+/// `path` dev-dependency too. A build dependency is the build script's
+/// alone, and the survey reads no build script.
+fn names_in_scope(
+    krate: &CrateSpec,
+    role: &TargetRole,
+    surveyed: &BTreeMap<PathBuf, &str>,
+) -> BTreeMap<String, String> {
+    let tests_or_examples = matches!(role, TargetRole::Tests(_) | TargetRole::Examples(_));
+    let mut names = BTreeMap::new();
+    if krate.lib.is_some() {
+        names.insert(krate.crate_name.clone(), krate.crate_name.clone());
+    }
+    for declared in &krate.dependencies {
+        let visible = match declared.table {
+            Table::Normal => true,
+            Table::Dev => tests_or_examples,
+            Table::Build => false,
+        };
+        let Some(crate_name) = declared
+            .path
+            .as_deref()
+            .and_then(|dir| surveyed.get(&same_dir(dir)))
+        else {
+            continue;
+        };
+        if visible {
+            let name = declared
+                .rename
+                .as_ref()
+                .map_or_else(|| crate_name.to_string(), |r| r.replace('-', "_"));
+            names.insert(name, crate_name.to_string());
+        }
+    }
+    names
 }
 
 /// Survey the workspace at `root` into a model.
 pub fn analyze(root: &Path, config: &RustConfig) -> Result<Model, RustFrontendError> {
     let root_canonical = canonical(root)?;
     let crates = discover(root, config)?;
+    let surveyed = surveyed(&crates);
 
     let mut tree = ResolveTree::default();
     let mut facts: BTreeMap<Location, ModuleFacts> = BTreeMap::new();
@@ -264,7 +326,10 @@ pub fn analyze(root: &Path, config: &RustConfig) -> Result<Model, RustFrontendEr
                 role: role.clone(),
             };
             let module_tree = walk::load_tree(&target.root, &FsSource)?;
-            tree.add_target(key.clone(), role == TargetRole::Main);
+            tree.add_target(key.clone());
+            for (name, crate_name) in names_in_scope(krate, &role, &surveyed) {
+                tree.add_extern(&key, &name, TargetKey::main(&crate_name));
+            }
 
             for (path, node) in &module_tree.modules {
                 tree.module_mut(&key, path)
@@ -380,8 +445,7 @@ pub fn analyze(root: &Path, config: &RustConfig) -> Result<Model, RustFrontendEr
 #[cfg(test)]
 mod tests {
     use super::*;
-    use asbuilt_core::model::DependencyTable;
-    use discover::DeclaredDependency;
+    use discover::{DeclaredDependency, Table};
     use std::fs;
 
     fn crate_at(package: &str, dir: &str, dependencies: Vec<DeclaredDependency>) -> CrateSpec {
@@ -397,6 +461,144 @@ mod tests {
         }
     }
 
+    fn on_path(package: &str, dir: &str, table: Table) -> DeclaredDependency {
+        DeclaredDependency {
+            package: package.into(),
+            rename: None,
+            path: Some(dir.into()),
+            table,
+            platform: None,
+        }
+    }
+
+    /// The names in scope for `app`'s target of `role`, beside its own,
+    /// with `app` at `/w/app` declaring `dependency` on `core-lib` at
+    /// `/w/core-lib`, whose lib target is `core_lib`.
+    fn declared_in_scope(
+        role: TargetRole,
+        dependency: DeclaredDependency,
+    ) -> BTreeMap<String, String> {
+        let mut core = crate_at("core-lib", "/w/core-lib", vec![]);
+        core.crate_name = "core_lib".into();
+        let app = crate_at("app", "/w/app", vec![dependency]);
+        let crates = [core, app];
+        let mut names = names_in_scope(&crates[1], &role, &surveyed(&crates));
+        names.remove("app");
+        names
+    }
+
+    fn core_lib(table: Table) -> DeclaredDependency {
+        on_path("core-lib", "/w/core-lib", table)
+    }
+
+    fn named(names: &[(&str, &str)]) -> BTreeMap<String, String> {
+        names
+            .iter()
+            .map(|(name, krate)| (name.to_string(), krate.to_string()))
+            .collect()
+    }
+
+    fn tests_role() -> TargetRole {
+        TargetRole::Tests("smoke".into())
+    }
+
+    #[test]
+    fn a_path_dependency_is_in_scope_under_its_crates_lib_name() {
+        assert_eq!(
+            declared_in_scope(TargetRole::Main, core_lib(Table::Normal)),
+            named(&[("core_lib", "core_lib")])
+        );
+    }
+
+    #[test]
+    fn a_renamed_path_dependency_is_in_scope_under_its_rename() {
+        let mut renamed = core_lib(Table::Normal);
+        renamed.rename = Some("my-base".into());
+        assert_eq!(
+            declared_in_scope(TargetRole::Main, renamed),
+            named(&[("my_base", "core_lib")])
+        );
+    }
+
+    #[test]
+    fn a_registry_dependency_is_not_in_scope() {
+        let mut registry = core_lib(Table::Normal);
+        registry.path = None;
+        assert_eq!(declared_in_scope(TargetRole::Main, registry), named(&[]));
+    }
+
+    #[test]
+    fn a_build_dependency_is_not_in_scope_for_the_lib() {
+        assert_eq!(
+            declared_in_scope(TargetRole::Main, core_lib(Table::Build)),
+            named(&[])
+        );
+    }
+
+    #[test]
+    fn a_dev_dependency_is_not_in_scope_for_the_lib() {
+        assert_eq!(
+            declared_in_scope(TargetRole::Main, core_lib(Table::Dev)),
+            named(&[])
+        );
+    }
+
+    #[test]
+    fn a_dev_dependency_is_not_in_scope_for_a_bin() {
+        assert_eq!(
+            declared_in_scope(TargetRole::Bin("cli".into()), core_lib(Table::Dev)),
+            named(&[])
+        );
+    }
+
+    #[test]
+    fn a_dev_dependency_is_in_scope_for_tests() {
+        assert_eq!(
+            declared_in_scope(tests_role(), core_lib(Table::Dev)),
+            named(&[("core_lib", "core_lib")])
+        );
+    }
+
+    #[test]
+    fn a_dev_dependency_is_in_scope_for_examples() {
+        assert_eq!(
+            declared_in_scope(TargetRole::Examples("demo".into()), core_lib(Table::Dev)),
+            named(&[("core_lib", "core_lib")])
+        );
+    }
+
+    // The lib itself among them: code in a lib names its own crate only
+    // after `extern crate self as app;`, which the visitor does not follow.
+    #[test]
+    fn every_target_of_a_crate_with_a_lib_names_that_lib() {
+        let crates = [crate_at("app", "/w/app", vec![])];
+        for role in [
+            TargetRole::Main,
+            TargetRole::Bin("cli".into()),
+            tests_role(),
+            TargetRole::Examples("demo".into()),
+        ] {
+            assert_eq!(
+                names_in_scope(&crates[0], &role, &surveyed(&crates)),
+                named(&[("app", "app")]),
+                "{role:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_target_of_a_crate_without_a_lib_has_no_own_lib_to_name() {
+        let crates = [{
+            let mut app = crate_at("app", "/w/app", vec![]);
+            app.lib = None;
+            app
+        }];
+        assert_eq!(
+            names_in_scope(&crates[0], &tests_role(), &surveyed(&crates)),
+            named(&[])
+        );
+    }
+
     #[test]
     fn a_path_dependency_elsewhere_named_like_a_surveyed_crate_names_no_element() {
         let crates = [
@@ -404,12 +606,7 @@ mod tests {
             crate_at(
                 "app",
                 "/w/app",
-                vec![DeclaredDependency {
-                    package: "utils".into(),
-                    path: Some("/w/vendor/utils".into()),
-                    table: DependencyTable::Normal,
-                    platform: None,
-                }],
+                vec![on_path("utils", "/w/vendor/utils", Table::Normal)],
             ),
         ];
         let elements: Vec<_> = dependencies(&crates)
@@ -417,6 +614,89 @@ mod tests {
             .map(|d| d.element)
             .collect();
         assert_eq!(elements, [None]);
+    }
+
+    /// Writes each `(path, text)` under a new temporary directory.
+    fn workspace(files: &[(&str, &str)]) -> tempfile::TempDir {
+        let dir = tempfile::tempdir().unwrap();
+        for (path, text) in files {
+            let path = dir.path().join(path);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        }
+        dir
+    }
+
+    fn relation_ends(model: &Model) -> Vec<(String, String)> {
+        model
+            .relations
+            .iter()
+            .map(|r| (r.source.join("."), r.target.join(".")))
+            .collect()
+    }
+
+    const CORE_LIB: [(&str, &str); 2] = [
+        (
+            "core-lib/Cargo.toml",
+            "[package]\nname = \"core-lib\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+        ),
+        ("core-lib/src/lib.rs", "pub fn work() {}\n"),
+    ];
+
+    // Cargo refuses a symlinked path to a member of its own workspace, so
+    // the spellings can differ only between two `cargo metadata` runs: the
+    // root's, and an extra manifest's.
+    #[cfg(unix)]
+    #[test]
+    fn a_path_dependency_through_a_symlink_from_an_extra_manifest_resolves_to_the_crate() {
+        let dir = workspace(&[
+            ("Cargo.toml", "[workspace]\nmembers = [\"core-lib\"]\n"),
+            CORE_LIB[0],
+            CORE_LIB[1],
+            (
+                "site/Cargo.toml",
+                "[package]\nname = \"site\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n\
+                 [dependencies]\ncore-lib = { path = \"../core-link\" }\n\n[workspace]\n",
+            ),
+            (
+                "site/src/lib.rs",
+                "pub fn run() {\n    core_lib::work();\n}\n",
+            ),
+        ]);
+        std::os::unix::fs::symlink("core-lib", dir.path().join("core-link")).unwrap();
+        let config = RustConfig {
+            extra_manifests: vec!["site/Cargo.toml".into()],
+            ..RustConfig::default()
+        };
+
+        let model = analyze(dir.path(), &config).unwrap();
+
+        assert_eq!(
+            relation_ends(&model),
+            [("site".to_string(), "core_lib".to_string())]
+        );
+    }
+
+    #[test]
+    fn a_lib_reaches_its_own_module_through_extern_crate_self() {
+        let dir = workspace(&[
+            (
+                "Cargo.toml",
+                "[package]\nname = \"app\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+            ),
+            (
+                "src/lib.rs",
+                "extern crate self as app;\n\npub mod util {\n    pub fn g() {}\n}\n\n\
+                 pub mod b {\n    pub fn f() {\n        app::util::g();\n    }\n}\n",
+            ),
+        ]);
+
+        let model = analyze(dir.path(), &RustConfig::default()).unwrap();
+
+        assert_eq!(
+            relation_ends(&model),
+            [("app.b".to_string(), "app.util".to_string())]
+        );
     }
 
     #[test]

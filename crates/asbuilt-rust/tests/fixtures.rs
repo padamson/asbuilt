@@ -509,6 +509,34 @@ fn a_renamed_dependency_is_recorded_by_its_package_name() {
 }
 
 #[test]
+fn a_call_through_a_registry_dependency_named_like_a_member_is_no_relation_to_the_member() {
+    let (model, _) = survey("dependencies");
+    no_relation(&model, "tool", "gen");
+}
+
+#[test]
+fn a_call_through_a_renamed_path_dependency_is_a_relation_to_its_crate() {
+    let (model, _) = survey("dependencies");
+    assert_eq!(relation(&model, "alias", "core_lib").items, ["work"]);
+}
+
+#[test]
+fn a_call_through_a_registry_dependency_patched_to_a_member_is_a_relation_to_it() {
+    let (model, _) = survey("dependencies");
+    assert_eq!(relation(&model, "patched", "core_lib").items, ["work"]);
+}
+
+#[test]
+fn a_registry_dependency_patched_to_a_member_names_its_element() {
+    let (model, _) = survey("dependencies");
+    let elements: Vec<_> = declared(&model, "patched", "core-lib")
+        .iter()
+        .map(|d| d.element.clone())
+        .collect();
+    assert_eq!(elements, [Some(id("core_lib"))]);
+}
+
+#[test]
 fn a_dev_dependency_is_not_recorded() {
     let (model, _) = survey("dependencies");
     assert_eq!(

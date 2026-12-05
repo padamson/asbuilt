@@ -4,10 +4,12 @@
 //! resolution, no network, no lockfile written.
 
 use std::collections::BTreeMap;
+use std::fs;
 use std::path::{Path, PathBuf};
 
-use asbuilt_core::model::DependencyTable;
-use cargo_metadata::{DependencyKind, MetadataCommand, Package, TargetKind as CargoTargetKind};
+use cargo_metadata::{
+    DependencyKind, MetadataCommand, Package, Source, TargetKind as CargoTargetKind,
+};
 
 use crate::config::RustConfig;
 use crate::error::RustFrontendError;
@@ -27,39 +29,125 @@ pub struct CrateSpec {
     pub manifest_dir: PathBuf,
     /// Sorted by kind then name.
     pub targets: Vec<TargetSpec>,
-    /// Its `[dependencies]` and `[build-dependencies]`, on every
-    /// platform; `[dev-dependencies]` are left out.
+    /// Its `[dependencies]`, `[build-dependencies]`, and
+    /// `[dev-dependencies]`, on every platform.
     pub dependencies: Vec<DeclaredDependency>,
 }
 
-/// One entry of a manifest's `[dependencies]` or `[build-dependencies]`.
+/// The table of a manifest a dependency is declared in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Table {
+    Normal,
+    Build,
+    Dev,
+}
+
+/// One entry of a manifest's dependency tables.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DeclaredDependency {
     /// The package's own name, not the name a `rename` gives it.
     pub package: String,
+    /// The name the code uses for it, when the manifest's key renames
+    /// the package (`foo = { package = "core-lib", ... }`).
+    pub rename: Option<String>,
     /// The directory of a `path` dependency (given directly, or through
-    /// `workspace = true`), as cargo reports it.
+    /// `workspace = true`), as cargo reports it, or of the `path` entry
+    /// the workspace root's `[patch]` gives a registry or git dependency.
     pub path: Option<PathBuf>,
-    pub table: DependencyTable,
+    pub table: Table,
     /// `cfg(windows)` or a target triple, for a `[target.'...']` table.
     pub platform: Option<String>,
 }
 
 impl DeclaredDependency {
-    /// `None` for a dev-dependency, which is never an edge.
-    fn from_cargo(dependency: &cargo_metadata::Dependency) -> Option<Self> {
+    /// `None` for a table cargo does not name.
+    fn from_cargo(dependency: &cargo_metadata::Dependency, patches: &[PathPatch]) -> Option<Self> {
         let table = match dependency.kind {
-            DependencyKind::Normal => DependencyTable::Normal,
-            DependencyKind::Build => DependencyTable::Build,
+            DependencyKind::Normal => Table::Normal,
+            DependencyKind::Build => Table::Build,
+            DependencyKind::Development => Table::Dev,
             _ => return None,
         };
         Some(Self {
             package: dependency.name.clone(),
-            path: dependency.path.clone().map(PathBuf::from),
+            rename: dependency.rename.clone(),
+            path: dependency.path.clone().map(PathBuf::from).or_else(|| {
+                patches
+                    .iter()
+                    .find(|patch| {
+                        patch.replaces(
+                            &dependency.name,
+                            dependency.path.is_some(),
+                            dependency.source.as_ref(),
+                        )
+                    })
+                    .map(|patch| patch.dir.clone())
+            }),
             table,
             platform: dependency.target.as_ref().map(ToString::to_string),
         })
     }
+}
+
+/// A `path` entry of a workspace root's `[patch.<registry>]` table.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PathPatch {
+    /// The table's key: `crates-io`, or a registry or git URL.
+    pub registry: String,
+    pub package: String,
+    pub dir: PathBuf,
+}
+
+impl PathPatch {
+    /// Whether it replaces a dependency on `package` from `source` with no
+    /// path of its own: the same package, from the registry or repository
+    /// it patches.
+    fn replaces(&self, package: &str, has_path: bool, source: Option<&Source>) -> bool {
+        !has_path
+            && package == self.package
+            && source.is_some_and(|source| {
+                if self.registry == "crates-io" {
+                    source.is_crates_io()
+                } else {
+                    source.repr.contains(&self.registry)
+                }
+            })
+    }
+}
+
+/// The `path` entries of the `[patch]` tables in `manifest`, each
+/// directory joined to `manifest`'s.
+pub fn path_patches(manifest: &Path) -> Result<Vec<PathPatch>, RustFrontendError> {
+    let text = fs::read_to_string(manifest).map_err(|source| RustFrontendError::Io {
+        path: manifest.to_path_buf(),
+        source,
+    })?;
+    // Cargo has read this manifest already, so it parses.
+    let Ok(table) = text.parse::<toml::Table>() else {
+        return Ok(Vec::new());
+    };
+    let base = manifest.parent().unwrap_or(Path::new(""));
+    let Some(registries) = table.get("patch").and_then(toml::Value::as_table) else {
+        return Ok(Vec::new());
+    };
+    Ok(registries
+        .iter()
+        .filter_map(|(registry, entries)| Some((registry, entries.as_table()?)))
+        .flat_map(|(registry, entries)| {
+            entries.iter().filter_map(move |(key, entry)| {
+                let path = entry.get("path")?.as_str()?;
+                let package = entry
+                    .get("package")
+                    .and_then(toml::Value::as_str)
+                    .unwrap_or(key);
+                Some(PathPatch {
+                    registry: registry.clone(),
+                    package: package.to_string(),
+                    dir: base.join(path),
+                })
+            })
+        })
+        .collect())
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -136,7 +224,7 @@ fn technology(lib: Option<TargetKind>, targets: &[TargetSpec]) -> &'static str {
 }
 
 impl CrateSpec {
-    fn from_package(package: &Package) -> Self {
+    fn from_package(package: &Package, patches: &[PathPatch]) -> Self {
         let mut targets: Vec<TargetSpec> = package
             .targets
             .iter()
@@ -174,23 +262,26 @@ impl CrateSpec {
             dependencies: package
                 .dependencies
                 .iter()
-                .filter_map(DeclaredDependency::from_cargo)
+                .filter_map(|dependency| DeclaredDependency::from_cargo(dependency, patches))
                 .collect(),
         }
     }
 }
 
-fn packages_of(manifest: &Path) -> Result<Vec<Package>, RustFrontendError> {
-    MetadataCommand::new()
+/// The packages `manifest`'s workspace holds, and its root's `[patch]`
+/// path entries.
+fn packages_of(manifest: &Path) -> Result<(Vec<Package>, Vec<PathPatch>), RustFrontendError> {
+    let metadata = MetadataCommand::new()
         .manifest_path(manifest)
         .no_deps()
         .other_options(vec!["--offline".to_string()])
         .exec()
-        .map(|m| m.packages)
         .map_err(|source| RustFrontendError::Metadata {
             manifest: manifest.to_path_buf(),
             source,
-        })
+        })?;
+    let patches = path_patches(metadata.workspace_root.join("Cargo.toml").as_std_path())?;
+    Ok((metadata.packages, patches))
 }
 
 /// Every crate the survey covers, sorted by crate name: the workspace at
@@ -215,8 +306,9 @@ pub fn discover(root: &Path, config: &RustConfig) -> Result<Vec<CrateSpec>, Rust
 
     let mut by_name: BTreeMap<String, CrateSpec> = BTreeMap::new();
     for manifest in &manifests {
-        for package in packages_of(manifest)? {
-            let spec = CrateSpec::from_package(&package);
+        let (packages, patches) = packages_of(manifest)?;
+        for package in packages {
+            let spec = CrateSpec::from_package(&package, &patches);
             let under_root = spec
                 .manifest_dir
                 .canonicalize()
@@ -242,6 +334,115 @@ pub fn discover(root: &Path, config: &RustConfig) -> Result<Vec<CrateSpec>, Rust
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn patch(registry: &str, package: &str) -> PathPatch {
+        PathPatch {
+            registry: registry.into(),
+            package: package.into(),
+            dir: "/w/core-lib".into(),
+        }
+    }
+
+    fn source(repr: &str) -> Source {
+        Source { repr: repr.into() }
+    }
+
+    const CRATES_IO: &str = "registry+https://github.com/rust-lang/crates.io-index";
+
+    #[test]
+    fn a_crates_io_patch_replaces_a_crates_io_dependency_on_its_package() {
+        assert!(patch("crates-io", "core-lib").replaces(
+            "core-lib",
+            false,
+            Some(&source(CRATES_IO))
+        ));
+    }
+
+    #[test]
+    fn a_patch_does_not_replace_another_package() {
+        assert!(!patch("crates-io", "core-lib").replaces("gen", false, Some(&source(CRATES_IO))));
+    }
+
+    #[test]
+    fn a_patch_does_not_replace_a_dependency_with_its_own_path() {
+        assert!(!patch("crates-io", "core-lib").replaces(
+            "core-lib",
+            true,
+            Some(&source(CRATES_IO))
+        ));
+    }
+
+    #[test]
+    fn a_crates_io_patch_does_not_replace_a_git_dependency() {
+        let git = source("git+https://github.com/o/core-lib");
+        assert!(!patch("crates-io", "core-lib").replaces("core-lib", false, Some(&git)));
+    }
+
+    #[test]
+    fn a_patch_for_a_repository_replaces_a_dependency_from_it() {
+        let git = source("git+https://github.com/o/core-lib?branch=main");
+        assert!(patch("https://github.com/o/core-lib", "core-lib").replaces(
+            "core-lib",
+            false,
+            Some(&git)
+        ));
+    }
+
+    #[test]
+    fn a_patch_for_a_repository_does_not_replace_a_crates_io_dependency() {
+        assert!(
+            !patch("https://github.com/o/core-lib", "core-lib").replaces(
+                "core-lib",
+                false,
+                Some(&source(CRATES_IO))
+            )
+        );
+    }
+
+    fn patches_of(manifest: &str) -> Vec<PathPatch> {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("Cargo.toml");
+        fs::write(&path, manifest).unwrap();
+        path_patches(&path)
+            .unwrap()
+            .into_iter()
+            .map(|p| PathPatch {
+                dir: p.dir.strip_prefix(dir.path()).unwrap().to_path_buf(),
+                ..p
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_patch_entry_with_a_path_is_read_with_its_registry_and_directory() {
+        assert_eq!(
+            patches_of("[patch.crates-io]\ncore-lib = { path = \"core-lib\" }\n"),
+            [PathPatch {
+                registry: "crates-io".into(),
+                package: "core-lib".into(),
+                dir: "core-lib".into(),
+            }]
+        );
+    }
+
+    #[test]
+    fn a_renamed_patch_entry_is_read_by_its_package() {
+        let patches = patches_of(
+            "[patch.crates-io]\nlocal = { path = \"core-lib\", package = \"core-lib\" }\n",
+        );
+        let packages: Vec<_> = patches.iter().map(|p| p.package.as_str()).collect();
+        assert_eq!(packages, ["core-lib"]);
+    }
+
+    #[test]
+    fn a_patch_entry_without_a_path_is_not_read() {
+        assert_eq!(
+            patches_of(
+                "[patch.crates-io]\ncore-lib = { git = \"https://github.com/o/core-lib\" }\n"
+            ),
+            []
+        );
+    }
 
     #[test]
     fn a_build_script_is_not_a_target() {

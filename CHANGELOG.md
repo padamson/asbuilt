@@ -11,6 +11,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - `asbuilt conform` reports each cycle among sibling modules: modules that reach one another through `implements`, `constructs`, and `calls` relations (a relation between their descendants counts for them), listing the members and every relation between them. `cycles` under `[conform]` makes a cycle a warning (the default; the run passes), a failure (`"error"`), or skips the check (`"off"`). `[[conform.cycle_allow]]` excuses the cycle with exactly the members it lists, with a required reason; every run lists the relations it excused, and one that excuses nothing fails the run. A cycle prints a paste-ready `cycle_allow`, and `--format json` adds `cycles` (the setting the run used), `findings`, and `cycle_exceptions`. A `[conform]` table that declares no architecture runs the cycle check alone, and with no `[conform]` table, or with one that declares no architecture and sets `cycles = "off"`, `conform` exits 2 naming the config
 - An `asbuilt-conform` pre-commit hook beside `asbuilt-check`
 
+### Fixed
+- `asbuilt survey` follows a path into another surveyed crate only under a name the referring crate's `Cargo.toml` gives it: a `path` dependency on that crate, or a crates.io or git dependency the workspace's `[patch]` points at it, under its rename if the entry has one (tests, benches, and examples also see `[dev-dependencies]`, and every target its own crate's lib). A crates.io dependency named like a workspace member no longer draws an edge to the member, and a renamed path dependency (`base = { package = "core-lib", path = "../core-lib" }`, called as `base::work()`) now draws the edge it was missing.
+
 ## [0.4.0] - 2026-11-13
 
 ### Changed

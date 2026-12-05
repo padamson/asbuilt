@@ -54,8 +54,9 @@ pub struct ResolveModule {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ResolveTree {
     pub targets: BTreeMap<TargetKey, BTreeMap<ModulePath, ResolveModule>>,
-    /// Crate names a path may start with, to the target they mean.
-    pub by_crate_name: BTreeMap<String, TargetKey>,
+    /// Per target, the crate names its code may start a path with, to
+    /// the target each means.
+    pub externs: BTreeMap<TargetKey, BTreeMap<String, TargetKey>>,
 }
 
 /// A module within a target.
@@ -79,17 +80,21 @@ const MAX_ALIAS_DEPTH: usize = 8;
 const MAX_GLOB_DEPTH: usize = 8;
 
 impl ResolveTree {
-    /// Add a target with an empty root module. `nameable` registers the
-    /// crate name for paths from other crates.
-    pub fn add_target(&mut self, key: TargetKey, nameable: bool) {
+    /// Add a target with an empty root module.
+    pub fn add_target(&mut self, key: TargetKey) {
         self.targets
-            .entry(key.clone())
+            .entry(key)
             .or_default()
             .entry(vec![])
             .or_default();
-        if nameable {
-            self.by_crate_name.insert(key.crate_name.clone(), key);
-        }
+    }
+
+    /// Let code in `from` start a path with `name` to mean `to`.
+    pub fn add_extern(&mut self, from: &TargetKey, name: &str, to: TargetKey) {
+        self.externs
+            .entry(from.clone())
+            .or_default()
+            .insert(name.to_string(), to);
     }
 
     /// The module at `path` in `target`, creating it and every missing
@@ -108,6 +113,11 @@ impl ResolveTree {
 
     pub fn module(&self, loc: &Location) -> Option<&ResolveModule> {
         self.targets.get(&loc.target)?.get(&loc.module)
+    }
+
+    /// The target `name` means at the start of a path written in `from`.
+    fn extern_crate(&self, from: &TargetKey, name: &str) -> Option<&TargetKey> {
+        self.externs.get(from)?.get(name)
     }
 }
 
@@ -137,7 +147,7 @@ fn anchor_at(
             Some((from.target.clone(), [base, segs].concat()))
         }
         Anchor::Extern => {
-            let key = tree.by_crate_name.get(segs.first()?)?;
+            let key = tree.extern_crate(&from.target, segs.first()?)?;
             Some((key.clone(), segs[1..].to_vec()))
         }
         Anchor::Bare => {
@@ -160,7 +170,7 @@ fn anchor_at(
             if let Some(provider) = via_globs(tree, from, first, from, glob_depth) {
                 return Some((provider.target, [provider.module.as_slice(), segs].concat()));
             }
-            let key = tree.by_crate_name.get(first)?;
+            let key = tree.extern_crate(&from.target, first)?;
             Some((key.clone(), segs[1..].to_vec()))
         }
     }
@@ -303,8 +313,10 @@ mod tests {
     fn playwright_like() -> ResolveTree {
         let mut t = ResolveTree::default();
         let app = TargetKey::main("app");
-        t.add_target(app.clone(), true);
-        t.add_target(TargetKey::main("other"), true);
+        let other = TargetKey::main("other");
+        t.add_target(app.clone());
+        t.add_target(other.clone());
+        t.add_extern(&other, "app", app.clone());
         let root = t.module_mut(&app, &[]);
         root.imports.insert("Page".into(), p("protocol::Page"));
         root.reexports.insert("Page".into());
@@ -472,7 +484,7 @@ mod tests {
     fn a_glob_reexport_is_followed_when_the_direct_lookup_fails() {
         let mut t = ResolveTree::default();
         let app = TargetKey::main("app");
-        t.add_target(app.clone(), true);
+        t.add_target(app.clone());
         t.module_mut(&app, &m("a")).globs.push((p("inner"), true));
         t.module_mut(&app, &m("a.inner"))
             .defines
@@ -488,7 +500,7 @@ mod tests {
     fn a_glob_is_followed_to_a_name_the_provider_reexports() {
         let mut t = ResolveTree::default();
         let app = TargetKey::main("app");
-        t.add_target(app.clone(), true);
+        t.add_target(app.clone());
         t.module_mut(&app, &m("a")).globs.push((p("inner"), true));
         let inner = t.module_mut(&app, &m("a.inner"));
         inner
@@ -508,7 +520,7 @@ mod tests {
     fn a_glob_is_followed_to_a_child_module_of_the_provider() {
         let mut t = ResolveTree::default();
         let app = TargetKey::main("app");
-        t.add_target(app.clone(), true);
+        t.add_target(app.clone());
         t.module_mut(&app, &m("a")).globs.push((p("inner"), true));
         t.module_mut(&app, &m("a.inner.sub"))
             .defines
@@ -523,7 +535,7 @@ mod tests {
     fn a_glob_is_followed_through_a_second_glob() {
         let mut t = ResolveTree::default();
         let app = TargetKey::main("app");
-        t.add_target(app.clone(), true);
+        t.add_target(app.clone());
         t.module_mut(&app, &m("a")).globs.push((p("inner"), true));
         t.module_mut(&app, &m("a.inner"))
             .globs
@@ -541,7 +553,7 @@ mod tests {
     fn a_glob_that_provides_nothing_leaves_the_lenient_stop() {
         let mut t = ResolveTree::default();
         let app = TargetKey::main("app");
-        t.add_target(app.clone(), true);
+        t.add_target(app.clone());
         t.module_mut(&app, &m("a")).globs.push((p("inner"), true));
         t.module_mut(&app, &m("a.inner"));
         assert_eq!(
@@ -554,7 +566,7 @@ mod tests {
     fn a_private_glob_serves_only_its_own_module() {
         let mut t = ResolveTree::default();
         let app = TargetKey::main("app");
-        t.add_target(app.clone(), true);
+        t.add_target(app.clone());
         t.module_mut(&app, &m("a"))
             .globs
             .push((p("crate::x"), false));
@@ -576,7 +588,7 @@ mod tests {
     fn reexport_chain(hops: usize) -> ResolveTree {
         let mut t = ResolveTree::default();
         let app = TargetKey::main("app");
-        t.add_target(app.clone(), true);
+        t.add_target(app.clone());
         for i in 0..hops {
             let node = t.module_mut(&app, &m(&format!("m{i}")));
             node.imports
@@ -612,7 +624,7 @@ mod tests {
     fn glob_chain(depth: usize) -> ResolveTree {
         let mut t = ResolveTree::default();
         let app = TargetKey::main("app");
-        t.add_target(app.clone(), true);
+        t.add_target(app.clone());
         t.module_mut(&app, &m("a"))
             .globs
             .push((p("crate::g1"), true));
@@ -653,7 +665,7 @@ mod tests {
     fn a_glob_cycle_stops_leniently() {
         let mut t = ResolveTree::default();
         let app = TargetKey::main("app");
-        t.add_target(app.clone(), true);
+        t.add_target(app.clone());
         t.module_mut(&app, &m("a"))
             .globs
             .push((p("crate::b"), true));
@@ -673,7 +685,7 @@ mod tests {
         // path's resolution ends the recursion.
         let mut t = ResolveTree::default();
         let app = TargetKey::main("app");
-        t.add_target(app.clone(), true);
+        t.add_target(app.clone());
         t.module_mut(&app, &m("a"))
             .globs
             .push((p("crate::b::y"), true));
@@ -690,7 +702,7 @@ mod tests {
     fn a_bare_name_from_a_glob_import_resolves_in_the_writing_module() {
         let mut t = ResolveTree::default();
         let app = TargetKey::main("app");
-        t.add_target(app.clone(), true);
+        t.add_target(app.clone());
         t.module_mut(&app, &m("a")).defines.insert("Thing".into());
         t.module_mut(&app, &m("b"))
             .globs
@@ -709,8 +721,10 @@ mod tests {
     fn a_glob_import_shadows_a_crate_name() {
         let mut t = ResolveTree::default();
         let app = TargetKey::main("app");
-        t.add_target(app.clone(), true);
-        t.add_target(TargetKey::main("other"), true);
+        let other = TargetKey::main("other");
+        t.add_target(app.clone());
+        t.add_target(other.clone());
+        t.add_extern(&app, "other", other);
         t.module_mut(&app, &m("a.other"));
         t.module_mut(&app, &m("b"))
             .globs
@@ -725,7 +739,7 @@ mod tests {
     fn a_glob_whose_path_is_only_reachable_through_a_glob_in_a_cycle_terminates() {
         let mut t = ResolveTree::default();
         let app = TargetKey::main("app");
-        t.add_target(app.clone(), true);
+        t.add_target(app.clone());
         t.module_mut(&app, &m("a"))
             .globs
             .push((p("b_alias"), false));
@@ -739,7 +753,7 @@ mod tests {
     fn a_reexport_cycle_stops_at_the_bound() {
         let mut t = ResolveTree::default();
         let app = TargetKey::main("app");
-        t.add_target(app.clone(), true);
+        t.add_target(app.clone());
         let a = t.module_mut(&app, &m("a"));
         a.imports.insert("X".into(), p("crate::b::X"));
         a.reexports.insert("X".into());
@@ -753,7 +767,7 @@ mod tests {
     fn a_private_import_is_followed_from_inside_its_module_and_stops_from_outside() {
         let mut t = ResolveTree::default();
         let app = TargetKey::main("app");
-        t.add_target(app.clone(), true);
+        t.add_target(app.clone());
         t.module_mut(&app, &m("a"))
             .imports
             .insert("Y".into(), p("crate::x::Y"));
@@ -773,7 +787,7 @@ mod tests {
     fn an_alias_that_names_another_alias_in_the_same_module_is_followed() {
         let mut t = ResolveTree::default();
         let app = TargetKey::main("app");
-        t.add_target(app.clone(), true);
+        t.add_target(app.clone());
         let root = t.module_mut(&app, &[]);
         root.imports.insert("p".into(), p("crate::protocol"));
         root.imports.insert("q".into(), p("p::page"));
@@ -790,7 +804,7 @@ mod tests {
     fn a_self_referential_alias_is_nothing() {
         let mut t = ResolveTree::default();
         let app = TargetKey::main("app");
-        t.add_target(app.clone(), true);
+        t.add_target(app.clone());
         t.module_mut(&app, &[])
             .imports
             .insert("p".into(), p("p::x"));
@@ -805,8 +819,9 @@ mod tests {
             crate_name: "app".into(),
             role: TargetRole::Tests("smoke".into()),
         };
-        t.add_target(lib.clone(), true);
-        t.add_target(tests.clone(), false);
+        t.add_target(lib.clone());
+        t.add_target(tests.clone());
+        t.add_extern(&tests, "app", lib.clone());
         t.module_mut(&tests, &m("common"))
             .defines
             .insert("Server".into());
@@ -821,11 +836,49 @@ mod tests {
         assert_eq!((r.module.target, r.item), (lib, Some("Api".into())));
     }
 
+    /// `app` declaring `other` under the name `base`, and `tool`
+    /// declaring nothing; `other` defines `X` at its root.
+    fn base_declared_by_app() -> ResolveTree {
+        let mut t = ResolveTree::default();
+        let app = TargetKey::main("app");
+        let other = TargetKey::main("other");
+        t.add_target(app.clone());
+        t.add_target(TargetKey::main("tool"));
+        t.add_target(other.clone());
+        t.module_mut(&other, &[]).defines.insert("X".into());
+        t.add_extern(&app, "base", other);
+        t
+    }
+
+    #[test]
+    fn a_crate_resolves_under_the_name_the_referring_target_gives_it() {
+        assert_eq!(
+            resolved(&base_declared_by_app(), &at("app", ""), "base::X"),
+            Some(("other".into(), "".into(), Some("X".into())))
+        );
+    }
+
+    #[test]
+    fn a_crate_name_the_referring_target_does_not_declare_resolves_to_nothing() {
+        assert_eq!(
+            resolved(&base_declared_by_app(), &at("tool", ""), "other::X"),
+            None
+        );
+    }
+
+    #[test]
+    fn a_name_another_target_declares_resolves_to_nothing() {
+        assert_eq!(
+            resolved(&base_declared_by_app(), &at("tool", ""), "base::X"),
+            None
+        );
+    }
+
     #[test]
     fn module_mut_registers_every_ancestor_as_a_child_of_its_parent() {
         let mut t = ResolveTree::default();
         let app = TargetKey::main("app");
-        t.add_target(app.clone(), true);
+        t.add_target(app.clone());
         t.module_mut(&app, &m("a.b.c"));
         assert_eq!(
             t.module(&at("app", "")).unwrap().children,
