@@ -30,8 +30,8 @@ pub mod theme;
 
 pub use check::{Change, ElementField, Outcome, compare, summarize};
 pub use config::{
-    Allow, Architecture, ColorScheme, Config, ConformConfig, DocsConfig, External,
-    ExternalRelation, Layer, OutputConfig, ThemeColor,
+    Allow, Architecture, ColorScheme, Config, ConformConfig, CycleAllow, Cycles, DocsConfig,
+    External, ExternalRelation, Layer, OutputConfig, ThemeColor,
 };
 pub use conform::{Report, conform};
 pub use docs::{DocsOptions, Site};

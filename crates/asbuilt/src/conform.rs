@@ -5,10 +5,10 @@
 //! writes them, which is also a spelling `asbuilt.toml` resolves.
 
 use asbuilt_core::conform::{
-    ArchitectureReport, Breach, Evidence, Exception, ExternalViolation, MappingProblem, Report,
-    Rule, Violation,
+    ArchitectureReport, Breach, Cycle, CycleReport, Evidence, Exception, ExternalViolation,
+    MappingProblem, Report, Rule, Severity, Violation,
 };
-use asbuilt_core::model::{DependencyTable, sanitize_id};
+use asbuilt_core::model::{DependencyTable, Relation, RelationKind, sanitize_id};
 
 use crate::element_json;
 
@@ -17,6 +17,10 @@ use crate::element_json;
 pub const PASTE_HEADER: &str =
     "# To accept, paste and give each a reason (an entry also covers the edges under its two ids):";
 
+/// The line the paste-ready `[[conform.cycle_allow]]` entries follow.
+pub const CYCLE_PASTE_HEADER: &str =
+    "# To accept a cycle, paste and give it a reason (an entry names exactly the cycle's members):";
+
 /// The text form: what goes to stdout and what goes to stderr.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Text {
@@ -24,12 +28,15 @@ pub struct Text {
     pub err: String,
 }
 
-/// The report as text. With problems: a block per violation (an
-/// external package off its group's list among them), a line per
-/// mapping problem and stale exception, the edges each exception excused,
-/// then a paste-ready `[[conform.allow]]` entry per violation; the verdict
-/// on stderr. Without: the excused edges and `<root_name> conforms to
-/// <architectures>` on stdout, and nothing on stderr.
+/// The report as text. On stdout: a block per violation (an external
+/// package off its group's list among them), a line per mapping problem
+/// and stale exception, the edges each exception excused, a block per
+/// cycle and a line per cycle exception, then the paste-ready
+/// `[[conform.allow]]` and `[[conform.cycle_allow]]` entries, and on a
+/// passing run `<root_name> conforms to <architectures>`, or, with no
+/// architecture, a line saying that only cycles were checked (or nothing,
+/// under `cycles = "off"`). On stderr: a warning counting the cycles `warn` let
+/// through, then, on a failing run, the verdict.
 pub fn text(report: &Report, root_name: &str, noun: &dyn Fn(&str) -> String) -> Text {
     let mut blocks: Vec<String> = Vec::new();
     blocks.extend(
@@ -64,6 +71,23 @@ pub fn text(report: &Report, root_name: &str, noun: &dyn Fn(&str) -> String) -> 
             .filter(|e| !e.is_stale())
             .map(|e| excused(e, &architecture.name))
     }));
+    let cycles = report.cycles.as_ref();
+    if let Some(cycles) = cycles {
+        blocks.extend(cycles.found.iter().map(cycle));
+        blocks.extend(cycles.exceptions.iter().map(|e| {
+            let members = e.members.join(", ");
+            match &e.excused {
+                None => format!(
+                    "the cycle exception for {members} excuses nothing: no cycle has exactly these members; update them or remove it\n"
+                ),
+                Some(cycle) => format!(
+                    "cycle among {members} excused by its exception ({}):\n{}",
+                    e.reason,
+                    relation_lines(&cycle.relations)
+                ),
+            }
+        }));
+    }
     let allows: Vec<String> = report
         .architectures
         .iter()
@@ -72,6 +96,12 @@ pub fn text(report: &Report, root_name: &str, noun: &dyn Fn(&str) -> String) -> 
     if !allows.is_empty() {
         blocks.push(format!("{PASTE_HEADER}\n{}", allows.join("\n")));
     }
+    let cycle_allows: Vec<String> = cycles
+        .map(|c| c.found.iter().map(cycle_allow_entry).collect())
+        .unwrap_or_default();
+    if !cycle_allows.is_empty() {
+        blocks.push(format!("{CYCLE_PASTE_HEADER}\n{}", cycle_allows.join("\n")));
+    }
 
     let err = if report.conforms() {
         let names: Vec<&str> = report
@@ -79,24 +109,113 @@ pub fn text(report: &Report, root_name: &str, noun: &dyn Fn(&str) -> String) -> 
             .iter()
             .map(|a| a.name.as_str())
             .collect();
-        blocks.push(format!("{root_name} conforms to {}\n", names.join(", ")));
-        String::new()
+        match (names.as_slice(), cycles) {
+            ([], Some(_)) => blocks.push(format!(
+                "{root_name} declares no architecture; checked for cycles among modules only\n"
+            )),
+            ([], None) => {}
+            _ => blocks.push(format!("{root_name} conforms to {}\n", names.join(", "))),
+        }
+        cycle_warning(cycles)
     } else {
-        let verdict: Vec<String> = report
+        let mut verdict: Vec<String> = report
             .architectures
             .iter()
             .filter(|a| !a.conforms())
-            .map(|a| match a.problems() {
-                1 => format!("1 violation of {}", a.name),
-                n => format!("{n} violations of {}", a.name),
+            .map(|a| {
+                format!(
+                    "{} of {}",
+                    counted(a.problems(), "violation", "violations"),
+                    a.name
+                )
             })
             .collect();
-        format!("asbuilt: {}\n", verdict.join(", "))
+        if let Some(cycles) = cycles {
+            verdict.extend(cycle_verdict(cycles));
+        }
+        format!("{}asbuilt: {}\n", cycle_warning(cycles), verdict.join(", "))
     };
     Text {
         out: blocks.join("\n"),
         err,
     }
+}
+
+/// The cycle check's part of a failing verdict: the cycles that fail the
+/// run, and the exceptions that excuse nothing.
+fn cycle_verdict(cycles: &CycleReport) -> Vec<String> {
+    [
+        (cycles.failing(), "cycle", "cycles"),
+        (
+            cycles.stale(),
+            "cycle exception that excuses nothing",
+            "cycle exceptions that excuse nothing",
+        ),
+    ]
+    .into_iter()
+    .filter(|&(n, _, _)| n > 0)
+    .map(|(n, one, many)| counted(n, one, many))
+    .collect()
+}
+
+/// The stderr line for the cycles `warn` lets through, empty when there
+/// are none.
+fn cycle_warning(cycles: Option<&CycleReport>) -> String {
+    match cycles.map_or(0, CycleReport::warned) {
+        0 => String::new(),
+        n => format!(
+            "asbuilt: warning: {} among modules\n",
+            counted(n, "cycle", "cycles")
+        ),
+    }
+}
+
+/// `n` and the noun that agrees with it: `1 cycle`, `2 cycles`.
+fn counted(n: usize, one: &str, many: &str) -> String {
+    match n {
+        1 => format!("1 {one}"),
+        n => format!("{n} {many}"),
+    }
+}
+
+/// One cycle: its members, then each relation that closes it, indented.
+fn cycle(cycle: &Cycle) -> String {
+    let members: Vec<String> = cycle.members.iter().map(|m| sanitize_id(m)).collect();
+    format!(
+        "cycle among {}\n{}",
+        members.join(", "),
+        relation_lines(&cycle.relations)
+    )
+}
+
+/// Each relation of a cycle on its own line, indented: its two ends, its
+/// kind, and its items.
+fn relation_lines(relations: &[Relation]) -> String {
+    relations
+        .iter()
+        .map(|r| {
+            format!(
+                "  {} -> {}: {}\n",
+                sanitize_id(&r.source),
+                sanitize_id(&r.target),
+                relation_line(r.kind, &r.items)
+            )
+        })
+        .collect()
+}
+
+/// A `[[conform.cycle_allow]]` entry for one cycle, with an empty reason
+/// so that pasting it unedited fails until someone writes one.
+fn cycle_allow_entry(cycle: &Cycle) -> String {
+    let members: Vec<String> = cycle
+        .members
+        .iter()
+        .map(|m| quote(&sanitize_id(m)))
+        .collect();
+    format!(
+        "[[conform.cycle_allow]]\nmembers = [{}]\nreason = \"\"\n",
+        members.join(", ")
+    )
 }
 
 /// One violation: the edge with each end's group, the rule it breaks,
@@ -143,7 +262,7 @@ fn evidence_lines(evidence: &[Evidence]) -> String {
 /// table (`[target.'cfg(unix)'.dependencies]` for one platform).
 fn evidence_line(evidence: &Evidence) -> String {
     match evidence {
-        Evidence::Relation { kind, items } => format!("{} {}", kind.keyword(), items.join(", ")),
+        Evidence::Relation { kind, items } => relation_line(*kind, items),
         Evidence::Manifest {
             table,
             package,
@@ -153,6 +272,12 @@ fn evidence_line(evidence: &Evidence) -> String {
             Some(platform) => format!("[target.'{platform}'.{}] {package}", table_name(*table)),
         },
     }
+}
+
+/// A relation's kind and the items behind it, as a violation's evidence
+/// and a cycle's edges print them.
+fn relation_line(kind: RelationKind, items: &[String]) -> String {
+    format!("{} {}", kind.keyword(), items.join(", "))
 }
 
 /// The table's name in `Cargo.toml`, the only manifest a front-end reads.
@@ -199,7 +324,6 @@ fn excused(exception: &Exception, architecture: &str) -> String {
 /// that pasting it unedited fails until someone writes one. Values are
 /// JSON strings, which TOML reads as basic strings.
 fn allow_entry(v: &Violation, architecture: &str) -> String {
-    let quote = |s: &str| serde_json::Value::from(s).to_string();
     format!(
         "[[conform.allow]]\narchitecture = {}\nfrom = {}\nto = {}\nreason = \"\"\n",
         quote(architecture),
@@ -208,19 +332,76 @@ fn allow_entry(v: &Violation, architecture: &str) -> String {
     )
 }
 
+/// A TOML basic string: a JSON string, which TOML reads the same way.
+fn quote(s: &str) -> String {
+    serde_json::Value::from(s).to_string()
+}
+
 /// The report as one JSON object: `conforms`, then per architecture its
 /// `name`, `conforms`, `violations` (an unlisted external package among
 /// them, under the rule `externals`), `mapping` (`unplaced`,
 /// `names_nothing`, and `unused_externals`), and `exceptions` (each with
-/// `stale` and what it `excused`).
+/// `stale` and what it `excused`); then `cycles`, the setting the run
+/// used (`off` when it did not look), `findings`, each cycle no
+/// `cycle_allow` excused, and `cycle_exceptions`, each `cycle_allow` with
+/// `stale`.
 pub fn json(report: &Report, noun: &dyn Fn(&str) -> String) -> serde_json::Value {
-    serde_json::json!({
+    use serde_json::json;
+    let findings: Vec<_> = report
+        .cycles
+        .iter()
+        .flat_map(|c| c.found.iter().map(|f| cycle_json(f, c.severity)))
+        .collect();
+    let cycle_exceptions: Vec<_> = report
+        .cycles
+        .iter()
+        .flat_map(|c| &c.exceptions)
+        .map(|e| {
+            json!({
+                "members": e.members,
+                "reason": e.reason,
+                "stale": e.is_stale(),
+                "relations": e
+                    .excused
+                    .iter()
+                    .flat_map(|cycle| cycle.relations.iter().map(relation_json))
+                    .collect::<Vec<_>>(),
+            })
+        })
+        .collect();
+    json!({
         "conforms": report.conforms(),
         "architectures": report
             .architectures
             .iter()
             .map(|a| architecture_json(a, noun))
             .collect::<Vec<_>>(),
+        "cycles": report
+            .cycles
+            .as_ref()
+            .map_or("off", |c| c.severity.keyword()),
+        "findings": findings,
+        "cycle_exceptions": cycle_exceptions,
+    })
+}
+
+/// One cycle as a finding: `finding` (`cycle`), its `severity` (`warn` or
+/// `error`), its `members`, and each relation that closes it.
+fn cycle_json(cycle: &Cycle, severity: Severity) -> serde_json::Value {
+    serde_json::json!({
+        "finding": "cycle",
+        "severity": severity.keyword(),
+        "members": cycle.members.iter().map(|m| sanitize_id(m)).collect::<Vec<_>>(),
+        "relations": cycle.relations.iter().map(relation_json).collect::<Vec<_>>(),
+    })
+}
+
+fn relation_json(r: &Relation) -> serde_json::Value {
+    serde_json::json!({
+        "from": sanitize_id(&r.source),
+        "to": sanitize_id(&r.target),
+        "kind": r.kind.keyword(),
+        "items": r.items,
     })
 }
 
@@ -325,6 +506,7 @@ fn evidence_json(evidence: &Evidence) -> serde_json::Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use asbuilt_core::conform::CycleException;
 
     #[test]
     fn each_dependency_table_is_named_as_cargo_toml_names_it() {
@@ -333,7 +515,7 @@ mod tests {
             ["dependencies", "build-dependencies"]
         );
     }
-    use asbuilt_core::{ElementKind, RelationKind};
+    use asbuilt_core::ElementKind;
 
     fn id(s: &str) -> Vec<String> {
         s.split('.').map(str::to_string).collect()
@@ -364,7 +546,10 @@ mod tests {
     }
 
     fn report(architectures: Vec<ArchitectureReport>) -> Report {
-        Report { architectures }
+        Report {
+            architectures,
+            cycles: None,
+        }
     }
 
     fn rust_noun(kind: &str) -> String {
@@ -753,6 +938,255 @@ mod tests {
                 &serde_json::json!([]),
                 &serde_json::json!(false)
             )
+        );
+    }
+
+    fn cycle_of(a: &str, b: &str) -> Cycle {
+        let relation = |from: &str, to: &str| Relation {
+            source: id(from),
+            target: id(to),
+            kind: RelationKind::Calls,
+            items: vec!["run".into()],
+            technology: None,
+        };
+        Cycle {
+            members: vec![id(a), id(b)],
+            relations: vec![relation(a, b), relation(b, a)],
+        }
+    }
+
+    fn stale_cycle_exception() -> CycleException {
+        CycleException {
+            members: vec!["app.x".into(), "app.y".into()],
+            reason: "r".into(),
+            excused: None,
+        }
+    }
+
+    #[test]
+    fn a_stale_cycle_exception_line_offers_updating_its_members_or_removing_it() {
+        let report = with_cycles(
+            vec![],
+            Severity::Warn,
+            vec![],
+            vec![stale_cycle_exception()],
+        );
+        assert_eq!(
+            render(&report).out,
+            "the cycle exception for app.x, app.y excuses nothing: no cycle has exactly these members; update them or remove it\n"
+        );
+    }
+
+    #[test]
+    fn with_no_architecture_and_cycles_off_the_text_claims_no_cycle_check() {
+        assert_eq!(render(&report(vec![])).out, "");
+    }
+
+    #[test]
+    fn the_json_names_the_cycles_setting_the_run_used() {
+        for (report, setting) in [
+            (report(vec![]), "off"),
+            (with_cycles(vec![], Severity::Warn, vec![], vec![]), "warn"),
+            (
+                with_cycles(vec![], Severity::Error, vec![], vec![]),
+                "error",
+            ),
+        ] {
+            assert_eq!(json(&report, &rust_noun)["cycles"], setting);
+        }
+    }
+
+    /// `architectures`, with a cycle check of `severity` that found
+    /// `found` and holds `exceptions`.
+    fn with_cycles(
+        architectures: Vec<ArchitectureReport>,
+        severity: Severity,
+        found: Vec<Cycle>,
+        exceptions: Vec<CycleException>,
+    ) -> Report {
+        Report {
+            architectures,
+            cycles: Some(CycleReport {
+                severity,
+                found,
+                exceptions,
+            }),
+        }
+    }
+
+    #[test]
+    fn a_cycle_as_json_carries_its_severity_members_and_relations() {
+        let report = with_cycles(
+            vec![],
+            Severity::Error,
+            vec![cycle_of("app.a", "app.b")],
+            vec![],
+        );
+        assert_eq!(
+            json(&report, &rust_noun)["findings"],
+            serde_json::json!([{
+                "finding": "cycle",
+                "severity": "error",
+                "members": ["app.a", "app.b"],
+                "relations": [
+                    {"from": "app.a", "to": "app.b", "kind": "calls", "items": ["run"]},
+                    {"from": "app.b", "to": "app.a", "kind": "calls", "items": ["run"]},
+                ],
+            }])
+        );
+    }
+
+    #[test]
+    fn the_verdict_counts_failing_cycles_and_stale_cycle_exceptions_after_the_architectures() {
+        let mut core = architecture("core");
+        core.violations.push(upward());
+        let report = with_cycles(
+            vec![core],
+            Severity::Error,
+            vec![cycle_of("app.a", "app.b"), cycle_of("app.c", "app.d")],
+            vec![stale_cycle_exception(), stale_cycle_exception()],
+        );
+        assert_eq!(
+            render(&report).err,
+            "asbuilt: 1 violation of core, 2 cycles, 2 cycle exceptions that excuse nothing\n"
+        );
+    }
+
+    #[test]
+    fn one_failing_cycle_and_one_stale_cycle_exception_are_counted_in_the_singular() {
+        let report = with_cycles(
+            vec![],
+            Severity::Error,
+            vec![cycle_of("app.a", "app.b")],
+            vec![stale_cycle_exception()],
+        );
+        assert_eq!(
+            render(&report).err,
+            "asbuilt: 1 cycle, 1 cycle exception that excuses nothing\n"
+        );
+    }
+
+    #[test]
+    fn warned_cycles_are_counted_in_one_warning_line() {
+        let report = with_cycles(
+            vec![architecture("core")],
+            Severity::Warn,
+            vec![cycle_of("app.a", "app.b"), cycle_of("app.c", "app.d")],
+            vec![],
+        );
+        assert_eq!(
+            render(&report).err,
+            "asbuilt: warning: 2 cycles among modules\n"
+        );
+    }
+
+    #[test]
+    fn a_cycle_warning_precedes_the_verdict_of_a_failing_run() {
+        let report = with_cycles(
+            with_violation().architectures,
+            Severity::Warn,
+            vec![cycle_of("app.a", "app.b")],
+            vec![],
+        );
+        assert_eq!(
+            render(&report).err,
+            "asbuilt: warning: 1 cycle among modules\nasbuilt: 1 violation of core\n"
+        );
+    }
+
+    #[test]
+    fn cycle_blocks_come_after_every_violation_block() {
+        let report = with_cycles(
+            with_violation().architectures,
+            Severity::Warn,
+            vec![cycle_of("app.a", "app.b")],
+            vec![],
+        );
+        let out = render(&report).out;
+        let (violation, cycle) = (
+            out.find("app.low (low) -> app.top (top)"),
+            out.find("cycle among app.a, app.b"),
+        );
+        assert!(
+            matches!((violation, cycle), (Some(v), Some(c)) if v < c),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn a_pasted_cycle_allow_for_a_member_with_a_dot_in_a_segment_resolves() {
+        let cycle = Cycle {
+            members: vec![vec!["app".into(), "my.mod".into()], id("app.b")],
+            relations: vec![],
+        };
+        let entry = cycle_allow_entry(&cycle);
+        let parsed: asbuilt_core::Config = format!("[conform]\n{entry}").parse().unwrap();
+        assert_eq!(
+            parsed.conform.unwrap().cycle_allow[0].members,
+            ["app.my_mod", "app.b"]
+        );
+    }
+
+    fn excusing(cycle: Cycle) -> CycleException {
+        CycleException {
+            members: vec!["app.a".into(), "app.b".into()],
+            reason: "the handshake".into(),
+            excused: Some(cycle),
+        }
+    }
+
+    #[test]
+    fn a_clean_run_still_lists_the_relations_a_cycle_exception_excused() {
+        let report = with_cycles(
+            vec![],
+            Severity::Error,
+            vec![],
+            vec![excusing(cycle_of("app.a", "app.b"))],
+        );
+        assert_eq!(
+            render(&report).out,
+            "cycle among app.a, app.b excused by its exception (the handshake):\n  app.a -> app.b: calls run\n  app.b -> app.a: calls run\n\nrepo declares no architecture; checked for cycles among modules only\n"
+        );
+    }
+
+    #[test]
+    fn a_cycle_exception_as_json_carries_the_relations_it_excused() {
+        let report = with_cycles(
+            vec![],
+            Severity::Warn,
+            vec![],
+            vec![excusing(cycle_of("app.a", "app.b"))],
+        );
+        assert_eq!(
+            json(&report, &rust_noun)["cycle_exceptions"],
+            serde_json::json!([{
+                "members": ["app.a", "app.b"],
+                "reason": "the handshake",
+                "stale": false,
+                "relations": [
+                    {"from": "app.a", "to": "app.b", "kind": "calls", "items": ["run"]},
+                    {"from": "app.b", "to": "app.a", "kind": "calls", "items": ["run"]},
+                ],
+            }])
+        );
+    }
+
+    #[test]
+    fn a_stale_cycle_exception_as_json_has_no_relations() {
+        let report = with_cycles(
+            vec![],
+            Severity::Warn,
+            vec![],
+            vec![stale_cycle_exception()],
+        );
+        assert_eq!(
+            json(&report, &rust_noun)["cycle_exceptions"],
+            serde_json::json!([{
+                "members": ["app.x", "app.y"],
+                "reason": "r",
+                "stale": true,
+                "relations": [],
+            }])
         );
     }
 }

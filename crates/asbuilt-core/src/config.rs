@@ -301,7 +301,8 @@ pub struct ExternalRelation {
     pub technology: Option<String>,
 }
 
-/// `[conform]`: the declared architectures and the exceptions to them.
+/// `[conform]`: the declared architectures and the exceptions to them,
+/// and how cycles among sibling modules count.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Default)]
 #[serde(deny_unknown_fields)]
 pub struct ConformConfig {
@@ -311,6 +312,35 @@ pub struct ConformConfig {
     /// pasted in the file cannot decide what it excuses.
     #[serde(default)]
     pub allow: Vec<Allow>,
+    /// What a cycle among sibling modules does to the run.
+    #[serde(default)]
+    pub cycles: Cycles,
+    /// The cycles the config accepts, each by its exact members.
+    #[serde(default)]
+    pub cycle_allow: Vec<CycleAllow>,
+}
+
+/// `cycles`: what a cycle among sibling modules does to the run.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum Cycles {
+    /// Reported, and the run still passes.
+    #[default]
+    Warn,
+    /// Reported, and the run fails.
+    Error,
+    /// Not looked for.
+    Off,
+}
+
+/// One `[[conform.cycle_allow]]`: a cycle that stays, named by its
+/// members.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CycleAllow {
+    pub members: Vec<String>,
+    /// Why the cycle stays; an empty reason is refused.
+    pub reason: String,
 }
 
 /// One `[[conform.architecture]]`: groups of elements and the layers they

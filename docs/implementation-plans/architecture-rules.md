@@ -20,7 +20,7 @@ accepted.
 **Status:** Accepted with ADR 0001: rules over groups are the config
 surface, with patterns as presets that expand to them, and the model's
 relations are the evidence, with the manifest as a second source where the
-groups hold crates. Slices 1 and 3 are built.
+groups hold crates. Slices 1 to 3 are built.
 
 ---
 
@@ -200,7 +200,7 @@ asbuilt does and has not been pushed to since January 2025. They are
 references. None of them can count the edges the model misses:
 `cargo-modules` does not read function bodies, so it sees fewer module
 edges than the model, not more. The cycle search in slice 2 is written by
-hand (Tarjan's algorithm on a few dozen nodes) to keep `asbuilt-core` at
+hand (each module's reach, on a few dozen nodes) to keep `asbuilt-core` at
 its five dependencies.
 
 ---
@@ -329,7 +329,7 @@ reason = "the v1 import path; removed with the v1 API"
 - [x] Every run lists each edge an exception excused, in text and JSON, so an excused edge that is new shows in the output
 - [x] With violations, the text output ends with a `[[conform.allow]]` entry for each, with `reason = ""`, ready to paste
 - [x] Each architecture in the config is checked, and each violation names its architecture
-- [x] `conform` with no `[conform]` table is an error that says so (slice 2 changes this to findings only)
+- [x] `conform` with no `[conform]` table is an error that says so
 - [x] `--format json` writes one object: `conforms`, and per architecture its `name`, `violations` (each with `rule`, `breach` (`upward` or `same_layer`), `from`, `to`, `from_group`, `to_group`, and `evidence`, a list whose entries here have `source` of `relation` with the `kind` and `items`), `mapping` (unplaced members and entries that name nothing), and `exceptions` (each with `stale` and the edges it excused, empty when it is stale)
 - [x] The emitted `.c4` is byte-identical before and after, for asbuilt itself and the consumer fixture
 - [x] asbuilt's own `asbuilt.toml` declares two architectures and conforms to both: the crates (`asbuilt` above `asbuilt_rust` above `asbuilt_core`, the two site crates `exempt`) and `asbuilt-core`'s modules (above)
@@ -384,10 +384,11 @@ reason = "the v1 import path; removed with the v1 API"
 
 ### Slice 2: cycles, as a finding
 
-**Status:** Not Started
+**Status:** Completed
 
-**User Value:** Without declaring anything, `conform` reports each cycle
-among sibling modules, with the relations that close it.
+**User Value:** With only a `[conform]` table, which may be empty,
+`conform` reports each cycle among sibling modules, with the relations
+that close it.
 
 ```toml
 [conform]
@@ -399,35 +400,37 @@ reason  = "..."
 ```
 
 **Acceptance Criteria:**
-- [ ] `conform` with no architecture reports findings only, instead of slice 1's error
-- [ ] Each strongly connected set of sibling modules (children of the same element), over `implements`, `constructs`, and `calls` relations, is one finding, listing its members and one relation per edge of a cycle through them; a cycle of `names` or `uses` relations alone is not reported
-- [ ] `cycles = "warn"` is the default: findings are printed and the exit code is 0 (the roadmap's `conform_reports_a_module_cycle_without_failing`)
-- [ ] `cycles = "error"` makes a cycle exit 1; `"off"` skips the check
-- [ ] A `cycle_allow` entry suppresses the finding whose members it lists; one that matches no finding is a violation
-- [ ] Crates are not checked (cargo refuses a crate cycle outside dev dependencies)
-- [ ] asbuilt's own two cycles in the 2026-11-10 model, `check` with `read` and `docs` with `svg`, are each fixed or allowed with a reason
+- [x] `conform` with a `[conform]` table that declares no architecture reports findings only, and says so; with no `[conform]` table, or no `asbuilt.toml`, it is an error naming the file it looked for, so a run from the wrong root cannot pass, and so is a `[conform]` with no architecture and `cycles = "off"`, which leaves nothing to check
+- [x] Each strongly connected set of sibling modules (children of the same element), over `implements`, `constructs`, and `calls` relations, is one finding, listing its members and every relation between two of them (each one an edge of a cycle); a cycle of `names` or `uses` relations alone is not reported
+- [x] `cycles = "warn"` is the default: findings are printed and the exit code is 0 (the roadmap's `conform_reports_a_module_cycle_without_failing`)
+- [x] `cycles = "error"` makes a cycle exit 1; `"off"` skips the check
+- [x] A `cycle_allow` entry suppresses the finding whose members it lists, exactly, and every run lists the relations it excused; one that matches no finding is a violation under `warn` and `error` alike
+- [x] Crates are not checked (cargo refuses a crate cycle outside dev dependencies)
+- [x] asbuilt's own two cycles in the 2026-11-10 model, `check` with `read` and `docs` with `svg`, are fixed: `normalize` moves into `read` and `escape` into `svg` (re-exported as `docs::escape`), and asbuilt's config sets `cycles = "error"`
 
 **Core Library Implementation:**
-- [ ] Strongly connected components over sibling modules (Tarjan's algorithm, written here; no new dependency), lifted from the model's `implements`, `constructs`, and `calls` relations (a relation between descendants counts for their sibling ancestors)
-- [ ] `Finding` beside `Violation` in `Report`, with a severity
+- [x] The sets of sibling modules that reach one another (each module's reach, written here; no new dependency), lifted from the model's `implements`, `constructs`, and `calls` relations (a relation between descendants counts for their sibling ancestors)
+- [x] `CycleReport` beside the architectures in `Report`, with a `Severity`; `[conform]` gains `cycles` and `cycle_allow`, and a `cycle_allow` with an empty reason is a config error
 
 **Library Unit Tests:**
-- [ ] Two-module and three-module cycles, a cycle through nested modules lifted to siblings, a cycle of `names` relations not reported, an acyclic tree, each severity, a matched and a stale `cycle_allow`
+- [x] Two-module and three-module cycles, a cycle through nested modules lifted to siblings, a cycle of `names` relations not reported, an acyclic tree, each severity, a matched and a stale `cycle_allow`
 
 **CLI Implementation:**
-- [ ] Findings in text after violations, and as `findings` in JSON; the verdict line counts both
+- [x] Findings in text after violations, and as `findings` in JSON (with `cycle_exceptions`, and `cycles` naming the setting the run used); the verdict line counts both, and a warned cycle on a passing run is a warning on stderr
+- [x] A paste-ready `[[conform.cycle_allow]]` per cycle, under its own header
 
 **CLI Integration Tests:**
-- [ ] A fixture crate with a module cycle, under each severity
+- [x] A fixture crate with a module cycle, under each severity
 
 **Documentation:**
-- [ ] `config.md`, `cli.md`, CHANGELOG
-- [ ] The roadmap's cycle criterion in `roadmap.json` says the cycle is one of calls, constructions, or implementations
+- [x] `config.md`, `cli.md`, README, the skill, CHANGELOG
+- [x] The roadmap's cycle criterion in `roadmap.json` says the cycle is one of calls, constructions, or implementations
 
 **Notes:**
 - Mutual `use` between sibling modules is legal Rust and common, which is why the default is a warning and not an error.
 - `cargo modules dependencies --acyclic` already finds cycles in one crate. What this adds is the allowed cycle with its reason, the same report and JSON as the rules, and no rust-analyzer.
 - With this slice the roadmap item's "no cycles" half is in.
+- Under `cycles = "off"` no `cycle_allow` is checked, so none is stale.
 
 ---
 
@@ -614,7 +617,7 @@ them.
 |-------|----------|------------|--------|
 | Research and ADR | Must Have | None | Items 1 to 4 done and ADR 0001 accepted; item 5 after `roadmap-now-wasm-graphviz` |
 | Slice 1: groups in layers | Must Have | Research and ADR | Completed |
-| Slice 2: cycles, as a finding | Must Have | Slice 1 | Not Started |
+| Slice 2: cycles, as a finding | Must Have | Slice 1 | Completed |
 | Slice 3: what `Cargo.toml` declares | Must Have | Slice 1 | Completed |
 | Slice 4: a view per architecture | Should Have | Slice 1 (slice 2 for marked cycles) | Not Started |
 | Slice 5: the other rules, and presets | Nice to Have | Slice 1 | Not Started |
@@ -662,6 +665,9 @@ complete when ALL of the following are true:
 - Slice 3: `cargo metadata --no-deps --offline` reports a registry
   dependency's name, table, and platform without the index, so the
   manifest needs no lockfile and no network, as the survey already did.
+- Slice 2: both of asbuilt's cycles came down to one small function in
+  the module above the one that needed it, and moving it down removed
+  the cycle.
 
 ### Challenges Encountered
 

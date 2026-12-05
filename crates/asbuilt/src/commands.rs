@@ -56,9 +56,19 @@ pub enum CliError {
     OutputNotOurs { path: PathBuf },
 
     #[error(
-        "{path} declares no architecture; add a [[conform.architecture]] table for `asbuilt conform` to check"
+        "no asbuilt.toml at {path}; `asbuilt conform` checks what its [conform] table declares (an empty [conform] checks for cycles among modules alone)"
     )]
-    NoArchitecture { path: PathBuf },
+    NoConfig { path: PathBuf },
+
+    #[error(
+        "{path} has no [conform] table; add one for `asbuilt conform` to check (an empty [conform] checks for cycles among modules alone)"
+    )]
+    NoConformTable { path: PathBuf },
+
+    #[error(
+        "{path}: [conform] declares no architecture and sets cycles = \"off\", so `asbuilt conform` has nothing to check; declare an architecture or drop cycles = \"off\""
+    )]
+    NothingToCheck { path: PathBuf },
 
     /// A `[conform]` that cannot be checked, with the file it is in.
     #[error("{path}: {source}")]
@@ -366,11 +376,15 @@ pub fn check(
 }
 
 /// Survey in memory and check the fresh model against each architecture
-/// under `[conform]`. The committed model is not read: a stale one is
-/// `check`'s to report. As text: the violations, exceptions and
-/// paste-ready entries on `out` and the verdict on `err`, or a line on
-/// `out` saying the root conforms. As JSON: one object on `out`. Exit 1
-/// when anything breaks a rule, 2 when the config cannot be checked.
+/// under `[conform]`, and for cycles among sibling modules (with a
+/// `[conform]` that declares no architecture, the cycle check alone; with
+/// no `[conform]` table, or one that leaves nothing to check, an error,
+/// so a run that checked nothing cannot pass). The committed model is not
+/// read: a stale one is `check`'s to report. As text: the violations, cycles,
+/// exceptions and paste-ready entries on `out`, and on `err` the verdict
+/// and any warned cycles, or a line on `out` saying the root conforms. As
+/// JSON: one object on `out`. Exit 1 when anything fails the run, 2 when
+/// the config cannot be checked.
 pub fn conform(
     root: &Path,
     config_path: Option<&Path>,
@@ -379,15 +393,19 @@ pub fn conform(
     err: &mut dyn Write,
 ) -> Result<i32, CliError> {
     let config = load_config(root, config_path)?;
-    let Some(declared) = config
-        .conform
-        .as_ref()
-        .filter(|conform| !conform.architecture.is_empty())
-    else {
-        return Err(CliError::NoArchitecture {
-            path: config.file_path(),
+    let Some(declared) = config.conform.as_ref() else {
+        return Err(match &config.path {
+            Some(path) => CliError::NoConformTable { path: path.clone() },
+            None => CliError::NoConfig {
+                path: root.join(asbuilt_core::config::FILE_NAME),
+            },
         });
     };
+    if declared.architecture.is_empty() && declared.cycles == asbuilt_core::Cycles::Off {
+        return Err(CliError::NothingToCheck {
+            path: config.file_path(),
+        });
+    }
     let model = survey_model(root, &config)?;
     let report = asbuilt_core::conform(&model, declared).map_err(|source| CliError::Conform {
         path: config.file_path(),

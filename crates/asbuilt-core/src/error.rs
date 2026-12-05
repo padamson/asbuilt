@@ -133,6 +133,18 @@ pub enum Error {
         scope: String,
     },
 
+    /// A `cycle_allow` naming fewer than two modules, which no cycle has.
+    #[error(
+        "conform.cycle_allow members = {members:?}: a cycle has at least two members; name every module in it"
+    )]
+    CycleAllowTooFew { members: Vec<String> },
+
+    /// A `cycle_allow` with an empty reason, named by its members.
+    #[error(
+        "conform.cycle_allow for {members}: give a reason, so the cycle's exception says why it stays"
+    )]
+    CycleAllowWithoutReason { members: String },
+
     /// An `externals` table in an architecture with `within`: its
     /// members are modules, and a manifest belongs to a package.
     #[error(

@@ -94,7 +94,7 @@ the config with the key or value named.
 ## Architecture rules
 
 `[conform]` declares the architecture `asbuilt conform` holds the code
-to. Nothing else reads it: the emitted model is the same with it and
+to, and how a cycle among modules counts. Nothing else reads it: the emitted model is the same with it and
 without it. Both arrive in 0.5.0; an earlier release rejects `[conform]`
 as a top-level table it does not read, so pin 0.5.0 or later first.
 
@@ -202,3 +202,41 @@ excuses nothing fails the run, so fixing the code retires it. An empty
 `reason`, or an `architecture` the file does not declare, is exit 2.
 When `conform` finds violations it prints an entry for each with `reason
 = ""`, ready to paste; it never edits `asbuilt.toml` itself.
+
+With only a `[conform]` table, which may be empty, `conform` also
+reports each cycle among sibling modules (children of one element): modules that reach one another
+through `implements`, `constructs`, and `calls` relations, a relation
+between modules under two siblings counting for the siblings. A cycle of
+named types or `use`s alone is not reported (two modules whose types name
+each other are common in a data model), and crates are not checked, since
+Cargo refuses a cycle among them. `cycles` under `[conform]` says what a
+cycle does to the run:
+
+```toml
+[conform]
+cycles = "warn"                     # the default: reported, and the run passes
+                                    # "error" fails the run; "off" skips the check
+
+[[conform.cycle_allow]]
+members = ["svc.orders", "svc.billing"]
+reason  = "billing settles an order, and an order prices through billing"
+```
+
+A `[[conform.cycle_allow]]` entry excuses the cycle whose members are
+exactly the ones it lists, in either spelling and any order, so a module
+that joins the cycle brings it back. `conform` lists the relations each
+entry excused on every run, so a new call between the members shows. One that excuses nothing fails the
+run whatever `cycles` says (under `"off"` none is checked): update its
+members if the cycle gained or lost a module, and remove it if the cycle
+is gone. An empty
+`reason`, or fewer than two distinct members, is exit 2. A bin that
+declares the lib's modules again (`mod a;` in both `lib.rs` and
+`main.rs`) compiles them twice, and the model holds both copies, so one
+cycle in those files is two findings (`app.a, app.b` and `app.app.a,
+app.app.b`), each with its own `cycle_allow`; fixing the cycle clears
+both. A `[conform]` table with no architecture, an empty one included,
+runs the cycle check alone. With no `[conform]` table, or no
+`asbuilt.toml` at the root, `conform` exits 2 and names the file it
+looked for, so a run from the wrong root cannot pass unnoticed. A
+`[conform]` with no architecture and `cycles = "off"` leaves nothing to
+check, and is exit 2 as well.

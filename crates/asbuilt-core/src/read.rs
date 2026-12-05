@@ -16,8 +16,12 @@ use std::collections::BTreeMap;
 use std::iter::Peekable;
 use std::vec;
 
-use crate::check::normalize;
 use crate::emit::HEADER;
+
+/// The text with `\r\n` line endings as `\n`.
+pub(crate) fn normalize(text: &str) -> String {
+    text.replace("\r\n", "\n")
+}
 
 /// The elements and relations of a written model. Ids are dotted and as
 /// the file writes them (LikeC4 identifiers); kinds are the keywords the

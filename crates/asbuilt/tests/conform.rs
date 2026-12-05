@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 use asbuilt::commands::{self, CliError, Format};
-use asbuilt::conform::PASTE_HEADER;
+use asbuilt::conform::{CYCLE_PASTE_HEADER, PASTE_HEADER};
 use common::Workspace;
 use serde_json::{Value, json};
 
@@ -61,6 +61,44 @@ fn service_calls_web(ws: &Workspace) {
         "service/src/logic.rs",
         "\npub fn render() -> domain::Order {\n    web::serve()\n}\n",
     );
+}
+
+/// Two of the domain's modules call each other: a cycle no architecture
+/// covers, since none has the domain's modules as members.
+fn domain_modules_call_each_other(ws: &Workspace) {
+    ws.write(
+        "domain/src/lib.rs",
+        "//! The domain, which uses nothing.\n\npub mod price;\npub mod tax;\n\npub struct Order;\n",
+    );
+    ws.write(
+        "domain/src/price.rs",
+        "//! Prices.\n\npub fn base() -> u32 {\n    1\n}\n\npub fn total() -> u32 {\n    crate::tax::rate()\n}\n",
+    );
+    ws.write(
+        "domain/src/tax.rs",
+        "//! Taxes.\n\npub fn rate() -> u32 {\n    crate::price::base()\n}\n",
+    );
+}
+
+/// Sets `cycles` under `[conform]`, ahead of the committed config.
+fn set_cycles(ws: &Workspace, value: &str) {
+    let committed = std::fs::read_to_string(fixture().join("asbuilt.toml")).unwrap();
+    ws.write(
+        "asbuilt.toml",
+        &format!("[conform]\ncycles = \"{value}\"\n\n{committed}"),
+    );
+}
+
+const PRICE_TAX_ALLOW: &str = "\n[[conform.cycle_allow]]\nmembers = [\"domain.price\", \"domain.tax\"]\nreason = \"rates need the base price\"\n";
+
+/// The members of each cycle the report lists as a finding.
+fn cycle_members(report: &Value) -> Vec<Value> {
+    report["findings"]
+        .as_array()
+        .unwrap_or_else(|| panic!("no findings list in {report:#}"))
+        .iter()
+        .map(|f| f["members"].clone())
+        .collect()
 }
 
 /// The service's logic calls up into its api: the service
@@ -362,18 +400,38 @@ fn conform_without_a_conform_table_is_an_error_naming_the_config() {
     let config = ws.write("asbuilt.toml", "");
     assert!(matches!(
         conform_error(&ws),
-        CliError::NoArchitecture { path } if path == config
+        CliError::NoConformTable { path } if path == config
     ));
 }
 
 #[test]
-fn conform_with_a_conform_table_and_no_architecture_is_the_same_error() {
+fn conform_without_a_config_file_is_an_error_naming_where_it_looked() {
     let ws = scratch_copy();
-    ws.write("asbuilt.toml", "[conform]\n");
+    let config = ws.root().join("asbuilt.toml");
+    std::fs::remove_file(&config).unwrap();
     assert!(matches!(
         conform_error(&ws),
-        CliError::NoArchitecture { .. }
+        CliError::NoConfig { path } if path == config
     ));
+}
+
+#[test]
+fn conform_with_no_architecture_and_cycles_off_is_an_error_naming_the_config() {
+    let ws = scratch_copy();
+    let config = ws.write("asbuilt.toml", "[conform]\ncycles = \"off\"\n");
+    assert!(matches!(
+        conform_error(&ws),
+        CliError::NothingToCheck { path } if path == config
+    ));
+}
+
+#[test]
+fn conform_without_a_conform_table_exits_two() {
+    let ws = scratch_copy();
+    domain_modules_call_each_other(&ws);
+    ws.write("asbuilt.toml", "");
+
+    assert_eq!(conform(ws.root(), &[]).status.code(), Some(2));
 }
 
 #[test]
@@ -392,10 +450,214 @@ fn a_conform_config_error_names_the_file_it_is_in() {
 }
 
 #[test]
-fn conform_without_an_architecture_exits_two() {
+fn conform_reports_a_module_cycle_without_failing() {
     let ws = scratch_copy();
-    ws.write("asbuilt.toml", "");
-    assert_eq!(conform(ws.root(), &[]).status.code(), Some(2));
+    domain_modules_call_each_other(&ws);
+
+    let out = conform(ws.root(), &["--format", "json"]);
+
+    assert_eq!(
+        (out.status.code(), cycle_members(&json_of(&out))),
+        (Some(0), vec![json!(["domain.price", "domain.tax"])]),
+        "{}",
+        text(&out.stderr)
+    );
+}
+
+#[test]
+fn a_cycle_lists_each_relation_that_closes_it() {
+    let ws = scratch_copy();
+    domain_modules_call_each_other(&ws);
+
+    let out = conform(ws.root(), &["--format", "json"]);
+
+    assert_eq!(
+        json_of(&out)["findings"][0]["relations"],
+        json!([
+            {"from": "domain.price", "to": "domain.tax", "kind": "calls", "items": ["rate"]},
+            {"from": "domain.tax", "to": "domain.price", "kind": "calls", "items": ["base"]},
+        ])
+    );
+}
+
+#[test]
+fn a_cycle_prints_its_members_and_each_relation_on_stdout() {
+    let ws = scratch_copy();
+    domain_modules_call_each_other(&ws);
+
+    let out = conform(ws.root(), &[]);
+
+    let stdout = text(&out.stdout);
+    assert!(
+        stdout.starts_with(
+            "cycle among domain.price, domain.tax\n  domain.price -> domain.tax: calls rate\n  domain.tax -> domain.price: calls base\n"
+        ),
+        "{stdout}"
+    );
+}
+
+#[test]
+fn a_warned_cycle_is_a_warning_on_stderr() {
+    let ws = scratch_copy();
+    domain_modules_call_each_other(&ws);
+
+    let out = conform(ws.root(), &[]);
+
+    assert_eq!(
+        text(&out.stderr),
+        "asbuilt: warning: 1 cycle among modules\n"
+    );
+}
+
+#[test]
+fn cycles_error_fails_the_run_on_a_cycle() {
+    let ws = scratch_copy();
+    domain_modules_call_each_other(&ws);
+    set_cycles(&ws, "error");
+
+    let out = conform(ws.root(), &["--format", "json"]);
+
+    assert_eq!(
+        (out.status.code(), &json_of(&out)["conforms"]),
+        (Some(1), &json!(false))
+    );
+}
+
+#[test]
+fn cycles_off_skips_the_check() {
+    let ws = scratch_copy();
+    domain_modules_call_each_other(&ws);
+    set_cycles(&ws, "off");
+
+    let out = conform(ws.root(), &["--format", "json"]);
+
+    assert_eq!(
+        (out.status.code(), cycle_members(&json_of(&out))),
+        (Some(0), vec![])
+    );
+}
+
+#[test]
+fn a_cycle_allow_excuses_the_cycle() {
+    let ws = scratch_copy();
+    domain_modules_call_each_other(&ws);
+    set_cycles(&ws, "error");
+    ws.append("asbuilt.toml", PRICE_TAX_ALLOW);
+
+    let out = conform(ws.root(), &["--format", "json"]);
+
+    assert_eq!(
+        (out.status.code(), cycle_members(&json_of(&out))),
+        (Some(0), vec![])
+    );
+}
+
+#[test]
+fn a_matched_cycle_allow_is_listed_with_the_relations_it_excused() {
+    let ws = scratch_copy();
+    domain_modules_call_each_other(&ws);
+    ws.append("asbuilt.toml", PRICE_TAX_ALLOW);
+
+    let out = conform(ws.root(), &["--format", "json"]);
+
+    assert_eq!(
+        json_of(&out)["cycle_exceptions"],
+        json!([{
+            "members": ["domain.price", "domain.tax"],
+            "reason": "rates need the base price",
+            "stale": false,
+            "relations": [
+                {"from": "domain.price", "to": "domain.tax", "kind": "calls", "items": ["rate"]},
+                {"from": "domain.tax", "to": "domain.price", "kind": "calls", "items": ["base"]},
+            ],
+        }])
+    );
+}
+
+#[test]
+fn a_cycle_allow_that_matches_no_cycle_fails_the_run() {
+    let ws = scratch_copy();
+    ws.append("asbuilt.toml", PRICE_TAX_ALLOW);
+
+    let out = conform(ws.root(), &["--format", "json"]);
+
+    assert_eq!(
+        (
+            out.status.code(),
+            &json_of(&out)["cycle_exceptions"][0]["stale"]
+        ),
+        (Some(1), &json!(true))
+    );
+}
+
+/// The adoption path for a cycle, end to end: the entry `conform`
+/// prints, pasted with a reason, excuses the cycle.
+#[test]
+fn a_pasted_cycle_allow_with_a_reason_excuses_the_cycle() {
+    let ws = scratch_copy();
+    domain_modules_call_each_other(&ws);
+    let printed = text(&conform(ws.root(), &[]).stdout);
+    let (_, paste) = printed
+        .split_once(&format!("{CYCLE_PASTE_HEADER}\n"))
+        .unwrap_or_else(|| panic!("no cycle paste block in:\n{printed}"));
+    let paste = paste.split("\n\n").next().unwrap_or_default();
+    ws.append(
+        "asbuilt.toml",
+        &format!("\n{}\n", paste.replace("reason = \"\"", "reason = \"r\"")),
+    );
+
+    let out = conform(ws.root(), &["--format", "json"]);
+
+    assert_eq!(
+        (
+            out.status.code(),
+            &json_of(&out)["cycle_exceptions"][0]["stale"]
+        ),
+        (Some(0), &json!(false))
+    );
+}
+
+#[test]
+fn conform_with_an_empty_conform_table_reports_cycles_only() {
+    let ws = scratch_copy();
+    domain_modules_call_each_other(&ws);
+    ws.write("asbuilt.toml", "[conform]\n");
+
+    let out = conform(ws.root(), &["--format", "json"]);
+
+    let report = json_of(&out);
+    assert_eq!(
+        (
+            out.status.code(),
+            &report["architectures"],
+            cycle_members(&report)
+        ),
+        (
+            Some(0),
+            &json!([]),
+            vec![json!(["domain.price", "domain.tax"])]
+        )
+    );
+}
+
+#[test]
+fn conform_with_an_empty_conform_table_and_no_cycle_says_so() {
+    let ws = scratch_copy();
+    ws.write("asbuilt.toml", "[conform]\n");
+
+    let out = conform(ws.root(), &[]);
+
+    let root_name = ws.root().file_name().unwrap().to_string_lossy();
+    assert_eq!(
+        (out.status.code(), text(&out.stdout), text(&out.stderr)),
+        (
+            Some(0),
+            format!(
+                "{root_name} declares no architecture; checked for cycles among modules only\n"
+            ),
+            String::new()
+        )
+    );
 }
 
 #[test]

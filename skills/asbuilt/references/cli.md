@@ -8,7 +8,7 @@ config from somewhere other than `<root>/asbuilt.toml`.
 |---|---|---|
 | `asbuilt survey [root] [-o PATH]` | writes the model at the configured path, or at `-o` (relative to the root); creates parent directories; prints nothing on success | cargo |
 | `asbuilt check [root] [--format text\|json]` | surveys in memory and compares with the committed model; when current, prints `<model> is current`; on drift, prints the unified diff on stdout and on stderr what changed (`+ module app.store`, `- app.client -[calls]-> app.server`, `~ crate app: description`) then the verdict; `--format json` (the default is `text`) puts all of it in one object on stdout (see "check's JSON") | cargo |
-| `asbuilt conform [root] [--format text\|json]` (0.5.0 and later) | surveys in memory and checks the code against each architecture under `[conform]` in `asbuilt.toml` (see "What `conform` reports"); reads no committed model, so a stale one is `check`'s to report | cargo |
+| `asbuilt conform [root] [--format text\|json]` (0.5.0 and later) | surveys in memory and checks the code against each architecture under `[conform]` in `asbuilt.toml`, and looks for cycles among sibling modules (see "What `conform` reports"); reads no committed model, so a stale one is `check`'s to report | cargo |
 | `asbuilt validate [root]` | `likec4 validate` over the model directory, which also checks curated `.c4` files beside the model | Node |
 | `asbuilt export json [root] [-o PATH]` | `likec4 export json`, normalized (the machine-specific `links[].relative` removed), to `<model dir>/model.json` by default | Node |
 | `asbuilt render [root] [-o DIR]` | `likec4 gen dot` then `dot -Tsvg`, one SVG per view with its `.dot` beside it, into `<model dir>/views` by default; see "What `render` replaces" | Node, Graphviz |
@@ -105,7 +105,38 @@ An entry matches by prefix, so one printed for an edge to a crate covers
 the edges to its modules as well. The verdict goes to stderr: `asbuilt: 1 violation of service`,
 counting violations, mapping problems, and stale exceptions together.
 With nothing wrong, stdout is `<root dir> conforms to <architectures>`
-(after any excused edges) and stderr is empty.
+(after any excused edges) and stderr is empty. With a `[conform]` that
+declares no architecture, the line is `<root dir> declares no
+architecture; checked for cycles among modules only`.
+
+Each cycle among sibling modules (`cycles` in [config.md](config.md)) is
+a block after the violations, mapping problems, and excused edges, and
+ahead of the paste-ready `[[conform.allow]]` entries. It lists its
+members and then every relation between two of them, which is every edge
+of the cycle:
+
+```
+cycle among svc.billing, svc.orders
+  svc.billing -> svc.orders: calls settle
+  svc.orders -> svc.billing: calls price
+```
+
+then a line for each `cycle_allow` that excused nothing (no cycle has
+exactly its members: update them if the cycle grew or shrank, remove the
+entry if the cycle is gone), and for each one that excused its cycle,
+with the relations it excused under it (also on a clean run). The
+paste-ready entries end the output: the `[[conform.allow]]` ones, then,
+under a `# To accept a cycle, paste and give it a reason` line, a
+`[[conform.cycle_allow]]` entry per cycle with `reason = ""`. A relation line lists every item the model records for
+that relation (the model merges the references between two elements into
+one relation, under its strongest kind), so not every item is of the
+kind the line names. Under `cycles = "warn"` (the default) a run with no
+other problem passes, and stderr says `asbuilt: warning: 1 cycle among
+modules`, ahead of the verdict when something else fails the run. Under
+`"error"` each cycle fails the run and the verdict counts
+it (`asbuilt: 1 violation of service, 1 cycle`), and a stale
+`cycle_allow` fails the run under either (`1 cycle exception that
+excuses nothing`).
 
 `--format json` writes one object on stdout:
 
@@ -136,6 +167,19 @@ With nothing wrong, stdout is `<root dir> conforms to <architectures>`
          "stale": false, "excused": [{"rule": "layers", "…": "a violation, as above"}]}
       ]
     }
+  ],
+  "cycles": "warn",
+  "findings": [
+    {"finding": "cycle", "severity": "warn",
+     "members": ["svc.billing", "svc.orders"],
+     "relations": [
+       {"from": "svc.billing", "to": "svc.orders", "kind": "calls", "items": ["settle"]},
+       {"from": "svc.orders", "to": "svc.billing", "kind": "calls", "items": ["price"]}
+     ]}
+  ],
+  "cycle_exceptions": [
+    {"members": ["svc.api", "svc.auth"], "reason": "the login redirect", "stale": false,
+     "relations": [{"from": "svc.api", "to": "svc.auth", "…": "as in a finding"}]}
   ]
 }
 ```
@@ -155,6 +199,16 @@ noun for its kind; `names_nothing` lists a group entry (`group` is
 `externals` entry that no member of its group declares. An exception is `stale`
 when `excused` is empty, and a stale one fails the run. Ids are as the
 `.c4` file writes them.
+
+`cycles` is the setting the run used: `warn`, `error`, or `off`, so an
+empty `findings` under `off` is not read as "no cycles".
+`findings` lists each cycle no `cycle_allow` excused, sorted by its
+`members`, with the `severity` `cycles` gave it (`warn` or `error`) and
+each relation between two members as `from`, `to`, its `kind`, and its
+`items`. `cycle_exceptions` lists each `cycle_allow`, with the
+`relations` of the cycle it excused, and `stale` (with no relations)
+when it excused none. Both are empty under `cycles = "off"`, and
+`architectures` is empty when the config declares none.
 
 ## What `render` replaces
 
@@ -278,16 +332,19 @@ directory above the tree from every page.
   because the committed model is stale, or
   `validate` found the model directory invalid (LikeC4's diagnostics on
   stderr), or `conform` found a violation, an element in no group, an
-  entry naming nothing, or a stale exception.
+  entry naming nothing, a stale exception or cycle exception, or a cycle
+  under `cycles = "error"`.
 - `2`: anything else: `asbuilt.toml` pinning another release (checked
   before anything runs), no model yet, no `Cargo.toml` at the root, a
   config typo, an externals `from` or a `[theme]` key naming nothing, a
   bin named like a module, `npx` or `dot` missing, `docs` refusing tree
-  files it did not write, `conform` with no `[[conform.architecture]]`
-  or with an architecture it cannot check (a group in no layer or two,
+  files it did not write, `conform` with no `[conform]` table, no
+  `asbuilt.toml` at the root, or a `[conform]` that leaves nothing to
+  check (no architecture and `cycles = "off"`), or with an architecture it cannot check (a group in no layer or two,
   an id in two groups or under another group's member, an entry that is
   not a member of the scope, a `within` naming nothing, an exception with an empty
-  `reason` or naming an undeclared architecture). The message names the file, id, or directory.
+  `reason` or naming an undeclared architecture, a `cycle_allow` with an
+  empty `reason` or fewer than two distinct members). The message names the file, id, or directory.
 
 ## The pre-commit hook and the CI action
 
@@ -298,7 +355,7 @@ repos:
     rev: v0.4.0
     hooks:
       - id: asbuilt-check
-      - id: asbuilt-conform     # 0.5.0 and later, with a [[conform.architecture]] in asbuilt.toml
+      - id: asbuilt-conform     # 0.5.0 and later, with a [conform] table in asbuilt.toml
 ```
 
 The hooks are defined in asbuilt's `.pre-commit-hooks.yaml` and run the

@@ -2,31 +2,116 @@
 //! layers declared under `[conform]`, held against the relations a survey
 //! found and the dependencies each package declares, and each group's
 //! `externals` list held against the external packages its members
-//! declare. Each relation is checked on its own (a path through another
-//! element is not followed), and the result is a [`Report`] of values the
-//! CLI formats.
+//! declare. A rule is checked on each relation on its own (a path through
+//! another element is not followed). Beside the rules it finds each cycle
+//! among sibling modules, which does follow paths. The result is a
+//! [`Report`] of values the CLI formats.
 
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::config::{Allow, Architecture, ConformConfig};
+use crate::config::{Allow, Architecture, ConformConfig, CycleAllow, Cycles};
 use crate::error::{Error, LayerProblem, Result};
 use crate::model::{
     Dependency, DependencyTable, Element, ElementKind, Id, Model, Relation, RelationKind,
     is_lineal, sanitize_segment,
 };
 
-/// What `conform` found, one entry per declared architecture, in the
-/// config's order.
+/// What `conform` found: one entry per declared architecture, in the
+/// config's order, and the cycles among sibling modules.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Report {
     pub architectures: Vec<ArchitectureReport>,
+    /// `None` when `cycles = "off"`.
+    pub cycles: Option<CycleReport>,
 }
 
 impl Report {
-    /// Whether every architecture conforms.
+    /// Whether every architecture conforms and no cycle fails the run.
     pub fn conforms(&self) -> bool {
         self.architectures.iter().all(ArchitectureReport::conforms)
+            && self.cycles.as_ref().is_none_or(|c| c.problems() == 0)
+    }
+}
+
+/// The cycle check: each cycle among sibling modules that no
+/// `cycle_allow` excuses, and each `cycle_allow`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CycleReport {
+    pub severity: Severity,
+    /// Sorted by their members.
+    pub found: Vec<Cycle>,
+    pub exceptions: Vec<CycleException>,
+}
+
+impl CycleReport {
+    /// The cycles that fail the run: all of them under `Severity::Error`,
+    /// none under `Severity::Warn`.
+    pub fn failing(&self) -> usize {
+        match self.severity {
+            Severity::Error => self.found.len(),
+            Severity::Warn => 0,
+        }
+    }
+
+    /// The exceptions that excuse nothing.
+    pub fn stale(&self) -> usize {
+        self.exceptions.iter().filter(|e| e.is_stale()).count()
+    }
+
+    /// The cycles reported without failing the run: all of them under
+    /// `Severity::Warn`, none under `Severity::Error`.
+    pub fn warned(&self) -> usize {
+        self.found.len() - self.failing()
+    }
+
+    /// Everything in the cycle check that fails the run.
+    pub fn problems(&self) -> usize {
+        self.failing() + self.stale()
+    }
+}
+
+/// What a finding does to the run.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Severity {
+    Warn,
+    Error,
+}
+
+impl Severity {
+    /// The severity's name as the config and the JSON write it.
+    pub fn keyword(self) -> &'static str {
+        match self {
+            Severity::Warn => "warn",
+            Severity::Error => "error",
+        }
+    }
+}
+
+/// Sibling modules that reach one another through `implements`,
+/// `constructs`, and `calls` relations.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Cycle {
+    /// Sorted.
+    pub members: Vec<Id>,
+    /// Each relation from one member, or a module under it, to another:
+    /// every edge of the cycle, sorted by its ends.
+    pub relations: Vec<Relation>,
+}
+
+/// A `[[conform.cycle_allow]]` entry and the cycle it excused: the one
+/// with exactly its members. One that excused none is stale, and fails
+/// the run.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CycleException {
+    pub members: Vec<String>,
+    pub reason: String,
+    pub excused: Option<Cycle>,
+}
+
+impl CycleException {
+    pub fn is_stale(&self) -> bool {
+        self.excused.is_none()
     }
 }
 
@@ -239,15 +324,153 @@ pub fn conform(model: &Model, config: &ConformConfig) -> Result<Report> {
             check(&index, architecture, &allows)
         })
         .collect::<Result<_>>()?;
-    Ok(Report { architectures })
+    let cycles = match config.cycles {
+        Cycles::Off => None,
+        Cycles::Warn => Some(Severity::Warn),
+        Cycles::Error => Some(Severity::Error),
+    }
+    .map(|severity| cycle_report(&index, severity, &config.cycle_allow));
+    Ok(Report {
+        architectures,
+        cycles,
+    })
+}
+
+/// The cycles among sibling modules, less those a `cycle_allow` names
+/// exactly, and each `cycle_allow` with whether it matched.
+fn cycle_report(index: &Index, severity: Severity, allows: &[CycleAllow]) -> CycleReport {
+    let mut found: Vec<(BTreeSet<Key>, Cycle)> = cycles(index)
+        .into_iter()
+        .map(|cycle| (cycle.members.iter().map(|m| key_of(m)).collect(), cycle))
+        .collect();
+    let exceptions = allows
+        .iter()
+        .map(|allow| {
+            let named = allow_keys(allow);
+            let excused = found
+                .iter()
+                .position(|(keys, _)| *keys == named)
+                .map(|i| found.remove(i).1);
+            CycleException {
+                members: allow.members.clone(),
+                reason: allow.reason.clone(),
+                excused,
+            }
+        })
+        .collect();
+    CycleReport {
+        severity,
+        found: found.into_iter().map(|(_, cycle)| cycle).collect(),
+        exceptions,
+    }
+}
+
+/// The members a `cycle_allow` names, in the spelling ids compare in.
+fn allow_keys(allow: &CycleAllow) -> BTreeSet<Key> {
+    allow.members.iter().map(|m| key_of_entry(m)).collect()
+}
+
+/// Each set of sibling modules that reach one another through
+/// `implements`, `constructs`, and `calls` relations, a relation between
+/// modules under two siblings counting for the siblings.
+fn cycles(index: &Index) -> Vec<Cycle> {
+    let mut edges: BTreeMap<(Key, Key), Vec<&Relation>> = BTreeMap::new();
+    for (source, target, relation) in &index.relations {
+        if relation.kind.is_strong()
+            && let Some(pair) = siblings(index, source, target)
+        {
+            edges.entry(pair).or_default().push(relation);
+        }
+    }
+    let mut next: BTreeMap<&Key, BTreeSet<&Key>> = BTreeMap::new();
+    for (from, to) in edges.keys() {
+        next.entry(from).or_default().insert(to);
+    }
+    let reach: BTreeMap<&Key, BTreeSet<&Key>> = next
+        .keys()
+        .map(|&node| (node, reachable(&next, node)))
+        .collect();
+
+    let mut placed: BTreeSet<&Key> = BTreeSet::new();
+    let mut found = Vec::new();
+    for (&node, reached) in &reach {
+        if placed.contains(node) {
+            continue;
+        }
+        // A node is in a cycle with each node it reaches that reaches it
+        // back, itself included when it is in a cycle at all.
+        let cycle: BTreeSet<&Key> = reached
+            .iter()
+            .copied()
+            .filter(|&other| reach.get(other).is_some_and(|back| back.contains(node)))
+            .collect();
+        if cycle.is_empty() {
+            continue;
+        }
+        let mut relations: Vec<Relation> = edges
+            .iter()
+            .filter(|((from, to), _)| cycle.contains(from) && cycle.contains(to))
+            .flat_map(|(_, relations)| relations.iter().map(|&r| r.clone()))
+            .collect();
+        relations.sort_by(|a, b| (&a.source, &a.target).cmp(&(&b.source, &b.target)));
+        found.push(Cycle {
+            members: cycle
+                .iter()
+                .map(|&key| index.elements[key].id.clone())
+                .collect(),
+            relations,
+        });
+        placed.extend(cycle);
+    }
+    found
+}
+
+/// The two sibling modules an edge `source -> target` runs between: the
+/// ancestors of each end just below the deepest element they share. `None`
+/// when either end is at or above that element, when they share nothing
+/// (two crates, which Cargo keeps acyclic), or when either sibling is not a
+/// module or is at or under a `tests` or `examples` element.
+fn siblings(index: &Index, source: &Key, target: &Key) -> Option<(Key, Key)> {
+    let shared = source
+        .iter()
+        .zip(target)
+        .take_while(|(a, b)| a == b)
+        .count();
+    if shared == 0 || is_lineal(source, target) {
+        return None;
+    }
+    let is_module = |key: &[String]| {
+        index
+            .elements
+            .get(key)
+            .is_some_and(|e| e.kind == ElementKind::Component)
+            && !index.is_test_or_example(key)
+    };
+    let (from, to) = (&source[..=shared], &target[..=shared]);
+    (is_module(from) && is_module(to)).then(|| (from.to_vec(), to.to_vec()))
+}
+
+/// Every node a path from `start` reaches, `start` among them only when
+/// a path leads back to it.
+fn reachable<'k>(next: &BTreeMap<&'k Key, BTreeSet<&'k Key>>, start: &'k Key) -> BTreeSet<&'k Key> {
+    let mut reached = BTreeSet::new();
+    let mut stack: Vec<&Key> = next.get(start).into_iter().flatten().copied().collect();
+    while let Some(node) = stack.pop() {
+        if reached.insert(node) {
+            stack.extend(next.get(node).into_iter().flatten().copied());
+        }
+    }
+    reached
 }
 
 impl ConformConfig {
     /// The checks that need no model: architecture names are unique,
     /// each architecture's `layers` and `groups` name the same groups
-    /// once each, and each exception names a declared architecture and
-    /// gives a reason. [`conform`] runs it first; the CLI runs it on every
-    /// load, so a broken `[conform]` fails `survey` and `check` too.
+    /// once each, each exception names a declared architecture and
+    /// gives a reason, and each `cycle_allow` names at least two distinct
+    /// members and gives a reason (whatever `cycles` says). [`conform`]
+    /// runs it first; the CLI runs it on every load, so a broken
+    /// `[conform]` fails `survey` and `check` too.
     pub fn validate(&self) -> Result<()> {
         let mut names = BTreeSet::new();
         for architecture in &self.architecture {
@@ -273,6 +496,18 @@ impl ConformConfig {
                     architecture: allow.architecture.clone(),
                     from: allow.from.clone(),
                     to: allow.to.clone(),
+                });
+            }
+        }
+        for allow in &self.cycle_allow {
+            if allow_keys(allow).len() < 2 {
+                return Err(Error::CycleAllowTooFew {
+                    members: allow.members.clone(),
+                });
+            }
+            if allow.reason.trim().is_empty() {
+                return Err(Error::CycleAllowWithoutReason {
+                    members: allow.members.join(", "),
                 });
             }
         }
@@ -325,7 +560,7 @@ impl<'m> Index<'m> {
 
     /// Whether `key` is at or under a `tests` or `examples` element,
     /// which no scope holds.
-    fn is_test_or_example(&self, key: &Key) -> bool {
+    fn is_test_or_example(&self, key: &[String]) -> bool {
         (1..=key.len()).any(|len| {
             self.elements
                 .get(&key[..len])
@@ -2031,5 +2266,405 @@ reason = "the v1 path"
         .filter(|message| !message.is_empty())
         .collect();
         assert_eq!(messages.len(), 3, "{messages:?}");
+    }
+
+    fn related(kind: RelationKind, source: &str, target: &str) -> Relation {
+        Relation {
+            kind,
+            ..calls(source, target)
+        }
+    }
+
+    /// The cycle report of `model` under `text`, a `[conform]` table.
+    fn cycle_run(model: &Model, text: &str) -> Option<CycleReport> {
+        conform(model, &config(&format!("[conform]\n{text}")))
+            .unwrap()
+            .cycles
+    }
+
+    fn cycle_members(model: &Model) -> Vec<Vec<Id>> {
+        cycle_run(model, "")
+            .unwrap()
+            .found
+            .into_iter()
+            .map(|c| c.members)
+            .collect()
+    }
+
+    /// `app.a` and `app.b`, which call each other.
+    fn a_and_b_in_a_cycle() -> Model {
+        crate_with(
+            &["a", "b"],
+            vec![calls("app.a", "app.b"), calls("app.b", "app.a")],
+        )
+    }
+
+    /// A `[[conform.cycle_allow]]` entry naming `members`, with `reason`.
+    fn cycle_allow(members: &[&str], reason: &str) -> String {
+        let members: Vec<String> = members.iter().map(|m| format!("\"{m}\"")).collect();
+        format!(
+            "[[conform.cycle_allow]]\nmembers = [{}]\nreason = \"{reason}\"\n",
+            members.join(", ")
+        )
+    }
+
+    #[test]
+    fn two_modules_that_call_each_other_are_a_cycle() {
+        let model = a_and_b_in_a_cycle();
+        assert_eq!(cycle_members(&model), [vec![id("app.a"), id("app.b")]]);
+    }
+
+    #[test]
+    fn three_modules_that_reach_one_another_are_one_cycle() {
+        let model = crate_with(
+            &["a", "b", "c", "d"],
+            vec![
+                calls("app.a", "app.b"),
+                calls("app.b", "app.c"),
+                calls("app.c", "app.a"),
+                calls("app.c", "app.d"),
+            ],
+        );
+        assert_eq!(
+            cycle_members(&model),
+            [vec![id("app.a"), id("app.b"), id("app.c")]]
+        );
+    }
+
+    #[test]
+    fn two_separate_cycles_are_two_findings_in_member_order() {
+        let model = crate_with(
+            &["a", "b", "c", "d"],
+            vec![
+                calls("app.d", "app.c"),
+                calls("app.c", "app.d"),
+                calls("app.a", "app.b"),
+                calls("app.b", "app.a"),
+            ],
+        );
+        assert_eq!(
+            cycle_members(&model),
+            [
+                vec![id("app.a"), id("app.b")],
+                vec![id("app.c"), id("app.d")]
+            ]
+        );
+    }
+
+    #[test]
+    fn a_relation_between_nested_modules_counts_for_their_sibling_ancestors() {
+        let model = crate_with(
+            &["a", "a.inner", "b"],
+            vec![calls("app.a.inner", "app.b"), calls("app.b", "app.a.inner")],
+        );
+        assert_eq!(cycle_members(&model), [vec![id("app.a"), id("app.b")]]);
+    }
+
+    #[test]
+    fn a_cycle_lists_every_relation_between_its_members() {
+        let model = crate_with(
+            &["a", "a.inner", "b"],
+            vec![
+                calls("app.b", "app.a"),
+                calls("app.a.inner", "app.b"),
+                calls("app.a", "app.b"),
+            ],
+        );
+        let ends: Vec<_> = cycle_run(&model, "").unwrap().found[0]
+            .relations
+            .iter()
+            .map(|r| (r.source.join("."), r.target.join(".")))
+            .collect();
+        assert_eq!(
+            ends,
+            [
+                ("app.a".to_string(), "app.b".to_string()),
+                ("app.a.inner".to_string(), "app.b".to_string()),
+                ("app.b".to_string(), "app.a".to_string())
+            ]
+        );
+    }
+
+    #[test]
+    fn a_relation_to_a_module_outside_the_cycle_is_not_listed() {
+        let model = crate_with(
+            &["a", "b", "c"],
+            vec![
+                calls("app.a", "app.b"),
+                calls("app.b", "app.a"),
+                calls("app.a", "app.c"),
+            ],
+        );
+        assert_eq!(cycle_run(&model, "").unwrap().found[0].relations.len(), 2);
+    }
+
+    #[test]
+    fn implements_and_constructs_close_a_cycle() {
+        let model = crate_with(
+            &["a", "b"],
+            vec![
+                related(RelationKind::Implements, "app.a", "app.b"),
+                related(RelationKind::Constructs, "app.b", "app.a"),
+            ],
+        );
+        assert_eq!(cycle_members(&model), [vec![id("app.a"), id("app.b")]]);
+    }
+
+    #[test]
+    fn names_and_uses_relations_do_not_close_a_cycle() {
+        let model = crate_with(
+            &["a", "b"],
+            vec![
+                related(RelationKind::NamesType, "app.a", "app.b"),
+                related(RelationKind::Uses, "app.b", "app.a"),
+            ],
+        );
+        assert_eq!(cycle_members(&model), Vec::<Vec<Id>>::new());
+    }
+
+    #[test]
+    fn modules_that_call_one_way_are_no_cycle() {
+        let model = crate_with(
+            &["a", "b", "c"],
+            vec![calls("app.a", "app.b"), calls("app.b", "app.c")],
+        );
+        assert_eq!(cycle_members(&model), Vec::<Vec<Id>>::new());
+    }
+
+    #[test]
+    fn a_module_and_its_parent_are_not_siblings() {
+        let model = crate_with(
+            &["a", "a.inner"],
+            vec![calls("app.a", "app.a.inner"), calls("app.a.inner", "app.a")],
+        );
+        assert_eq!(cycle_members(&model), Vec::<Vec<Id>>::new());
+    }
+
+    #[test]
+    fn crates_that_reach_each_other_are_not_checked() {
+        let mut model = three_crates(
+            vec![calls("top.m", "low.m"), calls("low.m", "top.m")],
+            vec![],
+        );
+        model.relations.push(calls("top", "low"));
+        assert_eq!(cycle_members(&model), Vec::<Vec<Id>>::new());
+    }
+
+    #[test]
+    fn a_tests_element_is_never_a_member_of_a_cycle() {
+        let mut model = crate_with(
+            &["a"],
+            vec![calls("app.a", "app.tests"), calls("app.tests", "app.a")],
+        );
+        model
+            .elements
+            .push(element("app.tests", ElementKind::Tests));
+        assert_eq!(cycle_members(&model), Vec::<Vec<Id>>::new());
+    }
+
+    #[test]
+    fn modules_under_a_tests_element_are_never_members_of_a_cycle() {
+        let mut model = crate_with(
+            &[],
+            vec![
+                calls("app.tests.x", "app.tests.y"),
+                calls("app.tests.y", "app.tests.x"),
+            ],
+        );
+        model
+            .elements
+            .push(element("app.tests", ElementKind::Tests));
+        model
+            .elements
+            .push(element("app.tests.x", ElementKind::Component));
+        model
+            .elements
+            .push(element("app.tests.y", ElementKind::Component));
+        assert_eq!(cycle_members(&model), Vec::<Vec<Id>>::new());
+    }
+
+    #[test]
+    fn a_warned_cycle_does_not_fail_the_run() {
+        let model = a_and_b_in_a_cycle();
+        assert!(
+            conform(&model, &ConformConfig::default())
+                .unwrap()
+                .conforms()
+        );
+    }
+
+    #[test]
+    fn under_cycles_error_a_cycle_fails_the_run() {
+        let model = a_and_b_in_a_cycle();
+        assert!(
+            !conform(&model, &config("[conform]\ncycles = \"error\"\n"))
+                .unwrap()
+                .conforms()
+        );
+    }
+
+    #[test]
+    fn under_cycles_off_there_is_no_cycle_report() {
+        let model = a_and_b_in_a_cycle();
+        assert_eq!(cycle_run(&model, "cycles = \"off\"\n"), None);
+    }
+
+    #[test]
+    fn a_cycle_allow_naming_the_members_excuses_the_cycle() {
+        let model = a_and_b_in_a_cycle();
+        let report = cycle_run(
+            &model,
+            &format!(
+                "cycles = \"error\"\n{}",
+                cycle_allow(&["app.b", "app.a"], "r")
+            ),
+        )
+        .unwrap();
+        assert_eq!(
+            (report.found, report.exceptions[0].is_stale()),
+            (vec![], false)
+        );
+    }
+
+    #[test]
+    fn a_cycle_allow_keeps_the_cycle_it_excused() {
+        let model = a_and_b_in_a_cycle();
+        let report = cycle_run(&model, &cycle_allow(&["app.a", "app.b"], "r")).unwrap();
+        let ends: Vec<_> = report.exceptions[0]
+            .excused
+            .iter()
+            .flat_map(|cycle| &cycle.relations)
+            .map(|r| (r.source.join("."), r.target.join(".")))
+            .collect();
+        assert_eq!(
+            ends,
+            [
+                ("app.a".to_string(), "app.b".to_string()),
+                ("app.b".to_string(), "app.a".to_string())
+            ]
+        );
+    }
+
+    #[test]
+    fn a_cycle_allow_names_members_in_either_spelling() {
+        let mut model = crate_with(&["a"], vec![]);
+        model
+            .elements
+            .push(element("app.my-mod", ElementKind::Component));
+        model.relations = vec![calls("app.a", "app.my-mod"), calls("app.my-mod", "app.a")];
+        let report = cycle_run(&model, &cycle_allow(&["app.a", "app.my_mod"], "r")).unwrap();
+        assert!(!report.exceptions[0].is_stale(), "{report:?}");
+    }
+
+    #[test]
+    fn a_cycle_allow_naming_part_of_a_cycle_excuses_nothing() {
+        let model = crate_with(
+            &["a", "b", "c"],
+            vec![
+                calls("app.a", "app.b"),
+                calls("app.b", "app.c"),
+                calls("app.c", "app.a"),
+            ],
+        );
+        let report = cycle_run(&model, &cycle_allow(&["app.a", "app.b"], "r")).unwrap();
+        assert_eq!(
+            (report.found.len(), report.exceptions[0].is_stale()),
+            (1, true)
+        );
+    }
+
+    #[test]
+    fn a_stale_cycle_allow_fails_the_run_even_under_warn() {
+        let model = crate_with(&["a", "b"], vec![]);
+        let config = config(&cycle_allow(&["app.a", "app.b"], "r"));
+        assert!(!conform(&model, &config).unwrap().conforms());
+    }
+
+    #[test]
+    fn a_cycle_allow_of_fewer_than_two_distinct_members_is_a_config_error() {
+        let model = crate_with(&["a"], vec![]);
+        let config = config(&cycle_allow(&["app.a", "app.a"], "r"));
+        assert!(matches!(
+            error(&model, &config),
+            Error::CycleAllowTooFew { members } if members == ["app.a", "app.a"]
+        ));
+    }
+
+    #[test]
+    fn a_cycle_allow_without_a_reason_is_a_config_error_naming_its_members() {
+        let model = crate_with(&["a", "b"], vec![]);
+        let config = config(&cycle_allow(&["app.a", "app.b"], " "));
+        assert!(matches!(
+            error(&model, &config),
+            Error::CycleAllowWithoutReason { members } if members == "app.a, app.b"
+        ));
+    }
+
+    #[test]
+    fn siblings_under_a_module_form_their_own_cycle() {
+        let model = crate_with(
+            &["a", "a.x", "a.y"],
+            vec![calls("app.a.x", "app.a.y"), calls("app.a.y", "app.a.x")],
+        );
+        assert_eq!(cycle_members(&model), [vec![id("app.a.x"), id("app.a.y")]]);
+    }
+
+    #[test]
+    fn a_cycle_allow_naming_more_than_the_cycle_excuses_nothing() {
+        let model = crate_with(
+            &["a", "b", "c"],
+            vec![calls("app.a", "app.b"), calls("app.b", "app.a")],
+        );
+        let report = cycle_run(&model, &cycle_allow(&["app.a", "app.b", "app.c"], "r")).unwrap();
+        assert_eq!(
+            (report.found.len(), report.exceptions[0].is_stale()),
+            (1, true)
+        );
+    }
+
+    #[test]
+    fn a_repeated_cycle_allow_is_stale_the_second_time() {
+        let model = a_and_b_in_a_cycle();
+        let entry = &cycle_allow(&["app.a", "app.b"], "r");
+        let stale: Vec<bool> = cycle_run(&model, &format!("{entry}{entry}"))
+            .unwrap()
+            .exceptions
+            .iter()
+            .map(CycleException::is_stale)
+            .collect();
+        assert_eq!(stale, [false, true]);
+    }
+
+    #[test]
+    fn under_cycles_off_a_cycle_allow_that_matches_nothing_does_not_fail_the_run() {
+        let model = crate_with(&["a", "b"], vec![]);
+        let config = config(&format!(
+            "[conform]\ncycles = \"off\"\n{}",
+            cycle_allow(&["app.a", "app.b"], "r")
+        ));
+        assert!(conform(&model, &config).unwrap().conforms());
+    }
+
+    #[test]
+    fn under_cycles_off_a_cycle_allow_without_a_reason_is_still_a_config_error() {
+        let model = crate_with(&["a", "b"], vec![]);
+        let config = config(&format!(
+            "[conform]\ncycles = \"off\"\n{}",
+            cycle_allow(&["app.a", "app.b"], "")
+        ));
+        assert!(matches!(
+            error(&model, &config),
+            Error::CycleAllowWithoutReason { members } if members == "app.a, app.b"
+        ));
+    }
+
+    #[test]
+    fn one_member_in_two_spellings_counts_once_toward_a_cycle_allows_two() {
+        let model = crate_with(&["a"], vec![]);
+        let config = config(&cycle_allow(&["app.my-mod", "app.my_mod"], "r"));
+        assert!(matches!(
+            error(&model, &config),
+            Error::CycleAllowTooFew { members } if members == ["app.my-mod", "app.my_mod"]
+        ));
     }
 }

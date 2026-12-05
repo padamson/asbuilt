@@ -144,10 +144,16 @@ impl RelationKind {
     /// keeps their line when they share one and is dashed (LikeC4's
     /// default) when they do not.
     pub(crate) fn line(self) -> &'static str {
-        match self {
-            RelationKind::Implements | RelationKind::Constructs | RelationKind::Calls => "solid",
-            RelationKind::NamesType | RelationKind::Uses => "dotted",
-        }
+        if self.is_strong() { "solid" } else { "dotted" }
+    }
+
+    /// Whether the kind is strong evidence: implements, constructs, or
+    /// calls, rather than naming a type or a `use`.
+    pub fn is_strong(self) -> bool {
+        matches!(
+            self,
+            RelationKind::Implements | RelationKind::Constructs | RelationKind::Calls
+        )
     }
 
     /// The arrowhead, one per kind, so kinds that share a line still

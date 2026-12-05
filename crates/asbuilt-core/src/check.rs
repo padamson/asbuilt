@@ -6,7 +6,7 @@
 
 use similar::TextDiff;
 
-use crate::read::{Written, WrittenElement, WrittenRelation, read};
+use crate::read::{Written, WrittenElement, WrittenRelation, normalize, read};
 
 /// What the comparison found.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -14,10 +14,6 @@ pub enum Outcome {
     Current,
     /// A unified diff from the committed text to the fresh one.
     Drift(String),
-}
-
-pub(crate) fn normalize(text: &str) -> String {
-    text.replace("\r\n", "\n")
 }
 
 /// Compare the committed text with the fresh survey; `label` is the

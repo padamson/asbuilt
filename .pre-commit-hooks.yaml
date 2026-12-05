@@ -13,8 +13,9 @@
 # curated views; a model kept elsewhere (`[output] path`) overrides
 # `files` on the hook. This repo's own hook in .pre-commit-config.yaml
 # runs the working tree's CLI with the same pattern; keep them identical.
-# `asbuilt-conform` needs a `[[conform.architecture]]` in asbuilt.toml, and
-# reads only the code and the config, so its pattern leaves out the model.
+# `asbuilt-conform` needs a `[conform]` table in asbuilt.toml (an empty one
+# checks for cycles among modules alone); it reads only the code and the
+# config, so its pattern leaves out the model.
 - id: asbuilt-check
   name: asbuilt check
   description: The committed architecture model matches the code
@@ -25,7 +26,7 @@
 
 - id: asbuilt-conform
   name: asbuilt conform
-  description: The code keeps the architecture declared in asbuilt.toml
+  description: The code keeps the architecture declared in asbuilt.toml, and its modules form no cycle the config fails on
   entry: asbuilt conform
   language: system
   pass_filenames: false

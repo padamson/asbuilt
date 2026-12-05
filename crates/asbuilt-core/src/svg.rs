@@ -15,7 +15,25 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::docs::escape;
+/// HTML-escape the five characters that matter in text and attributes.
+///
+/// ```
+/// assert_eq!(asbuilt_core::svg::escape("a < b & \"c\""), "a &lt; b &amp; &quot;c&quot;");
+/// ```
+pub fn escape(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        match c {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&#39;"),
+            c => out.push(c),
+        }
+    }
+    out
+}
 
 /// A rendered view as `render` left it: the SVG, and the `.dot` beside it.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -490,6 +508,15 @@ pub fn inline(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn escape_handles_the_five_characters() {
+        assert_eq!(
+            escape("<a href=\"x\">&'</a>"),
+            "&lt;a href=&quot;x&quot;&gt;&amp;&#39;&lt;/a&gt;"
+        );
+        assert_eq!(escape("plain"), "plain");
+    }
 
     const DOT: &str = r##"digraph {
     graph [likec4_viewId=view_app,

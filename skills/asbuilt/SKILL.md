@@ -3,7 +3,7 @@ name: asbuilt
 description: Use when a repo has an `asbuilt.toml` or a `docs/architecture/model.c4`, when `asbuilt check` or `asbuilt conform` fails in a pre-commit hook or CI, or when asked to draw, update, or explain a code base's architecture with LikeC4. Covers survey, check, conform and its architecture rules, externals and theme config, curated views, the documentation tree, and what the model does and does not record.
 license: MIT OR Apache-2.0
 metadata:
-  version: "0.6.1"
+  version: "0.6.2"
 ---
 
 # asbuilt
@@ -110,6 +110,16 @@ dependency or by adding it to the list, which is the same kind of
 decision as an exception. Never write a reason you do not know, nor add
 a crate to a list nobody approved; ask. `check` and `conform` are separate gates:
 the model can match the code while the code breaks the architecture.
+
+`conform` also reports each cycle among sibling modules (calls,
+constructions, and `impl`s; names alone do not count), with or without
+an architecture: a warning by default, a failure under `cycles =
+"error"`. It needs a `[conform]` table, which may be empty; without one,
+or with no architecture and `cycles = "off"` (nothing to check),
+it exits 2, so do not read that as a broken tool. A cycle is fixed by moving the piece one module needs from the
+other below both, or kept with a `[[conform.cycle_allow]]` naming its
+members and a `reason`; as with an exception, ask before writing a
+reason you do not know.
 
 ## Commands
 

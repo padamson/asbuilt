@@ -79,8 +79,12 @@ from = "asbuilt_site_e2e.tests"
 title = "drives"
 
 # The architecture `asbuilt conform` holds this repo to, in the pre-commit
-# hook and in CI. The crates first: the CLI over the Rust front-end over
-# the core. The landing site and its end-to-end tests stand apart.
+# hook and in CI, with a cycle among sibling modules failing the run. The
+# crates first: the CLI over the Rust front-end over the core. The landing
+# site and its end-to-end tests stand apart.
+[conform]
+cycles = "error"
+
 [[conform.architecture]]
 name = "crates"
 layers = ["cli", "rust", "core"]

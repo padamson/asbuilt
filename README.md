@@ -89,7 +89,7 @@ reuses SVGs already rendered and needs neither.
 asbuilt survey                 # writes docs/architecture/model.c4
 asbuilt check                  # exit 1 with a diff, naming what changed, when the model is stale
 asbuilt check --format json    # the same as one JSON object
-asbuilt conform                # exit 1 naming each relation that breaks a declared layer
+asbuilt conform                # exit 1 naming each relation that breaks a declared layer; reports module cycles
 asbuilt validate               # likec4 validate over the model directory (and curated views beside it)
 asbuilt export json            # docs/architecture/model.json, machine-independent
 asbuilt render                 # one SVG per view under docs/architecture/views/
@@ -227,8 +227,26 @@ exception does. `[dev-dependencies]` never count, and only direct
 dependencies do: a crate that pulls in `tokio` through another
 dependency is not seen.
 
-It checks each relation on its own, and catches what the model records:
-named types, calls, constructions, `impl`s, and `use`s. A value reached
+`conform` also reports each cycle among sibling modules: modules that
+reach one another through calls, constructions, or `impl`s (types that
+only name each other do not count). It needs no architecture for that,
+only a `[conform]` table, which may be empty. With no `[conform]` table,
+or with one that declares no architecture and turns the cycle check off,
+it stops with an error, so a run that checked nothing cannot pass. A
+cycle is a warning unless you raise it, and an exception names the
+cycle's members:
+
+```toml
+[conform]
+cycles = "error"                    # "warn" (the default) reports and passes; "off" skips it
+
+[[conform.cycle_allow]]
+members = ["svc.orders", "svc.billing"]
+reason  = "billing settles an order, and an order prices through billing"
+```
+
+A layer rule is checked on each relation on its own, and catches what
+the model records: named types, calls, constructions, `impl`s, and `use`s. A value reached
 through a method chain whose type is never named makes no edge, and
 neither does anything in `std`. `check` and `conform` are separate: a
 broken rule does not fail `check`, and `conform` does not read the
@@ -243,7 +261,7 @@ repos:
     rev: v0.4.0
     hooks:
       - id: asbuilt-check
-      - id: asbuilt-conform     # 0.5.0 and later, with a [[conform.architecture]] in asbuilt.toml
+      - id: asbuilt-conform     # 0.5.0 and later, with a [conform] table in asbuilt.toml
 ```
 
 The hooks run the `asbuilt` on the PATH, so install the release `rev`

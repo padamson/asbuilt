@@ -45,14 +45,16 @@ enum Command {
         #[arg(long, value_enum, default_value_t = FormatArg::Text)]
         format: FormatArg,
     },
-    /// Survey in memory and check the code against the architectures under `[conform]`; exit 1 on a broken rule.
+    /// Survey in memory, check the code against the architectures under `[conform]`, and report cycles among sibling modules; exit 1 on a broken rule, or on a cycle under `cycles = "error"`.
     Conform {
         /// The repository root; the current directory by default.
         root: Option<PathBuf>,
-        /// `text`: each violation and excused edge, then a paste-ready
-        /// `[[conform.allow]]` entry per violation, on stdout, with the
-        /// verdict on stderr; `<root> conforms to <architectures>` on
-        /// stdout otherwise. `json`: one object on stdout with all of it.
+        /// `text`: each violation, cycle, and excused edge, then a
+        /// paste-ready `[[conform.allow]]` or `[[conform.cycle_allow]]`
+        /// entry for each, on stdout, with the verdict and any cycle
+        /// warning on stderr; `<root> conforms to <architectures>` (or
+        /// `declares no architecture`) on stdout otherwise. `json`: one
+        /// object on stdout with all of it.
         #[arg(long, value_enum, default_value_t = FormatArg::Text)]
         format: FormatArg,
     },

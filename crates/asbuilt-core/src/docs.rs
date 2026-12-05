@@ -22,6 +22,7 @@ use crate::emit::{children_of, link_encode, view_ids};
 use crate::model::{
     Element, ElementKind, Id, Model, Relation, RelationKind, SURVEY_KINDS, dotted, sanitize_id,
 };
+pub use crate::svg::escape;
 use crate::svg::{self, ViewSource};
 use crate::theme;
 
@@ -125,26 +126,6 @@ const VIEWER_BAR: &str = "<div class=\"viewer-bar\" hidden><span class=\"viewer-
 /// The visitor's scheme control. It ships hidden, and `theme.js` reveals
 /// it, so a page without the script shows no dead control.
 const SCHEME_CONTROL: &str = "<label class=\"scheme\" hidden>Theme <select id=\"scheme\"><option value=\"system\">System</option><option value=\"light\">Light</option><option value=\"dark\">Dark</option></select></label>";
-
-/// HTML-escape the five characters that matter in text and attributes.
-///
-/// ```
-/// assert_eq!(asbuilt_core::docs::escape("a < b & \"c\""), "a &lt; b &amp; &quot;c&quot;");
-/// ```
-pub fn escape(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    for c in text.chars() {
-        match c {
-            '&' => out.push_str("&amp;"),
-            '<' => out.push_str("&lt;"),
-            '>' => out.push_str("&gt;"),
-            '"' => out.push_str("&quot;"),
-            '\'' => out.push_str("&#39;"),
-            c => out.push(c),
-        }
-    }
-    out
-}
 
 /// A description paragraph as HTML. Raw HTML in the source is rendered
 /// as text: the pages are published, and a `<script>` in a doc comment
@@ -1713,15 +1694,6 @@ mod tests {
                 .pages
                 .contains_key("views.html")
         );
-    }
-
-    #[test]
-    fn escape_handles_the_five_characters() {
-        assert_eq!(
-            escape("<a href=\"x\">&'</a>"),
-            "&lt;a href=&quot;x&quot;&gt;&amp;&#39;&lt;/a&gt;"
-        );
-        assert_eq!(escape("plain"), "plain");
     }
 
     #[test]

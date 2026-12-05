@@ -146,10 +146,11 @@ repos:
         files: (\.rs$|Cargo\.toml$|asbuilt\.toml$|^docs/architecture/)
 
       # asbuilt holding itself to the architecture declared in
-      # asbuilt.toml. Same pattern as the hook this repo provides.
+      # asbuilt.toml, and to no cycle among its modules. Same pattern as
+      # the hook this repo provides.
       - id: asbuilt-conform
         name: asbuilt conform
-        description: The code keeps the architecture declared in asbuilt.toml
+        description: The code keeps the architecture declared in asbuilt.toml, and its modules form no cycle the config fails on
         entry: cargo run -q -p asbuilt -- conform
         language: system
         pass_filenames: false
