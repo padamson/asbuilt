@@ -175,17 +175,20 @@ runs:
           echo "::notice title=asbuilt::asbuilt $latest is available; $SOURCE pins $VERSION. Moving the pin means re-running asbuilt survey."
         fi
 
-    # `render`, and `docs` unless --no-render, lay the views out with
-    # Graphviz `dot`, which the hosted runners lack. Node, for `npx
-    # likec4`, they have. A `dot` already on the runner is kept.
+    # From 0.5.0, `render` and `docs` lay views out with the WebAssembly
+    # Graphviz LikeC4 ships, and Node, for `npx likec4`, the hosted runners
+    # have. A release before that runs Graphviz `dot`, which they lack, so
+    # this installs it for those (needs-graphviz.sh decides). A `dot`
+    # already on the runner is kept.
     - name: Install Graphviz
       shell: bash
       env:
         COMMAND: ${{ inputs.command }}
+        VERSION: ${{ steps.resolve.outputs.version }}
         HOMEBREW_NO_AUTO_UPDATE: "1"
         HOMEBREW_NO_INSTALL_CLEANUP: "1"
       run: |
-        needs=$(bash "$GITHUB_ACTION_PATH/action/needs-graphviz.sh" "$COMMAND")
+        needs=$(bash "$GITHUB_ACTION_PATH/action/needs-graphviz.sh" "$COMMAND" "$VERSION")
         [ -n "$needs" ] || exit 0
         command -v dot > /dev/null && exit 0
         bash "$GITHUB_ACTION_PATH/action/install-graphviz.sh" "asbuilt $needs"

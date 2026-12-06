@@ -11,8 +11,9 @@ name: Pages
 # Each run regenerates /asbuilt/versions.json (the switcher's manifest)
 # and the root redirect to the latest release. Every snapshot carries this
 # repo's own architecture documentation under /architecture/: `asbuilt
-# render` draws the views with LikeC4 and Graphviz, and `asbuilt docs`
-# writes the HTML tree that embeds them, so the site is the dogfood.
+# render` draws the views with LikeC4 and its WebAssembly Graphviz, and
+# `asbuilt docs` writes the HTML tree that embeds them, so the site is the
+# dogfood.
 #
 # Deploys only if the playwright-rs test passes against the built output.
 # The site crates are excluded from the root workspace, so this is the
@@ -125,13 +126,10 @@ jobs:
         timeout-minutes: 5
         run: ./scripts/quiesce-apt.sh
 
-      - name: Install Graphviz
-        run: action/install-graphviz.sh
-
       - name: Tool versions
         run: |
           rustc --version && trunk --version && cargo nextest --version | head -1
-          node --version && npx --version && dot -V
+          node --version && npx --version
 
       - name: Format + lint site crates
         run: |

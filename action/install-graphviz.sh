@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# Install Graphviz `dot` on a GitHub runner: the action's install, and the
-# one this repo's own workflows use. Reads the runner's RUNNER_OS and
-# RUNNER_TEMP, so it runs only there.
+# Install Graphviz `dot` on a GitHub runner, for an asbuilt release before
+# 0.5.0 (needs-graphviz.sh decides); from 0.5.0 asbuilt runs no `dot`. Reads
+# the runner's RUNNER_OS and RUNNER_TEMP, so it runs only there.
 #
 #   action/install-graphviz.sh ["asbuilt docs"]   # who needs it, for the error
 #

@@ -79,11 +79,17 @@ installed, and layout differs between Graphviz releases.
 - No system-`dot` option. Two render paths would mean two sets of tests and
   output that depends on the machine again, for a gain (Pango's text
   measurement) that the research puts under 1%.
-- What goes away: the action's Graphviz step, `action/install-graphviz.sh`
-  and `action/needs-graphviz.sh`, the install steps in `test.yml`,
-  `pages.yml`, and `upstream-likec4-check.yml`, the action job's
-  pinned-version check, `dot_banner` and the old-Graphviz advice with their
-  tests, and the `dot_banner` exclude in `.cargo/mutants.toml`.
+- What goes away: the install steps in `test.yml`, `pages.yml`, and
+  `upstream-likec4-check.yml`, `dot_banner` and the old-Graphviz advice with
+  their tests, and the `dot_banner` exclude in `.cargo/mutants.toml`.
+- What stays: the action's Graphviz step, for a pinned release before
+  0.5.0 only. The action's ref and the pin in `asbuilt.toml` move apart
+  (Dependabot bumps the ref and not the pin), so a consumer such as
+  playwright-rust, which runs `docs` through the action, can reach a
+  v0.5.0 action with `asbuilt = "0.4.0"`, and that release still runs
+  `dot`. The step, `action/install-graphviz.sh`,
+  `action/needs-graphviz.sh`, and their checks come out once no supported
+  pin is older than 0.5.0.
 
 ## Slices
 
@@ -110,11 +116,11 @@ their Graphviz install and render this repo's views before the tests.
 
 ### Slice 2: the action and the remaining workflows
 
-Remove the Graphviz install from the action (its step,
-`action/install-graphviz.sh`, and `action/needs-graphviz.sh`) and from
-`pages.yml`, and the action job's checks of them. The action jobs on all
-four runners (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`,
-`windows-latest`) must render with no Graphviz installed.
+`action/needs-graphviz.sh` takes the resolved version as well as the
+command and asks for Graphviz only before 0.5.0, so the action installs it
+for an older pin and not from 0.5.0 on. The action job's check of that
+script gains version cases, and its 0.2.0 `docs` step keeps exercising the
+install. `pages.yml` builds from the checkout and drops its install.
 
 ### Slice 3: docs
 
@@ -132,3 +138,8 @@ skill version, and the site's copy (the install note in
 - The `likec4_` lane renders this repo's views and the consumer fixture
   with no `dot` on `PATH`.
 - `crates/site/preview.sh` passes (the docs tree is rendered by the new path).
+- Once 0.5.0 is tagged, the action job gains a `version: "0.5.0"`,
+  `command: docs -o site` step on every runner, followed by a check that
+  the Graphviz step installed nothing. Until a 0.5.0 release exists, only
+  the version cases of `needs-graphviz.sh` cover the gate, and not the
+  action passing it the resolved version.

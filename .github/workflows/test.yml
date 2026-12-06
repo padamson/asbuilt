@@ -273,8 +273,8 @@ jobs:
         shell: bash
         run: test "$(asbuilt --version)" = "asbuilt 0.2.0"
 
-      # Graphviz installed by the action (action/install-graphviz.sh),
-      # then the tree rendered with it.
+      # 0.2.0 runs a system `dot`, so the action installs Graphviz
+      # (action/install-graphviz.sh) and the tree is rendered with it.
       - name: Write the fixture's documentation tree
         uses: ./
         with:
@@ -304,25 +304,34 @@ jobs:
             *) echo "expected Graphviz $pinned, the pinned package; see the install step's warning"; exit 1 ;;
           esac
 
-      # Which commands get Graphviz, decided by the script the action runs.
-      - name: Graphviz is installed for render and docs only
+      # Which commands get Graphviz, decided by the script the action runs:
+      # render and docs, and only for a release before 0.5.0.
+      - name: Graphviz is installed for render and docs before 0.5.0 only
         if: runner.os == 'Linux' && runner.arch == 'X64'
         shell: bash
         run: |
           expect() {
-            got=$(action/needs-graphviz.sh "$1")
-            [ "$got" = "$2" ] || { echo "\"$1\": got \"$got\", expected \"$2\""; exit 1; }
+            got=$(action/needs-graphviz.sh "$1" "$2")
+            [ "$got" = "$3" ] || { echo "\"$1\" at \"$2\": got \"$got\", expected \"$3\""; exit 1; }
           }
-          expect "check" ""
-          expect "" ""
-          expect "validate" ""
-          expect "validate render" ""
-          expect "render" "render"
-          expect "docs -o site" "docs"
-          expect "docs -o docs" "docs"
-          expect "docs --no-render -o docs" ""
-          expect "--config x.toml docs" "docs"
-          expect "--config=x.toml render" "render"
+          expect "check" 0.4.0 ""
+          expect "" 0.4.0 ""
+          expect "validate" 0.4.0 ""
+          expect "validate render" 0.4.0 ""
+          expect "render" 0.4.0 "render"
+          expect "docs -o site" 0.4.0 "docs"
+          expect "docs -o docs" 0.4.0 "docs"
+          expect "docs --no-render -o docs" 0.4.0 ""
+          expect "--config x.toml docs" 0.4.0 "docs"
+          expect "--config=x.toml render" 0.4.0 "render"
+          expect "docs -o site" 0.2.0 "docs"
+          expect "docs -o site" 0.4.10 "docs"
+          expect "docs -o site" 0.5.0 ""
+          expect "render" 0.5.0-rc.1 ""
+          expect "render" 0.12.0 ""
+          expect "render" 1.0.0 ""
+          expect "render" "" "render"
+          expect "render" "dev" "render"
 
       # 0.2.0 does not read the pin itself, so these install only.
       - name: Write a pinned config and one without a pin
