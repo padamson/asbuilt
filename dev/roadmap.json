@@ -92,6 +92,7 @@
       "title": "Rendering without a system Graphviz",
       "blurb": "`render` and `docs` lay views out with the WebAssembly Graphviz that LikeC4 already ships, so they need Node and nothing else, every machine draws with the same Graphviz release, and the action stops installing one.",
       "horizon": "now",
+      "status": "in-progress",
       "acceptance": [
         {
           "criterion": "`render` lays every view out with the WebAssembly Graphviz at the version LikeC4 pins, run through npx, and never runs a system `dot`",
