@@ -11,8 +11,8 @@ config from somewhere other than `<root>/asbuilt.toml`.
 | `asbuilt conform [root] [--format text\|json]` (0.5.0 and later) | surveys in memory and checks the code against each architecture under `[conform]` in `asbuilt.toml`, and looks for cycles among sibling modules (see "What `conform` reports"); reads no committed model, so a stale one is `check`'s to report | cargo |
 | `asbuilt validate [root]` | `likec4 validate` over the model directory, which also checks curated `.c4` files beside the model | Node |
 | `asbuilt export json [root] [-o PATH]` | `likec4 export json`, normalized (the machine-specific `links[].relative` removed), to `<model dir>/model.json` by default | Node |
-| `asbuilt render [root] [-o DIR]` | `likec4 gen dot` then `dot -Tsvg`, one SVG per view with its `.dot` beside it, into `<model dir>/views` by default; see "What `render` replaces" | Node, Graphviz |
-| `asbuilt docs [root] [-o DIR] [--no-render] [--force] [--title TEXT] [--source-url URL] [--home-url URL] [--home-title TEXT] [--stylesheet URL] [--color-scheme SCHEME] [--no-scheme-toggle] [--no-viewer]` | a static HTML tree (index, one page per crate with modules and relations, the views inlined) into `<model dir>/site` by default; renders first unless `--no-render`; exits 1 on a stale model; see "What `docs` writes" | Node, Graphviz (neither with `--no-render`) |
+| `asbuilt render [root] [-o DIR]` | `likec4 gen dot`, then every view laid out in one Node process by the WebAssembly Graphviz LikeC4 ships (before 0.5.0, `dot -Tsvg`), one SVG per view with its `.dot` beside it, into `<model dir>/views` by default; a view Graphviz cannot lay out fails the run, naming it; see "What `render` replaces" | Node (and Graphviz before 0.5.0) |
+| `asbuilt docs [root] [-o DIR] [--no-render] [--force] [--title TEXT] [--source-url URL] [--home-url URL] [--home-title TEXT] [--stylesheet URL] [--color-scheme SCHEME] [--no-scheme-toggle] [--no-viewer]` | a static HTML tree (index, one page per crate with modules and relations, the views inlined) into `<model dir>/site` by default; renders first unless `--no-render`; exits 1 on a stale model; see "What `docs` writes" | Node (and Graphviz before 0.5.0); neither with `--no-render` |
 | `asbuilt --version` | the version, with the build commit when not a tagged release | |
 
 ## check's JSON
@@ -217,9 +217,9 @@ touches nothing else until every view has rendered. Then it removes the
 views an earlier render made that the model no longer has (a `.dot`
 LikeC4 wrote, recognizable by its `likec4_viewId` attribute, and the
 `.svg` beside it), moves the new files in, and removes the scratch
-directory. A failed render (no Node, no `dot`) leaves the previous SVGs
-in place, and files no render made, such as a logo in a shared asset
-directory, are never touched.
+directory. A failed render (no Node, or a view Graphviz cannot lay
+out) leaves the previous SVGs in place, and files no render made, such
+as a logo in a shared asset directory, are never touched.
 
 ## What `docs` writes
 
@@ -337,8 +337,8 @@ directory above the tree from every page.
 - `2`: anything else: `asbuilt.toml` pinning another release (checked
   before anything runs), no model yet, no `Cargo.toml` at the root, a
   config typo, an externals `from` or a `[theme]` key naming nothing, a
-  bin named like a module, `npx` or `dot` missing, `docs` refusing tree
-  files it did not write, `conform` with no `[conform]` table, no
+  bin named like a module, `npx` missing (or, before 0.5.0, `dot`),
+  `docs` refusing tree files it did not write, `conform` with no `[conform]` table, no
   `asbuilt.toml` at the root, or a `[conform]` that leaves nothing to
   check (no architecture and `cycles = "off"`), or with an architecture it cannot check (a group in no layer or two,
   an id in two groups or under another group's member, an entry that is
@@ -395,13 +395,15 @@ crates.io is a notice, never a failure. Run it on every platform the
 code builds on, which proves the survey byte-identical across them. It
 runs one command per step, so `validate` (needs Node) is a second step
 with `command: validate`, not a replacement for `check`, and so is
-`conform`, with `command: conform`. For `render`,
-and `docs` without `--no-render`, it installs Graphviz when `dot` is
-missing: Graphviz's own package, pinned by checksum, on Ubuntu 24.04
-and 26.04 (amd64); apt on other Linux runners, with a warning, since
-Ubuntu 24.04's 2.43 fails to lay out some views; brew on macOS; choco on
-Windows. A `dot` already on the runner is kept. When `dot` fails and `dot -V` names
-a release before 3.0, `render` and `docs` say so in the error.
+`conform`, with `command: conform`. From 0.5.0, `render` and `docs`
+need no Graphviz and the action installs none. For an earlier release's
+`render`, and `docs` without `--no-render`, it installs Graphviz when
+`dot` is missing: Graphviz's own package, pinned by checksum, on Ubuntu
+24.04 and 26.04 (amd64); apt on other Linux runners, with a warning,
+since Ubuntu 24.04's 2.43 fails to lay out some views; brew on macOS;
+choco on Windows. A `dot` already on the runner is kept. When `dot`
+fails and `dot -V` names a release before 3.0, an asbuilt release
+before 0.5.0 says so in the error.
 
 ## Installing
 

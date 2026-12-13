@@ -42,7 +42,7 @@ pub fn Features() -> impl IntoView {
                 <FeatureCard
                     id="feature-likec4"
                     title="LikeC4 for everything downstream"
-                    blurb="Validation, JSON export, and Graphviz rendering through the pinned LikeC4 CLI, and asbuilt docs turns the renders into a documentation site."
+                    blurb="Validation, JSON export, and rendering through the pinned LikeC4 CLI and the WebAssembly Graphviz it ships, and asbuilt docs turns the renders into a documentation site."
                 >
                     <CodeBlock html=snippets::CARD_LIKEC4_SH/>
                 </FeatureCard>

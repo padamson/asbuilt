@@ -5,7 +5,7 @@
 #
 # Prereqs (once): rustup target add wasm32-unknown-unknown; cargo install
 # trunk; cargo install --locked playwright-rs --features cli &&
-# playwright-rs install chromium; Node (for npx likec4) and Graphviz dot.
+# playwright-rs install chromium; Node (for npx likec4).
 set -euo pipefail
 
 cd "$(dirname "$0")"

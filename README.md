@@ -79,9 +79,10 @@ https://github.com/padamson/asbuilt asbuilt`.
 
 `survey` and `check` need only cargo. `validate`, `export json`,
 `render`, and `docs` shell out to `npx likec4` (Node) at the release
-the badge above names, and
-`render` and `docs` also need Graphviz `dot`; `docs --no-render`
-reuses SVGs already rendered and needs neither.
+the badge above names; `render` and `docs` lay views out with the
+WebAssembly Graphviz that LikeC4 ships, so no Graphviz install is
+needed (a release before 0.5.0 runs Graphviz `dot`). `docs --no-render`
+reuses SVGs already rendered and needs no Node.
 
 ## Usage
 
@@ -290,8 +291,9 @@ attestation verify` says asbuilt's release workflow built it from that
 tag (a release with no archive for the runner is built with `cargo
 install` instead, and the run says so), and runs `asbuilt check`.
 `command:` runs any other subcommand instead (`docs -o site` writes the
-documentation tree), installing Graphviz for `render` and `docs` when
-the runner lacks it; `command: ''` installs only. A newer release is a notice in the run, never a failure. Run it
+documentation tree), installing Graphviz for `render` and `docs` only
+for a release before 0.5.0, which still runs `dot`; `command: ''`
+installs only. A newer release is a notice in the run, never a failure. Run it
 on every platform the code builds on: the survey is byte-identical
 across them.
 
@@ -321,8 +323,8 @@ See [CLAUDE.md](CLAUDE.md) for development commands.
 
 - [Rust toolchain](https://rustup.rs/) (MSRV: 1.88)
 - [prek](https://github.com/j178/prek) for pre-commit hooks: `cargo install prek && prek install`
-- Node (for `npx likec4`) and Graphviz `dot`, only for the tests and
-  commands that validate or render a model
+- Node (for `npx likec4`), only for the tests and commands that
+  validate or render a model
 
 ### Build and test
 

@@ -3,7 +3,7 @@ name: asbuilt
 description: Use when a repo has an `asbuilt.toml` or a `docs/architecture/model.c4`, when `asbuilt check` or `asbuilt conform` fails in a pre-commit hook or CI, or when asked to draw, update, or explain a code base's architecture with LikeC4. Covers survey, check, conform and its architecture rules, externals and theme config, curated views, the documentation tree, and what the model does and does not record.
 license: MIT OR Apache-2.0
 metadata:
-  version: "0.6.3"
+  version: "0.6.4"
 ---
 
 # asbuilt
@@ -130,9 +130,11 @@ reason you do not know.
 ## Commands
 
 `survey`, `check`, and `conform` need only cargo. `validate`, `export json`,
-`render`, and `docs` shell out to `npx likec4` at the release the CLI pins, and `render` and
-`docs` also need Graphviz `dot` (`docs --no-render` reuses rendered
-SVGs and needs neither). `asbuilt docs` writes a static HTML tree
+`render`, and `docs` shell out to `npx likec4` at the release the CLI pins.
+From 0.5.0, `render` and `docs` lay views out with the WebAssembly
+Graphviz LikeC4 ships and need nothing else; an earlier release also
+needs Graphviz `dot`. `docs --no-render` reuses rendered SVGs and needs
+neither. `asbuilt docs` writes a static HTML tree
 (index, one page per crate with its modules and relations, the
 diagrams embedded) that serves from any directory; mount it under a
 docs site or Pages, with `[docs] home_url` for a link back to the host

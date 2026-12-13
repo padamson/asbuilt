@@ -48,15 +48,9 @@ pub fn Install() -> impl IntoView {
                 <code class="text-rust-300">"docs"</code>
                 " shell out to a pinned "
                 <code class="text-rust-300">"npx likec4"</code>
-                " (Node); "
-                <code class="text-rust-300">"render"</code>
-                " and "
-                <code class="text-rust-300">"docs"</code>
-                " also need Graphviz "
-                <code class="text-rust-300">"dot"</code>
-                ", and "
+                " (Node), whose own WebAssembly Graphviz lays the views out, so no Graphviz install is needed. "
                 <code class="text-rust-300">"docs --no-render"</code>
-                " needs neither."
+                " needs no Node."
             </p>
         </section>
     }
