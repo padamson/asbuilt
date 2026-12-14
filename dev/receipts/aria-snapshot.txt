@@ -6,13 +6,13 @@
   - heading "Architecture models that cannot drift" [level=1] [box=33,229,1213,60]
   - paragraph [box=304,309,672,84]: asbuilt surveys a Rust code base into a LikeC4 model, the way as-built drawings describe a building as constructed rather than as designed, and fails CI when the committed model no longer matches the code.
   - paragraph [box=425,405,429,16]: Nothing in the model is hand-written. Nothing in the code is annotated.
-  - 'link "crates.io: unreleased" [box=568,449,128,20]':
+  - 'link "crates.io: unreleased" [box=522,449,128,20]':
     - /url: https://crates.io/crates/asbuilt
-    - 'img "crates.io: unreleased" [box=568,449,128,20]'
-  - link "CI" [box=704,459,0,0]:
+    - 'img "crates.io: unreleased" [box=522,449,128,20]'
+  - link "CI" [box=658,459,0,0]:
     - /url: https://github.com/padamson/asbuilt
-    - img "CI" [box=704,459,0,0]
-  - img "LikeC4 1.60.0" [box=712,459,0,0]
+    - img "CI" [box=658,459,0,0]
+  - img "LikeC4 1.61.1" [box=666,449,92,20]
   - link "See asbuilt's own architecture" [box=397,506,342,44]:
     - /url: architecture/
   - link "GitHub" [box=751,505,133,46]:
@@ -78,32 +78,32 @@
   - button "Fullscreen" [box=473,1740,79,24]
   - text: Ctrl scroll to zoom · drag to pan
   - 'group "context: diagram" [box=165,1769,950,540]':
-    - img "context" [box=166,1770,989,912]:
-      - link "asbuilt" [box=177,2338,240,126]:
+    - img "context" [box=166,1770,958,912]:
+      - link "asbuilt" [box=177,2338,224,126]:
         - /url: architecture/containers/asbuilt.html
-        - text: "asbuilt library and binary crate The `asbuilt` CLI crate: `main.rs` parses arguments, and this library runs the subcommands (`commands`), renders what `conform` found (`conform`), and makes every call to"
-      - link "asbuilt_rust" [box=572,2059,224,126]:
+        - text: "asbuilt library and binary crate The `asbuilt` CLI crate: `main.rs` parses arguments, and this library runs the subcommands (`commands`), renders what `conform` found (`conform`), and makes every call"
+      - link "asbuilt_rust" [box=553,2059,224,126]:
         - /url: architecture/containers/asbuilt_rust.html
         - text: asbuilt-rust library crate Rust front-end for asbuilt.
-      - link "likec4" [box=570,2262,226,126]:
+      - link "likec4" [box=553,2262,224,126]:
         - /url: architecture/index.html#likec4
         - text: "LikeC4 CLI Node.js via npx, pinned version Validates, exports, and lays out the model. Only `validate`, `export json`, `render`, and `docs` reach it."
-      - link "graphviz" [box=564,2465,239,126]:
+      - link "graphviz" [box=553,2465,224,126]:
         - /url: architecture/index.html#graphviz
         - text: "Graphviz (WebAssembly) @hpcc-js/wasm-graphviz, the pinned LikeC4's Lays out the Graphviz files LikeC4 generates as SVG, every view in one Node process: the build LikeC4 ships."
-      - link "asbuilt_core" [box=915,2441,224,126]:
+      - link "asbuilt_core" [box=889,2442,224,126]:
         - /url: architecture/containers/asbuilt_core.html
         - text: asbuilt-core library crate The language-agnostic core of asbuilt.
-      - link "asbuilt_site" [box=184,2034,224,126]:
+      - link "asbuilt_site" [box=177,2034,224,126]:
         - /url: architecture/containers/asbuilt_site.html
         - text: asbuilt-site binary crate
-      - link "asbuilt_site_e2e" [box=184,1780,224,126]:
+      - link "asbuilt_site_e2e" [box=177,1780,224,126]:
         - /url: architecture/containers/asbuilt_site_e2e.html
         - text: asbuilt-site-e2e test crate
-      - link "chromium" [box=566,1780,235,126]:
+      - link "chromium" [box=553,1780,224,126]:
         - /url: architecture/index.html#chromium
         - text: Chromium Playwright driver, via playwright-rs The browser the site's end-to-end tests drive against the built landing page.
-      - link "cargo" [box=911,2059,234,126]:
+      - link "cargo" [box=889,2059,224,126]:
         - /url: architecture/index.html#cargo
         - text: "cargo metadata cargo subprocess Lists the workspace's packages and targets; `--no-deps --offline`, so no lockfile is touched."
       - text: RustFrontend runs lays out with [...] [...] runs drives
