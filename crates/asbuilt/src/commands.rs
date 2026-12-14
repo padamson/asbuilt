@@ -709,9 +709,26 @@ pub fn svg_stems(dir: &Path) -> BTreeSet<String> {
         .collect()
 }
 
-/// Each rendered view under `dir` by file stem: the SVG, and the `.dot`
-/// beside it when there is one.
-fn view_sources(dir: &Path) -> Result<BTreeMap<String, ViewSource>, CliError> {
+/// What the render in `dir` recorded of the relations each view's edges
+/// draw. A record that cannot be read is reported on `err` and counts as
+/// none, so each edge lists every relation between its ends.
+fn drawn_or_warn(dir: &Path, err: &mut dyn Write) -> BTreeMap<String, likec4::Drawn> {
+    likec4::read_drawn(dir).unwrap_or_else(|unread| {
+        let _ = writeln!(
+            err,
+            "asbuilt: {unread}; each edge lists every relation between its ends"
+        );
+        BTreeMap::new()
+    })
+}
+
+/// Each rendered view under `dir` by file stem: the SVG, the `.dot`
+/// beside it when there is one, and what `drawn` recorded for that
+/// `.dot`.
+fn view_sources(
+    dir: &Path,
+    mut drawn: BTreeMap<String, likec4::Drawn>,
+) -> Result<BTreeMap<String, ViewSource>, CliError> {
     let mut views = BTreeMap::new();
     for stem in svg_stems(dir) {
         let svg_path = dir.join(format!("{stem}.svg"));
@@ -720,7 +737,11 @@ fn view_sources(dir: &Path) -> Result<BTreeMap<String, ViewSource>, CliError> {
             source,
         })?;
         let dot = std::fs::read_to_string(dir.join(format!("{stem}.dot"))).ok();
-        views.insert(stem, ViewSource { svg, dot });
+        let drawn = drawn
+            .remove(&stem)
+            .zip(dot.as_deref())
+            .and_then(|(drawn, dot)| drawn.for_dot(dot));
+        views.insert(stem, ViewSource { svg, dot, drawn });
     }
     Ok(views)
 }
@@ -871,19 +892,26 @@ pub fn docs(root: &Path, args: &DocsArgs<'_>, err: &mut dyn Write) -> Result<i32
     let flag_or_config = |flag: Option<&str>, configured: &Option<String>| {
         flag.map(str::to_string).or_else(|| configured.clone())
     };
+    // Only the viewer's popovers read what each edge draws.
+    let viewer = !no_viewer && config.docs.viewer.unwrap_or(true);
+    let drawn = if viewer {
+        drawn_or_warn(&svg_dir, err)
+    } else {
+        BTreeMap::new()
+    };
     let options = DocsOptions {
         title: flag_or_config(title, &config.docs.title).unwrap_or(root_name),
         source_url: flag_or_config(source_url, &config.docs.source_url),
         home_url: flag_or_config(home_url, &config.docs.home_url),
         home_title: flag_or_config(home_title, &config.docs.home_title),
         stylesheet: flag_or_config(stylesheet, &config.docs.stylesheet),
-        views: view_sources(&svg_dir)?,
+        views: view_sources(&svg_dir, drawn)?,
         theme: config.theme.clone(),
         color_scheme: color_scheme
             .or(config.docs.color_scheme)
             .unwrap_or_default(),
         scheme_toggle: !no_scheme_toggle && config.docs.scheme_toggle.unwrap_or(true),
-        viewer: !no_viewer && config.docs.viewer.unwrap_or(true),
+        viewer,
         asbuilt_version: Some(env!("CRATE_VERSION_WITH_BUILD").to_string()),
         nouns: {
             let detected = detected(root);

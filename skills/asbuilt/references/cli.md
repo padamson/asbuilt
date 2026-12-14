@@ -11,7 +11,7 @@ config from somewhere other than `<root>/asbuilt.toml`.
 | `asbuilt conform [root] [--format text\|json]` (0.5.0 and later) | surveys in memory and checks the code against each architecture under `[conform]` in `asbuilt.toml`, and looks for cycles among sibling modules (see "What `conform` reports"); reads no committed model, so a stale one is `check`'s to report | cargo |
 | `asbuilt validate [root]` | `likec4 validate` over the model directory, which also checks curated `.c4` files beside the model | Node |
 | `asbuilt export json [root] [-o PATH]` | `likec4 export json`, normalized (the machine-specific `links[].relative` removed), to `<model dir>/model.json` by default | Node |
-| `asbuilt render [root] [-o DIR]` | `likec4 gen dot`, then every view laid out in one Node process by the WebAssembly Graphviz LikeC4 ships (before 0.5.0, `dot -Tsvg`), one SVG per view with its `.dot` beside it, into `<model dir>/views` by default; a view Graphviz cannot lay out fails the run, naming it; see "What `render` replaces" | Node (and Graphviz before 0.5.0) |
+| `asbuilt render [root] [-o DIR]` | `likec4 gen dot`, then every view laid out in one Node process by the WebAssembly Graphviz LikeC4 ships (before 0.5.0, `dot -Tsvg`), one SVG per view with its `.dot` beside it, and `.asbuilt-edges.json` (the relations each view's edges draw, from `likec4 export json`), into `<model dir>/views` by default; a view Graphviz cannot lay out fails the run, naming it; see "What `render` replaces" | Node (and Graphviz before 0.5.0) |
 | `asbuilt docs [root] [-o DIR] [--no-render] [--force] [--title TEXT] [--source-url URL] [--home-url URL] [--home-title TEXT] [--stylesheet URL] [--color-scheme SCHEME] [--no-scheme-toggle] [--no-viewer]` | a static HTML tree (index, one page per crate with modules and relations, the views inlined) into `<model dir>/site` by default; renders first unless `--no-render`; exits 1 on a stale model; see "What `docs` writes" | Node (and Graphviz before 0.5.0); neither with `--no-render` |
 | `asbuilt --version` | the version, with the build commit when not a tagged release | |
 
@@ -217,7 +217,8 @@ touches nothing else until every view has rendered. Then it removes the
 views an earlier render made that the model no longer has (a `.dot`
 LikeC4 wrote, recognizable by its `likec4_viewId` attribute, and the
 `.svg` beside it), moves the new files in, and removes the scratch
-directory. A failed render (no Node, or a view Graphviz cannot lay
+directory. `.asbuilt-edges.json` is the render's own and is replaced
+with them. A failed render (no Node, or a view Graphviz cannot lay
 out) leaves the previous SVGs in place, and files no render made, such
 as a logo in a shared asset directory, are never touched.
 
@@ -251,8 +252,14 @@ named but not linked. An edge whose endpoints the page knows carries
 `data-from` and `data-to` (their ids), a `<title>` naming them, and an
 invisible `c4-hit` twin of its line to click; with the viewer, a figure
 carries `<script type="application/json" class="viewer-edges">` mapping
-each `from->to` to the relations the edge stands for (endpoint ids and
-links, kind, items, technology). Any other SVG is an `<img>`.
+each `from->to` to the relations the edge draws (endpoint ids and
+links, kind, items, technology): those the render's
+`.asbuilt-edges.json` names for the edge, so a view that filters
+relations out lists only what it keeps. The record carries a
+fingerprint of each view's `.dot`; where the `.dot` has changed since,
+or the record says nothing of a view or an edge (a render by a release
+before 0.5.0 writes none), the edge lists every relation between its
+ends. A record `docs` cannot read is a warning, with the same result. Any other SVG is an `<img>`.
 `theme.css` colors the inlined views from `[theme]`: per kind,
 `--c4-<kind>-fill`, `-stroke`, `-text`, and `-muted`, for light and for
 dark; group boxes are a tint of their kind's color over `--bg`, and

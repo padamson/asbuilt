@@ -47,7 +47,8 @@ pub struct DocsOptions {
     /// Resolved like `home_url`.
     pub stylesheet: Option<String>,
     /// The rendered views under `views/`, by file stem (`index`,
-    /// `view_app`, `context`): the SVG and the `.dot` beside it. A view
+    /// `view_app`, `context`): the SVG, the `.dot` beside it, and the
+    /// relations each edge draws (see [`ViewSource`]). A view
     /// with a LikeC4 `.dot` is inlined into its page; any other SVG is an
     /// image.
     pub views: BTreeMap<String, ViewSource>,
@@ -433,18 +434,33 @@ impl Ctx<'_> {
     /// viewer's popover: keyed `from->to` by LikeC4 id, each relation
     /// with its endpoints' ids and links (the page's own, from `nodes`,
     /// so its own element is named but not linked here either), its
-    /// kind, items and technology. Empty when no edge has any. The
-    /// relations are sorted by source, so one source prefix is one range.
-    fn edge_data(&self, edges: &[(String, String)], nodes: &BTreeMap<String, svg::Node>) -> String {
+    /// kind, items and technology. Empty when no edge has any. An edge
+    /// lists what the view's `drawn` says it draws, or, where that says
+    /// nothing of the edge, every relation between its ends.
+    fn edge_data(
+        &self,
+        view: &str,
+        edges: &[(String, String)],
+        nodes: &BTreeMap<String, svg::Node>,
+    ) -> String {
         let href = |id: &Id| json_opt(nodes.get(&sanitize_id(id)).and_then(|n| n.href.clone()));
+        let drawn = self.options.views.get(view).and_then(|v| v.drawn.as_ref());
         let mut entries = Vec::new();
         for (from, to) in edges {
             let (Some(from_el), Some(to_el)) = (self.by_likec4.get(from), self.by_likec4.get(to))
             else {
                 continue;
             };
+            // `None` when the render says nothing of this edge, and then
+            // every relation between its ends counts.
+            let only = drawn.and_then(|drawn| drawn.get(&(from.clone(), to.clone())));
             let behind: Vec<String> = self
                 .behind(&from_el.id, &to_el.id)
+                .filter(|r| {
+                    only.is_none_or(|relations| {
+                        relations.contains(&(sanitize_id(&r.source), sanitize_id(&r.target)))
+                    })
+                })
                 .map(|r| {
                     format!(
                         "{{\"source\":{},\"source_href\":{},\"target\":{},\"target_href\":{},\"kind\":{},\"items\":[{}],\"technology\":{}}}",
@@ -583,7 +599,7 @@ impl Ctx<'_> {
     ) -> String {
         match self.view_markup(depth, nodes, view, alt) {
             Some(inlined) => {
-                let edges = self.edge_data(&inlined.edges, nodes);
+                let edges = self.edge_data(view, &inlined.edges, nodes);
                 format!("{}\n", self.figure(alt, "", &inlined, &edges))
             }
             None => {
@@ -843,7 +859,7 @@ impl Ctx<'_> {
         for view in &self.curated {
             let inlined = self.view_markup(0, &nodes, view, view).unwrap_or_default();
             let caption = format!("<figcaption>{}</figcaption>", escape(view));
-            let edges = self.edge_data(&inlined.edges, &nodes);
+            let edges = self.edge_data(view, &inlined.edges, &nodes);
             let _ = writeln!(body, "{}", self.figure(view, &caption, &inlined, &edges));
         }
         Some(self.layout(0, Here::Views, Some("Curated views"), &body))
@@ -979,6 +995,7 @@ mod tests {
     use super::*;
     use crate::emit::{EmitOptions, emit};
     use crate::model::RelationKind;
+    use crate::svg::DrawnRelations;
 
     fn id(s: &str) -> Id {
         s.split('.').map(str::to_string).collect()
@@ -1071,6 +1088,7 @@ mod tests {
         ViewSource {
             svg: "<svg xmlns=\"http://www.w3.org/2000/svg\"/>".into(),
             dot: None,
+            ..Default::default()
         }
     }
 
@@ -1079,6 +1097,7 @@ mod tests {
         ViewSource {
             svg: "<svg width=\"10pt\" height=\"10pt\" viewBox=\"0 0 10 10\" xmlns=\"http://www.w3.org/2000/svg\">\n<g id=\"node1\" class=\"node\">\n<title>app</title>\n<polygon fill=\"#3b82f6\" points=\"0,0 1,1\"/>\n</g>\n<g id=\"node2\" class=\"node\">\n<title>lib</title>\n<polygon fill=\"#3b82f6\" points=\"0,0 1,1\"/>\n</g>\n<g id=\"node3\" class=\"node\">\n<title>driver_1</title>\n<polygon fill=\"#3b82f6\" points=\"0,0 1,1\"/>\n</g>\n<g id=\"edge1\" class=\"edge\">\n<title>app&#45;&gt;lib</title>\n<path fill=\"none\" stroke=\"#8d8d8d\" d=\"M0,0\"/>\n</g>\n<g id=\"edge2\" class=\"edge\">\n<title>lib&#45;&gt;driver_1</title>\n<path fill=\"none\" stroke=\"#8d8d8d\" d=\"M0,0\"/>\n</g>\n</svg>\n".into(),
             dot: Some("digraph {\n    graph [likec4_viewId=index];\n    app [likec4_id=app];\n    lib [likec4_id=lib];\n    driver_1 [likec4_id=node_driver];\n    app -> lib [arrowhead=dot, style=dotted, likec4_id=\"1ab\"];\n    lib -> driver_1 [arrowhead=odot, style=dotted, likec4_id=\"1ac\"];\n}\n".into()),
+            ..Default::default()
         }
     }
 
@@ -1088,6 +1107,7 @@ mod tests {
         ViewSource {
             svg: "<svg width=\"10pt\" height=\"10pt\" viewBox=\"0 0 10 10\" xmlns=\"http://www.w3.org/2000/svg\">\n<g id=\"node1\" class=\"node\">\n<title>app</title>\n<polygon fill=\"#3b82f6\" points=\"0,0 1,1\"/>\n</g>\n</svg>\n".into(),
             dot: Some("digraph {\n    graph [likec4_viewId=index];\n    app [likec4_id=app];\n}\n".into()),
+            ..Default::default()
         }
     }
     /// `view_app` as LikeC4 would draw it: the crate itself, its `server`
@@ -1096,6 +1116,7 @@ mod tests {
         ViewSource {
             svg: "<svg width=\"10pt\" height=\"10pt\" viewBox=\"0 0 10 10\" xmlns=\"http://www.w3.org/2000/svg\">\n<g id=\"node1\" class=\"node\">\n<title>app</title>\n<polygon fill=\"#3b82f6\" points=\"0,0 1,1\"/>\n</g>\n<g id=\"node2\" class=\"node\">\n<title>server</title>\n<polygon fill=\"#3b82f6\" points=\"0,0 1,1\"/>\n</g>\n<g id=\"node3\" class=\"node\">\n<title>driver_1</title>\n<polygon fill=\"#3b82f6\" points=\"0,0 1,1\"/>\n</g>\n<g id=\"edge1\" class=\"edge\">\n<title>server&#45;&gt;driver_1</title>\n<path fill=\"none\" stroke=\"#8d8d8d\" d=\"M0,0\"/>\n</g>\n</svg>\n".into(),
             dot: Some("digraph {\n    graph [likec4_viewId=view_app];\n    app [likec4_id=app];\n    server [likec4_id=\"app.server\"];\n    driver_1 [likec4_id=node_driver];\n    server -> driver_1 [arrowhead=odot, style=dotted, likec4_id=\"1ab\"];\n}\n".into()),
+            ..Default::default()
         }
     }
     fn options() -> DocsOptions {
@@ -1196,6 +1217,120 @@ mod tests {
             app.contains("\"target\":\"app\",\"target_href\":null"),
             "{app}"
         );
+    }
+
+    /// The relations the popover data lists for `edge` (`from->to`), each
+    /// as its source and target; empty when the data lists none for it.
+    fn popover_relations(page: &str, edge: &str) -> Vec<(String, String)> {
+        let open = "<script type=\"application/json\" class=\"viewer-edges\">";
+        let at = page
+            .find(open)
+            .unwrap_or_else(|| panic!("no edge data on the page: {page}"));
+        let rest = &page[at + open.len()..];
+        let data: serde_json::Value =
+            serde_json::from_str(&rest[..rest.find("</script>").unwrap()])
+                .unwrap_or_else(|e| panic!("edge data is not JSON ({e}): {rest}"));
+        let relations = data[edge].as_array().into_iter().flatten();
+        relations
+            .map(|r| {
+                (
+                    r["source"].as_str().unwrap().to_string(),
+                    r["target"].as_str().unwrap().to_string(),
+                )
+            })
+            .collect()
+    }
+
+    fn owned(pairs: &[(&str, &str)]) -> Vec<(String, String)> {
+        pairs
+            .iter()
+            .map(|(a, b)| (a.to_string(), b.to_string()))
+            .collect()
+    }
+
+    /// The sample with a second relation from `app` into `lib`, so the
+    /// `index` view's one edge `app->lib` stands for two.
+    fn two_relations_from_app_to_lib() -> Model {
+        let mut model = sample();
+        model.relations.push(relation(
+            "app.view",
+            "lib.util",
+            RelationKind::NamesType,
+            &["Util"],
+        ));
+        model
+    }
+
+    /// `app->lib` drawing `relations`, each by its ends' LikeC4 ids
+    /// (`app.view_`, since `view` is a LikeC4 keyword).
+    fn app_to_lib_drawing(relations: &[(&str, &str)]) -> DrawnRelations {
+        BTreeMap::from([(
+            ("app".to_string(), "lib".to_string()),
+            owned(relations).into_iter().collect(),
+        )])
+    }
+
+    /// The `index` page of [`two_relations_from_app_to_lib`], its view
+    /// drawing what `drawn` says.
+    fn index_drawing(drawn: Option<DrawnRelations>) -> String {
+        let mut view = likec4_view();
+        view.drawn = drawn;
+        let mut opts = options();
+        opts.viewer = true;
+        opts.views.insert("index".into(), view);
+        let site = generate(&two_relations_from_app_to_lib(), &opts);
+        page(&site, "index.html").to_string()
+    }
+
+    #[test]
+    fn a_filtered_view_s_edge_lists_only_the_relations_it_draws() {
+        let index = index_drawing(Some(app_to_lib_drawing(&[("app.server", "lib.util")])));
+
+        assert_eq!(
+            popover_relations(&index, "app->lib"),
+            owned(&[("app.server", "lib.util")])
+        );
+    }
+
+    #[test]
+    fn a_view_that_draws_every_relation_lists_them_all() {
+        let index = index_drawing(Some(app_to_lib_drawing(&[
+            ("app.server", "lib.util"),
+            ("app.view_", "lib.util"),
+        ])));
+
+        assert_eq!(
+            popover_relations(&index, "app->lib"),
+            owned(&[("app.server", "lib.util"), ("app.view", "lib.util")])
+        );
+    }
+
+    #[test]
+    fn a_render_without_the_drawn_relations_lists_every_relation_between_the_ends() {
+        let index = index_drawing(None);
+
+        assert_eq!(
+            popover_relations(&index, "app->lib"),
+            owned(&[("app.server", "lib.util"), ("app.view", "lib.util")])
+        );
+    }
+
+    #[test]
+    fn an_edge_the_drawn_relations_do_not_name_lists_every_relation_between_its_ends() {
+        let index = index_drawing(Some(DrawnRelations::new()));
+
+        assert_eq!(
+            popover_relations(&index, "app->lib"),
+            owned(&[("app.server", "lib.util"), ("app.view", "lib.util")])
+        );
+    }
+
+    #[test]
+    fn an_edge_that_draws_no_relation_lists_none() {
+        let index = index_drawing(Some(app_to_lib_drawing(&[])));
+
+        assert!(index.contains("class=\"viewer-frame\""), "{index}");
+        assert!(!index.contains("viewer-edges"), "{index}");
     }
 
     #[test]

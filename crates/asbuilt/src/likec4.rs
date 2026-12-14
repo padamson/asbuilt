@@ -2,9 +2,11 @@
 //! with the WebAssembly Graphviz LikeC4 ships. Everything downstream of
 //! the model is LikeC4's; this module runs it and reports what it said.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+
+use asbuilt_core::svg::{DrawnRelations, Ends};
 
 use crate::{LIKEC4_VERSION, likec4_package};
 
@@ -33,6 +35,16 @@ pub enum LikeC4Error {
     },
     #[error("{path} is not the JSON likec4 was expected to write: {source}")]
     Json {
+        path: PathBuf,
+        #[source]
+        source: serde_json::Error,
+    },
+    /// The file of drawn relations in a render directory is not one
+    /// `render` wrote.
+    #[error(
+        "{path} is not the record of drawn relations `asbuilt render` writes ({source}); run `asbuilt render` to rewrite it"
+    )]
+    Edges {
         path: PathBuf,
         #[source]
         source: serde_json::Error,
@@ -158,16 +170,25 @@ pub fn normalize(value: &mut serde_json::Value) {
 /// the same on every machine.
 pub fn export_json(dir: &Path, out: &Path) -> Result<(), LikeC4Error> {
     run(&export_json_args(dir, out))?;
-    let text = std::fs::read_to_string(out).map_err(io_error(out))?;
-    let mut value: serde_json::Value =
-        serde_json::from_str(&text).map_err(|source| LikeC4Error::Json {
-            path: out.to_path_buf(),
-            source,
-        })?;
+    let mut value = read_json(out)?;
     normalize(&mut value);
-    let mut pretty = serde_json::to_string_pretty(&value).expect("a Value serializes");
-    pretty.push('\n');
-    std::fs::write(out, pretty).map_err(io_error(out))
+    std::fs::write(out, pretty_json(&value)).map_err(io_error(out))
+}
+
+/// The JSON in the file at `path`.
+fn read_json(path: &Path) -> Result<serde_json::Value, LikeC4Error> {
+    let text = std::fs::read_to_string(path).map_err(io_error(path))?;
+    serde_json::from_str(&text).map_err(|source| LikeC4Error::Json {
+        path: path.to_path_buf(),
+        source,
+    })
+}
+
+/// `value` pretty-printed, ending in a newline.
+fn pretty_json(value: &serde_json::Value) -> String {
+    let mut text = serde_json::to_string_pretty(value).expect("a Value serializes");
+    text.push('\n');
+    text
 }
 
 /// The arguments of `likec4 gen dot`: one Graphviz file per view into
@@ -185,6 +206,97 @@ pub fn dot_files_in(dir: &Path) -> Result<Vec<PathBuf>, LikeC4Error> {
         .collect();
     files.sort();
     Ok(files)
+}
+
+/// The file a render writes beside its views: for each view, a
+/// fingerprint of its `.dot` and the relations its edges draw. Named for
+/// asbuilt, like [`RENDER_SCRATCH`], so it is no one else's file.
+pub const DRAWN_FILE: &str = ".asbuilt-edges.json";
+
+/// What a render recorded of one view: the relations its edges draw, and
+/// the fingerprint of the `.dot` it drew them in.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Drawn {
+    dot: String,
+    relations: DrawnRelations,
+}
+
+impl Drawn {
+    /// The relations, when `dot` is the file the render recorded them
+    /// for. `None` for any other, as when a render that writes no record
+    /// has redrawn the view since.
+    pub fn for_dot(self, dot: &str) -> Option<DrawnRelations> {
+        (self.dot == fingerprint(dot)).then_some(self.relations)
+    }
+}
+
+/// A fingerprint of `text` that is the same on every machine and in every
+/// release: its 64-bit FNV-1a hash, in hex.
+pub fn fingerprint(text: &str) -> String {
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for byte in text.bytes() {
+        hash ^= u64::from(byte);
+        hash = hash.wrapping_mul(0x0100_0000_01b3);
+    }
+    format!("{hash:016x}")
+}
+
+/// The file a render exports the computed model to, in its scratch
+/// directory, to read what each view's edges draw.
+const EXPORT_FILE: &str = "likec4.json";
+
+/// The relations each view's edges draw, by view id, read off `likec4
+/// export json`: each edge's ends and its relations' ends, as LikeC4 ids.
+/// A view with an edge or a relation the export does not resolve is left
+/// out whole, so nothing is said of it.
+fn drawn_relations(export: &serde_json::Value) -> BTreeMap<String, DrawnRelations> {
+    let id = |value: &serde_json::Value| value.as_str().map(str::to_string);
+    let ends = |relation: &serde_json::Value| {
+        Some((
+            id(&relation["source"]["model"])?,
+            id(&relation["target"]["model"])?,
+        ))
+    };
+    let drawn_by = |edge: &serde_json::Value| {
+        let relations = edge["relations"].as_array()?.iter();
+        let drawn = relations
+            .map(|r| ends(&export["relations"][r.as_str()?]))
+            .collect::<Option<BTreeSet<Ends>>>()?;
+        Some(((id(&edge["source"])?, id(&edge["target"])?), drawn))
+    };
+    let views = export["views"].as_object().into_iter().flatten();
+    views
+        .filter_map(|(view, computed)| {
+            let edges = computed["edges"].as_array()?.iter();
+            let drawn = edges.map(drawn_by).collect::<Option<DrawnRelations>>()?;
+            Some((view.clone(), drawn))
+        })
+        .collect()
+}
+
+/// How [`DRAWN_FILE`] holds what a render recorded: by view id, the
+/// fingerprint of the view's `.dot`, then each edge's ends with the ends
+/// of the relations it draws.
+type Recorded = BTreeMap<String, (String, Vec<(Ends, BTreeSet<Ends>)>)>;
+
+/// What the render in `dir` recorded of each view, by view id; nothing
+/// when it wrote no record, as a render by a release before this one.
+pub fn read_drawn(dir: &Path) -> Result<BTreeMap<String, Drawn>, LikeC4Error> {
+    let path = dir.join(DRAWN_FILE);
+    let text = match std::fs::read_to_string(&path) {
+        Ok(text) => text,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(BTreeMap::new()),
+        Err(err) => return Err(io_error(&path)(err)),
+    };
+    let recorded: Recorded =
+        serde_json::from_str(&text).map_err(|source| LikeC4Error::Edges { path, source })?;
+    Ok(recorded
+        .into_iter()
+        .map(|(view, (dot, edges))| {
+            let relations = edges.into_iter().collect();
+            (view, Drawn { dot, relations })
+        })
+        .collect())
 }
 
 /// The ES module that lays views out: run by `node` with a directory, it
@@ -233,12 +345,31 @@ pub fn is_likec4_dot(path: &Path) -> bool {
     std::fs::read_to_string(path).is_ok_and(|text| text.contains("likec4_viewId="))
 }
 
+/// Record in [`DRAWN_FILE`], in `scratch`, the relations the edges of
+/// each view there draw, read off the model LikeC4 exported to `export`,
+/// with the fingerprint of the view's `.dot`. A view the export does not
+/// compute whole is not recorded.
+fn write_drawn(scratch: &Path, export: &Path) -> Result<(), LikeC4Error> {
+    let mut by_view = drawn_relations(&read_json(export)?);
+    let mut recorded = Recorded::new();
+    for dot in dot_files_in(scratch)? {
+        let view = dot.file_stem().map(|s| s.to_string_lossy().into_owned());
+        if let Some((view, drawn)) = view.and_then(|v| by_view.remove_entry(&v)) {
+            let text = std::fs::read_to_string(&dot).map_err(io_error(&dot))?;
+            recorded.insert(view, (fingerprint(&text), drawn.into_iter().collect()));
+        }
+    }
+    let value = serde_json::to_value(&recorded).expect("strings serialize");
+    let path = scratch.join(DRAWN_FILE);
+    std::fs::write(&path, pretty_json(&value)).map_err(io_error(&path))
+}
+
 /// Move a finished render from `scratch` into `out_dir`. First the views
 /// an earlier render made and this one did not are removed: a `.dot`
 /// LikeC4 wrote and the `.svg` beside it. Then each new `.dot` and `.svg`
-/// is moved in over any old copy, and `scratch` is removed. Files a
-/// render did not make are never touched. Returns the SVGs now in
-/// `out_dir`, sorted.
+/// is moved in over any old copy, and so is [`DRAWN_FILE`], and `scratch`
+/// is removed. Files a render did not make are never touched. Returns the
+/// SVGs now in `out_dir`, sorted.
 pub fn replace_renders(scratch: &Path, out_dir: &Path) -> Result<Vec<PathBuf>, LikeC4Error> {
     let stem = |path: &Path| path.file_stem().map(|s| s.to_string_lossy().into_owned());
     let fresh: BTreeSet<String> = dot_files_in(scratch)?
@@ -264,16 +395,22 @@ pub fn replace_renders(scratch: &Path, out_dir: &Path) -> Result<Vec<PathBuf>, L
         }
         svgs.push(out_dir.join(format!("{name}.svg")));
     }
+    let drawn = scratch.join(DRAWN_FILE);
+    if drawn.is_file() {
+        std::fs::rename(&drawn, out_dir.join(DRAWN_FILE)).map_err(io_error(&drawn))?;
+    }
     std::fs::remove_dir_all(scratch).map_err(io_error(scratch))?;
     Ok(svgs)
 }
 
 /// Render every view of the model under `dir` to an SVG in `out_dir`:
-/// `likec4 gen dot` into a scratch directory, one layout run over every
-/// view there (see [`layout_args`]), then, only once every view is laid
-/// out, [`replace_renders`]. A failed render leaves `out_dir` as it was,
-/// the previous SVGs included, and removes a directory it created.
-/// Returns the SVGs written, sorted. The `.dot` files stay beside them.
+/// `likec4 gen dot` into a scratch directory, `likec4 export json` for
+/// the relations each view's edges draw (see [`read_drawn`]), one layout
+/// run over every view there (see [`layout_args`]), then, only once every
+/// view is laid out, [`replace_renders`]. A failed render leaves
+/// `out_dir` as it was, the previous SVGs included, and removes a
+/// directory it created. Returns the SVGs written, sorted. The `.dot`
+/// files and [`DRAWN_FILE`] stay beside them.
 pub fn render(dir: &Path, out_dir: &Path) -> Result<Vec<PathBuf>, LikeC4Error> {
     render_with(dir, out_dir, run_program)
 }
@@ -287,8 +424,11 @@ fn render_with(
     let existed = out_dir.exists();
     let scratch = prepare_scratch(out_dir)?;
     let module = scratch.join(LAYOUT_MODULE_FILE);
+    let export = scratch.join(EXPORT_FILE);
     let rendered = run(npx_program(), &npx_args(&gen_dot_args(dir, &scratch)))
-        .and_then(|_| std::fs::write(&module, LAYOUT_MODULE).map_err(io_error(&module)))
+        .and_then(|_| run(npx_program(), &npx_args(&export_json_args(dir, &export))))
+        .and_then(|_| write_drawn(&scratch, &export))
+        .and_then(|()| std::fs::write(&module, LAYOUT_MODULE).map_err(io_error(&module)))
         .and_then(|()| run(npx_program(), &layout_args(&module, &scratch)));
     if let Err(err) = rendered {
         // The primary error is the one to report; cleanup is best effort.
@@ -439,6 +579,22 @@ mod tests {
     }
 
     #[test]
+    fn replace_renders_moves_the_drawn_relations_in_over_the_old() {
+        let out = tempfile::tempdir().unwrap();
+        let scratch = out.path().join(RENDER_SCRATCH);
+        std::fs::write(out.path().join(DRAWN_FILE), "old").unwrap();
+        write_view(&scratch, "index", "new");
+        std::fs::write(scratch.join(DRAWN_FILE), "new").unwrap();
+
+        replace_renders(&scratch, out.path()).unwrap();
+
+        assert_eq!(
+            std::fs::read_to_string(out.path().join(DRAWN_FILE)).unwrap(),
+            "new"
+        );
+    }
+
+    #[test]
     fn replace_renders_keeps_files_no_render_made() {
         let out = tempfile::tempdir().unwrap();
         let scratch = out.path().join(RENDER_SCRATCH);
@@ -475,12 +631,14 @@ mod tests {
     }
 
     /// Stands in for `npx` under [`render_with`]: `likec4 gen dot` writes
-    /// a `.dot` per view into its `-o` directory, and the layout run
+    /// a `.dot` per view into its `-o` directory, `likec4 export json`
+    /// writes `export` to its `-o` file, and the layout run
     /// writes an SVG beside each one it finds in its directory, or fails
     /// with `layout_failure`. Records every call, and the module file's
     /// contents as the layout run found them.
     struct FakeNpx {
         views: Vec<&'static str>,
+        export: String,
         layout_failure: Option<String>,
         calls: Vec<(String, Vec<String>)>,
         module_seen: Option<String>,
@@ -490,6 +648,7 @@ mod tests {
         fn drawing(views: &[&'static str]) -> Self {
             Self {
                 views: views.to_vec(),
+                export: "{}".to_string(),
                 layout_failure: None,
                 calls: Vec::new(),
                 module_seen: None,
@@ -498,11 +657,16 @@ mod tests {
 
         fn run(&mut self, program: &str, args: &[String]) -> Result<String, LikeC4Error> {
             self.calls.push((program.to_string(), args.to_vec()));
+            let out = || Path::new(&args[args.iter().position(|a| a == "-o").unwrap() + 1]);
             if args.iter().any(|a| a == "gen") {
-                let out = Path::new(&args[args.iter().position(|a| a == "-o").unwrap() + 1]);
+                let out = out();
                 for view in &self.views {
                     write_dot(out, view);
                 }
+                return Ok(String::new());
+            }
+            if args.iter().any(|a| a == "export") {
+                std::fs::write(out(), &self.export).unwrap();
                 return Ok(String::new());
             }
             let [.., module, dot_dir, _version] = args else {
@@ -542,6 +706,10 @@ mod tests {
         render_faked(&mut fake, out.path()).unwrap();
 
         let gen_dot = npx_args(&gen_dot_args(Path::new("docs/arch"), &scratch));
+        let export = npx_args(&export_json_args(
+            Path::new("docs/arch"),
+            &scratch.join(EXPORT_FILE),
+        ));
         let layout = strings(&[
             "--yes",
             "-p",
@@ -555,6 +723,7 @@ mod tests {
             fake.calls,
             [
                 (npx_program().to_string(), gen_dot),
+                (npx_program().to_string(), export),
                 (npx_program().to_string(), layout)
             ]
         );
@@ -569,8 +738,8 @@ mod tests {
 
         assert_eq!(
             fake.calls.len(),
-            2,
-            "gen dot and one layout run: {:?}",
+            3,
+            "gen dot, export json, and one layout run: {:?}",
             fake.calls
         );
         assert_eq!(
@@ -646,8 +815,80 @@ mod tests {
             .collect();
         assert_eq!(
             entries,
-            BTreeSet::from(["index.dot".into(), "index.svg".into()])
+            BTreeSet::from([DRAWN_FILE.into(), "index.dot".into(), "index.svg".into()])
         );
+    }
+
+    /// What the render in `out` recorded for each view, read against the
+    /// `.dot` now beside it.
+    fn drawn_beside_its_dot(out: &Path) -> BTreeMap<String, Option<DrawnRelations>> {
+        read_drawn(out)
+            .unwrap()
+            .into_iter()
+            .map(|(view, drawn)| {
+                let dot = std::fs::read_to_string(out.join(format!("{view}.dot"))).unwrap();
+                (view, drawn.for_dot(&dot))
+            })
+            .collect()
+    }
+
+    #[test]
+    fn render_records_the_relations_each_view_s_edges_draw() {
+        let out = tempfile::tempdir().unwrap();
+        let mut fake = FakeNpx::drawing(&["core", "index"]);
+        fake.export = export().to_string();
+
+        render_faked(&mut fake, out.path()).unwrap();
+
+        let recorded = exported()
+            .into_iter()
+            .map(|(view, drawn)| (view, Some(drawn)));
+        assert_eq!(drawn_beside_its_dot(out.path()), recorded.collect());
+    }
+
+    #[test]
+    fn what_a_render_recorded_is_not_read_for_a_dot_drawn_since() {
+        let out = tempfile::tempdir().unwrap();
+        let mut fake = FakeNpx::drawing(&["core"]);
+        fake.export = export().to_string();
+        render_faked(&mut fake, out.path()).unwrap();
+        std::fs::write(out.path().join("core.dot"), "digraph { redrawn }").unwrap();
+
+        let drawn = drawn_beside_its_dot(out.path());
+
+        assert_eq!(drawn, BTreeMap::from([("core".to_string(), None)]));
+    }
+
+    #[test]
+    fn a_view_the_export_computes_and_gen_dot_did_not_draw_is_not_recorded() {
+        let out = tempfile::tempdir().unwrap();
+        let mut fake = FakeNpx::drawing(&["core"]);
+        fake.export = export().to_string();
+
+        render_faked(&mut fake, out.path()).unwrap();
+
+        let recorded: Vec<String> = read_drawn(out.path()).unwrap().into_keys().collect();
+        assert_eq!(recorded, ["core"]);
+    }
+
+    #[test]
+    fn a_fingerprint_is_the_text_s_fnv_1a_hash() {
+        // The published 64-bit FNV-1a test vector for "a".
+        assert_eq!(fingerprint("a"), "af63dc4c8601ec8c");
+    }
+
+    #[test]
+    fn an_export_that_is_not_json_fails_render_naming_it() {
+        let out = tempfile::tempdir().unwrap();
+        let mut fake = FakeNpx::drawing(&["index"]);
+        fake.export = "not json".to_string();
+
+        match render_faked(&mut fake, out.path()) {
+            Err(LikeC4Error::Json { path, .. }) => {
+                assert_eq!(path.file_name().unwrap(), EXPORT_FILE)
+            }
+            other => panic!("expected Json, got {other:?}"),
+        }
     }
 
     #[test]
@@ -692,6 +933,113 @@ mod tests {
         let before = value.clone();
         normalize(&mut value);
         assert_eq!(value, before);
+    }
+
+    /// An export in the shape `likec4 export json` writes, cut to what
+    /// [`drawn_relations`] reads: `core` excludes `names`, so its edge
+    /// `app->lib` draws one of the two relations between them, and `index`
+    /// draws both.
+    fn export() -> serde_json::Value {
+        serde_json::json!({
+            "relations": {
+                "r1": { "source": { "model": "app.server" }, "target": { "model": "lib.util" }, "kind": "calls" },
+                "r2": { "source": { "model": "app.view_" }, "target": { "model": "lib.util" }, "kind": "names" }
+            },
+            "views": {
+                "core": { "edges": [ { "id": "e1", "source": "app", "target": "lib", "relations": ["r1"] } ] },
+                "index": { "edges": [ { "id": "e2", "source": "app", "target": "lib", "relations": ["r1", "r2"] } ] }
+            }
+        })
+    }
+
+    type Pair<'a> = (&'a str, &'a str);
+
+    fn drawn(edges: &[(Pair, &[Pair])]) -> DrawnRelations {
+        let owned = |(a, b): &Pair| (a.to_string(), b.to_string());
+        edges
+            .iter()
+            .map(|(ends, relations)| (owned(ends), relations.iter().map(owned).collect()))
+            .collect()
+    }
+
+    /// What [`export`] says each view's edges draw.
+    fn exported() -> BTreeMap<String, DrawnRelations> {
+        BTreeMap::from([
+            (
+                "core".to_string(),
+                drawn(&[(("app", "lib"), &[("app.server", "lib.util")])]),
+            ),
+            (
+                "index".to_string(),
+                drawn(&[(
+                    ("app", "lib"),
+                    &[("app.server", "lib.util"), ("app.view_", "lib.util")],
+                )]),
+            ),
+        ])
+    }
+
+    #[test]
+    fn each_view_s_edges_draw_the_relations_the_export_lists_for_them() {
+        assert_eq!(drawn_relations(&export()), exported());
+    }
+
+    #[test]
+    fn a_view_with_a_relation_the_export_cannot_resolve_is_not_recorded() {
+        let mut export = export();
+        export["views"]["core"]["edges"][0]["relations"] = serde_json::json!(["r1", "gone"]);
+
+        let recorded: Vec<String> = drawn_relations(&export).into_keys().collect();
+
+        assert_eq!(recorded, ["index"]);
+    }
+
+    #[test]
+    fn a_view_with_an_edge_missing_an_end_is_not_recorded() {
+        let mut export = export();
+        export["views"]["index"]["edges"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("target");
+
+        let recorded: Vec<String> = drawn_relations(&export).into_keys().collect();
+
+        assert_eq!(recorded, ["core"]);
+    }
+
+    #[test]
+    fn drawn_relations_that_cannot_be_read_are_an_error_naming_the_file() {
+        // A directory where the file belongs: an error other than
+        // NotFound, which is not a render made without the file.
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join(DRAWN_FILE);
+        std::fs::create_dir(&path).unwrap();
+
+        match read_drawn(dir.path()) {
+            Err(LikeC4Error::Io { path: named, .. }) => assert_eq!(named, path),
+            other => panic!("expected Io, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_render_made_without_the_drawn_relations_has_none() {
+        let dir = tempfile::tempdir().unwrap();
+
+        let read = read_drawn(dir.path()).unwrap();
+
+        assert_eq!(read, BTreeMap::new());
+    }
+
+    #[test]
+    fn drawn_relations_in_another_shape_are_an_error_naming_the_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join(DRAWN_FILE);
+        std::fs::write(&path, "{\"edges\": [{\"from\": \"a\", \"to\": \"b\"}]}").unwrap();
+
+        match read_drawn(dir.path()) {
+            Err(LikeC4Error::Edges { path: named, .. }) => assert_eq!(named, path),
+            other => panic!("expected Edges, got {other:?}"),
+        }
     }
 
     #[test]

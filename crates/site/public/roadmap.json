@@ -76,6 +76,7 @@
       "title": "Edges that list only what they draw",
       "blurb": "An edge's popover lists the relations that edge draws, not every relation between its endpoints, so a filtered view stays filtered.",
       "horizon": "now",
+      "status": "done",
       "acceptance": [
         {
           "criterion": "In a view that draws only some of the relations between two elements, an edge's popover lists only the ones it draws",

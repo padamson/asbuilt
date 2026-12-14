@@ -427,6 +427,32 @@ fn likec4_render_writes_one_svg_per_view_and_replaces_only_its_own_files() {
 
 #[test]
 #[ignore = "needs npx (Node) and network; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
+fn likec4_render_records_only_the_relations_a_filtered_view_draws() {
+    let ws = consumer_copy();
+    let dir = ws.root().join("docs/architecture");
+    let out = dir.join("views");
+    // The model's two relations between top-level elements are
+    // e2e.tests -> app.client (calls) and app.server -> node_driver (uses).
+    ws.write(
+        "docs/architecture/views.c4",
+        "views {\n  view no_uses {\n    include *\n    exclude * -> * where kind is uses\n  }\n}\n",
+    );
+
+    likec4::render(&dir, &out).unwrap();
+
+    let dot = std::fs::read_to_string(out.join("no_uses.dot")).unwrap();
+    let recorded = likec4::read_drawn(&out).unwrap().remove("no_uses");
+    assert_eq!(
+        recorded.and_then(|drawn| drawn.for_dot(&dot)),
+        Some(BTreeMap::from([(
+            ("e2e".to_string(), "app".to_string()),
+            [("e2e.tests".to_string(), "app.client".to_string())].into()
+        )]))
+    );
+}
+
+#[test]
+#[ignore = "needs npx (Node) and network; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
 fn likec4_a_themed_kind_validates_and_renders_in_its_color() {
     let ws = consumer_copy();
     let config = ws.root().join("asbuilt.toml");

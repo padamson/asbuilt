@@ -35,11 +35,21 @@ pub fn escape(text: &str) -> String {
     out
 }
 
-/// A rendered view as `render` left it: the SVG, and the `.dot` beside it.
+/// An edge's or a relation's source and target, as LikeC4 ids.
+pub type Ends = (String, String);
+
+/// The relations each edge of a view draws, as LikeC4 computed the view:
+/// each relation's ends by the ends of the edge that draws it.
+pub type DrawnRelations = BTreeMap<Ends, BTreeSet<Ends>>;
+
+/// A rendered view as `render` left it: the SVG, the `.dot` beside it,
+/// and the relations its edges draw. An edge `drawn` does not name (every
+/// edge, when it is `None`) stands for every relation between its ends.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ViewSource {
     pub svg: String,
     pub dot: Option<String>,
+    pub drawn: Option<DrawnRelations>,
 }
 
 /// What a page knows about an element a view may draw: its kind, the
@@ -617,6 +627,7 @@ mod tests {
         ViewSource {
             svg: SVG.into(),
             dot: Some(DOT.into()),
+            ..Default::default()
         }
     }
 
@@ -647,6 +658,7 @@ mod tests {
         let source = ViewSource {
             svg: SVG.into(),
             dot: None,
+            ..Default::default()
         };
         assert_eq!(inline(&source, "view_app", "app", &nodes()), None);
     }
@@ -656,6 +668,7 @@ mod tests {
         let source = ViewSource {
             svg: SVG.into(),
             dot: Some("digraph { a -> b }".into()),
+            ..Default::default()
         };
         assert_eq!(inline(&source, "view_app", "app", &nodes()), None);
     }
@@ -786,6 +799,7 @@ mod tests {
         let source = ViewSource {
             svg: SVG.to_string(),
             dot: Some(dot),
+            ..Default::default()
         };
         let out = inline(&source, "view_app", "app", &nodes()).unwrap();
         assert_eq!(out.edges, [("app".to_string(), "node_driver".to_string())]);
@@ -891,6 +905,7 @@ mod tests {
                 "<text x=\"1\" y=\"2\" data-note=\"a>b\" fill=\"#bfdbfe\">",
             ),
             dot: Some(DOT.into()),
+            ..Default::default()
         };
         let svg = inline(&source, "view_app", "app", &nodes()).unwrap().html;
         assert!(
@@ -904,6 +919,7 @@ mod tests {
         let source = ViewSource {
             svg: SVG.replace("<g id=\"graph0\"", "<?render x?><g id=\"graph0\""),
             dot: Some(DOT.into()),
+            ..Default::default()
         };
         let svg = inline(&source, "view_app", "app", &nodes()).unwrap().html;
         assert!(!svg.contains("<?render"), "{svg}");
@@ -931,6 +947,7 @@ mod tests {
         let source = ViewSource {
             svg,
             dot: Some(DOT.into()),
+            ..Default::default()
         };
         let out = inline(&source, "view_app", "app", &nodes()).unwrap().html;
         for gone in ["script", "alert", "foreignObject", "<div>", "onclick"] {
@@ -944,6 +961,7 @@ mod tests {
         let source = ViewSource {
             svg: "<svg viewBox=\"0 0 1 1><g>".into(),
             dot: Some(DOT.into()),
+            ..Default::default()
         };
         assert_eq!(inline(&source, "view_app", "app", &nodes()), None);
     }

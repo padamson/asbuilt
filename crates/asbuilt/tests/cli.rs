@@ -7,6 +7,7 @@ mod common;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+use asbuilt::likec4;
 use common::Workspace;
 
 fn asbuilt() -> Command {
@@ -941,6 +942,102 @@ fn docs_inlines_a_view_whose_dot_likec4_wrote() {
         index.contains("<g id=\"index-node1\" class=\"node c4-k-container\">"),
         "{index}"
     );
+}
+
+/// The `index` view's `.dot`, with an edge for each of the model's two
+/// relations between top-level elements.
+const TWO_EDGE_DOT: &str = "digraph {\n    graph [likec4_viewId=index];\n    app [likec4_id=app];\n    e2e [likec4_id=e2e];\n    driver [likec4_id=node_driver];\n    app -> driver [likec4_id=a];\n    e2e -> app [likec4_id=b];\n}\n";
+
+/// A consumer whose `index` view is rendered as [`TWO_EDGE_DOT`], with
+/// `record` as the render's record of drawn relations.
+fn two_edge_index(record: &str) -> Workspace {
+    let ws = scratch_copy();
+    let node = |n: &str| format!("<g class=\"node\"><title>{n}</title></g>");
+    let edge = |a: &str, b: &str| format!("<g class=\"edge\"><title>{a}&#45;&gt;{b}</title></g>");
+    ws.write(
+        "docs/architecture/views/index.svg",
+        &format!(
+            "<svg viewBox=\"0 0 1 1\" xmlns=\"http://www.w3.org/2000/svg\">{}{}{}{}{}</svg>",
+            node("app"),
+            node("e2e"),
+            node("driver"),
+            edge("app", "driver"),
+            edge("e2e", "app"),
+        ),
+    );
+    ws.write("docs/architecture/views/index.dot", TWO_EDGE_DOT);
+    ws.write(
+        &format!("docs/architecture/views/{}", likec4::DRAWN_FILE),
+        record,
+    );
+    ws
+}
+
+/// A record saying the view drawn as `dot` draws `app.server ->
+/// node_driver` on its first edge and nothing on `e2e -> app`, as a view
+/// that filters the second relation out would.
+fn record_dropping_e2e_to_app(dot: &str) -> String {
+    format!(
+        "{{\"index\": [\"{}\", [[[\"app\", \"node_driver\"], [[\"app.server\", \"node_driver\"]]], [[\"e2e\", \"app\"], []]]]}}",
+        likec4::fingerprint(dot)
+    )
+}
+
+/// The edges the `index` page's popover data lists relations for.
+fn edges_with_relations(ws: &Workspace) -> Vec<String> {
+    let index = std::fs::read_to_string(ws.root().join("out/index.html")).unwrap();
+    let open = "<script type=\"application/json\" class=\"viewer-edges\">";
+    let data = &index[index.find(open).unwrap_or_else(|| panic!("{index}")) + open.len()..];
+    let edges = json(&data.as_bytes()[..data.find("</script>").unwrap()]);
+    edges.as_object().unwrap().keys().cloned().collect()
+}
+
+#[test]
+fn docs_lists_on_each_edge_only_the_relations_its_render_says_it_draws() {
+    let ws = two_edge_index(&record_dropping_e2e_to_app(TWO_EDGE_DOT));
+
+    let out = docs_run(&ws, &["-o", "out"]);
+
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    assert_eq!(edges_with_relations(&ws), ["app->node_driver"]);
+}
+
+#[test]
+fn docs_ignores_what_a_render_recorded_for_a_dot_drawn_since() {
+    let ws = two_edge_index(&record_dropping_e2e_to_app(
+        "digraph { an earlier drawing }",
+    ));
+
+    let out = docs_run(&ws, &["-o", "out"]);
+
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    assert_eq!(edges_with_relations(&ws), ["app->node_driver", "e2e->app"]);
+}
+
+#[test]
+fn docs_warns_of_a_record_no_render_wrote_and_lists_every_relation() {
+    let ws = two_edge_index("{\"edges\": [{\"from\": \"a\", \"to\": \"b\"}]}");
+
+    let out = docs_run(&ws, &["-o", "out"]);
+
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let stderr = text(&out.stderr);
+    assert!(
+        stderr.contains(likec4::DRAWN_FILE) && stderr.contains("asbuilt render"),
+        "{stderr}"
+    );
+    assert_eq!(edges_with_relations(&ws), ["app->node_driver", "e2e->app"]);
+}
+
+#[test]
+fn docs_without_the_viewer_does_not_read_the_record() {
+    let ws = two_edge_index("not a record");
+
+    let out = docs_run(&ws, &["-o", "out", "--no-viewer"]);
+
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let stderr = text(&out.stderr);
+    assert!(!stderr.contains(likec4::DRAWN_FILE), "{stderr}");
 }
 
 #[test]
