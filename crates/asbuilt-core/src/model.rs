@@ -236,17 +236,17 @@ pub fn dotted(id: &[String]) -> String {
 /// `packages/language-server/src/*.langium` between the two tags, probe
 /// any new word by validating a model that uses it as a nested element,
 /// then move this.
-pub const RESERVED_GRAMMAR_VERSION: &str = "1.60.0";
+pub const RESERVED_GRAMMAR_VERSION: &str = "1.61.1";
 
 /// Words likec4 refuses as an element id: every keyword token of the
 /// grammar at [`RESERVED_GRAMMAR_VERSION`] (extracted from the language
 /// server bundle) plus `this`, `it`, `true`, and `false`, each confirmed
 /// by validating a model with the word as a nested element. A keyword the
 /// grammar's `Id` rule also accepts is not here: `model`, `element`,
-/// `group`, `node`, `deployment`, `instance`, `relationship`, and
-/// `routing`, and every value a style property takes (`person`, `red`,
-/// `small`, `dashed`, `ortho`). A module named a word in this list gets
-/// a trailing `_`.
+/// `group`, `node`, `deployment`, `instance`, `relationship`, `diff`,
+/// `add`, `remove`, and `routing`, and every value a style property
+/// takes (`person`, `red`, `small`, `dashed`, `ortho`). A module named a
+/// word in this list gets a trailing `_`.
 pub const RESERVED: &[&str] = &[
     "BottomTop",
     "LeftRight",
@@ -258,6 +258,7 @@ pub const RESERVED: &[&str] = &[
     "color",
     "deploymentNode",
     "description",
+    "descriptionFile",
     "dynamic",
     "dynamicPredicateGroup",
     "exclude",
@@ -515,6 +516,16 @@ mod tests {
         assert_eq!(sanitize_segment("summary"), "summary_");
         // New in likec4 1.60.0, an element style property.
         assert_eq!(sanitize_segment("sizing"), "sizing_");
+        // New in likec4 1.61.0, an element property.
+        assert_eq!(sanitize_segment("descriptionFile"), "descriptionFile_");
+    }
+
+    #[test]
+    fn the_model_diff_keywords_are_not_reserved() {
+        // New keywords in likec4 1.61.0 that its `Id` rule also accepts.
+        for word in ["diff", "add", "remove"] {
+            assert_eq!(sanitize_segment(word), word);
+        }
     }
 
     #[test]

@@ -19,7 +19,7 @@ pub mod likec4;
 
 /// The LikeC4 release every `npx likec4` call is pinned to. The emitter
 /// facts in `asbuilt-core` were verified against this version.
-pub const LIKEC4_VERSION: &str = "1.60.0";
+pub const LIKEC4_VERSION: &str = "1.61.1";
 
 /// An element as the JSON reports of `check` and `conform` name one: its
 /// `id`, its `kind`, and the surveyed language's `noun` for that kind.

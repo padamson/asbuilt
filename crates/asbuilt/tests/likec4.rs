@@ -43,7 +43,9 @@ fn relation(source: &str, target: &str, kind: RelationKind, items: &[&str]) -> R
 /// a bin beside the lib, the tests and the examples elements), plus the
 /// ids most likely to collide with LikeC4 keywords: a module named
 /// `model`, one named `view`, one named `element`, and a crate named
-/// `views`.
+/// `views`, and each word a likec4 bump added to the grammar, reserved
+/// (`sizing`, `descriptionFile`) or accepted as an id (`diff`, `add`,
+/// `remove`).
 fn probe_model() -> Model {
     let mut app = element("app", ElementKind::Container);
     app.technology = Some("library crate".into());
@@ -56,6 +58,16 @@ fn probe_model() -> Model {
     // Reserved from likec4 1.60.0, so emitted as `sizing_`.
     let mut sizing_mod = element("app.sizing", ElementKind::Component);
     sizing_mod.path = Some("crates/app/src/sizing.rs".into());
+    // Reserved from likec4 1.61.0, so emitted as `descriptionFile_`.
+    let mut description_file_mod = element("app.descriptionFile", ElementKind::Component);
+    description_file_mod.path = Some("crates/app/src/descriptionFile.rs".into());
+    // Keywords from likec4 1.61.0 its `Id` rule accepts, so they keep their names.
+    let mut diff_mod = element("app.diff", ElementKind::Component);
+    diff_mod.path = Some("crates/app/src/diff.rs".into());
+    let mut add_mod = element("app.add", ElementKind::Component);
+    add_mod.path = Some("crates/app/src/add.rs".into());
+    let mut remove_mod = element("app.remove", ElementKind::Component);
+    remove_mod.path = Some("crates/app/src/remove.rs".into());
     let mut inner = element("app.view.element", ElementKind::Component);
     inner.path = Some("crates/app/src/view/element.rs".into());
     let mut cli = element("app.cli", ElementKind::Bin);
@@ -81,8 +93,22 @@ fn probe_model() -> Model {
     spawns.technology = Some("stdio".into());
     Model {
         elements: vec![
-            app, model_mod, view_mod, sizing_mod, inner, cli, tests, examples, views, digit,
-            driver, browsers,
+            app,
+            model_mod,
+            view_mod,
+            sizing_mod,
+            description_file_mod,
+            diff_mod,
+            add_mod,
+            remove_mod,
+            inner,
+            cli,
+            tests,
+            examples,
+            views,
+            digit,
+            driver,
+            browsers,
         ],
         relations: vec![
             relation(
