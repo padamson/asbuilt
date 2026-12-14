@@ -1,11 +1,12 @@
 {
-  "version": 1,
   "skills": {
     "playwright-rs-usage": {
-      "source": "padamson/playwright-rust",
-      "sourceType": "github",
+      "commit": "e5023a398a4005030053670484dff5231bd7bf47",
+      "computedHash": "c799f4ce39e18b4670f5c398f573f29c60dae192c1bda2e6a22f86f04da4b096",
       "skillPath": "skills/playwright-rs-usage/SKILL.md",
-      "computedHash": "cb9b690d4ab26ded82477ae1fe437be39379854c006310fb2b6c96d45c76b339"
+      "source": "padamson/playwright-rust",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
