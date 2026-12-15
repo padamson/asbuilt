@@ -68,6 +68,17 @@ from = "asbuilt.likec4"
 title = "lays out with"
 
 [[externals]]
+id = "git"
+kind = "process"
+title = "Git"
+technology = "git subprocess"
+description = "Resolves the revisions `asbuilt diff` compares and reads the committed model at each."
+
+[[externals.relations]]
+from = "asbuilt.git"
+title = "runs"
+
+[[externals]]
 id = "chromium"
 kind = "process"
 title = "Chromium"

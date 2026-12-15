@@ -91,6 +91,7 @@ asbuilt survey                 # writes docs/architecture/model.c4
 asbuilt check                  # exit 1 with a diff, naming what changed, when the model is stale
 asbuilt check --format json    # the same as one JSON object
 asbuilt conform                # exit 1 naming each relation that breaks a declared layer; reports module cycles
+asbuilt diff main...HEAD       # what changed in the committed model since this branch left main
 asbuilt validate               # likec4 validate over the model directory (and curated views beside it)
 asbuilt export json            # docs/architecture/model.json, machine-independent
 asbuilt render                 # one SVG per view under docs/architecture/views/

@@ -20,7 +20,7 @@ slices below.
 
 **Approach:** Vertical slicing with outside-in TDD.
 
-**Status:** Accepted. Slice 1 is next.
+**Status:** Accepted. Slice 1 is done; slice 2 is next.
 
 ---
 
@@ -232,9 +232,10 @@ the text rendering.
 - Unit tests in `diff.rs` for the range parse (`a..b`, `a...b`, an empty
   side, no dots).
 
-Docs: the README's command list, `skills/asbuilt/references/cli.md` with
-a `metadata.version` bump, the `CLAUDE.md` CLI crate line (the CLI now
-runs `git`), and `model.c4` for the two new modules.
+Docs: `CHANGELOG.md` (Added), the README's command list,
+`skills/asbuilt/references/cli.md` with a `metadata.version` bump, the
+`CLAUDE.md` CLI crate line (the CLI now runs `git`), and `model.c4` for
+the new modules and the `git` external.
 
 ### Slice 2: `--format json`
 

@@ -1,7 +1,7 @@
 //! The `asbuilt` CLI crate: `main.rs` parses arguments, and this
 //! library runs the subcommands (`commands`), renders what `conform`
-//! found (`conform`), and makes every call to the pinned LikeC4
-//! (`likec4`).
+//! found (`conform`) and what `diff` compared (`diff`), and makes every
+//! call to Git (`git`) and to the pinned LikeC4 (`likec4`).
 //!
 //! Everything downstream of the model (validation, export, rendering)
 //! is LikeC4's, reached by shelling out to `npx likec4` at one pinned
@@ -13,8 +13,11 @@
     html_favicon_url = "https://padamson.github.io/asbuilt/mark.svg"
 )]
 
+mod changes;
 pub mod commands;
 pub mod conform;
+pub mod diff;
+pub mod git;
 pub mod likec4;
 
 /// The LikeC4 release every `npx likec4` call is pinned to. The emitter

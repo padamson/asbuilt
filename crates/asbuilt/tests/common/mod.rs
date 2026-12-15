@@ -7,6 +7,7 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 use std::time::{Duration, Instant};
 
 use tempfile::TempDir;
@@ -66,6 +67,12 @@ impl Workspace {
     /// `target` directory, so a test can modify a fixture without
     /// touching the committed one.
     pub fn copy_from(&self, source: &Path) {
+        self.copy_into(source, "");
+    }
+
+    /// Copy a directory tree into `dir` under the workspace (created if
+    /// need be), skipping any `target` directory.
+    pub fn copy_into(&self, source: &Path, dir: &str) {
         fn copy_dir(from: &Path, to: &Path) {
             fs::create_dir_all(to).expect("create dir");
             for entry in fs::read_dir(from).expect("read dir") {
@@ -82,11 +89,93 @@ impl Workspace {
                 }
             }
         }
-        copy_dir(source, &self.root);
+        copy_dir(source, &self.root.join(dir));
     }
 }
 
 impl Default for Workspace {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// `cmd` cut off from the Git around the test: no inherited `GIT_*`
+/// variable, and no global or system config. The pre-commit hook runs
+/// the suite from inside `git commit`, which sets `GIT_INDEX_FILE` to
+/// the real repository's index; a scratch repository's `git add` that
+/// inherited it would write there.
+pub fn isolated_from_git(cmd: &mut Command) -> &mut Command {
+    for (name, _) in std::env::vars_os() {
+        if name.to_string_lossy().starts_with("GIT_") {
+            cmd.env_remove(name);
+        }
+    }
+    cmd.env("GIT_CONFIG_NOSYSTEM", "1").env(
+        "GIT_CONFIG_GLOBAL",
+        if cfg!(windows) { "NUL" } else { "/dev/null" },
+    )
+}
+
+/// A Git repository on `main` in a scratch directory, for the commands
+/// that read the model at a revision.
+pub struct GitRepo {
+    ws: Workspace,
+}
+
+impl GitRepo {
+    pub fn new() -> Self {
+        let repo = Self {
+            ws: Workspace::new(),
+        };
+        repo.git(&["init", "--quiet", "--initial-branch=main"]);
+        repo
+    }
+
+    pub fn workspace(&self) -> &Workspace {
+        &self.ws
+    }
+
+    pub fn root(&self) -> &Path {
+        self.ws.root()
+    }
+
+    /// Run `git` in the repository, fail the test on a non-zero exit, and
+    /// return its stdout, trimmed.
+    pub fn git(&self, args: &[&str]) -> String {
+        let out = isolated_from_git(&mut Command::new("git"))
+            .current_dir(self.root())
+            .env("GIT_AUTHOR_NAME", "asbuilt tests")
+            .env("GIT_AUTHOR_EMAIL", "tests@asbuilt.invalid")
+            .env("GIT_COMMITTER_NAME", "asbuilt tests")
+            .env("GIT_COMMITTER_EMAIL", "tests@asbuilt.invalid")
+            .args(args)
+            .output()
+            .expect("run git");
+        assert!(
+            out.status.success(),
+            "git {args:?}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        String::from_utf8_lossy(&out.stdout).trim().to_string()
+    }
+
+    /// Commit everything in the working tree and return the commit's SHA.
+    pub fn commit_all(&self, message: &str) -> String {
+        self.git(&["add", "--all"]);
+        self.git(&[
+            "commit",
+            "--quiet",
+            "--no-verify",
+            "--no-gpg-sign",
+            "--allow-empty",
+            "-m",
+            message,
+        ]);
+        self.git(&["rev-parse", "HEAD"])
+    }
+}
+
+impl Default for GitRepo {
     fn default() -> Self {
         Self::new()
     }

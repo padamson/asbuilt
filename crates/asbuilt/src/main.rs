@@ -1,8 +1,9 @@
 //! The `asbuilt` command line: `survey` writes the model, `check` fails
 //! when the committed one is stale, `conform` fails when the code breaks
-//! the architecture declared in `asbuilt.toml`, `docs` writes the documentation
-//! tree, and `validate`, `export json` and `render` hand the model to
-//! the pinned LikeC4.
+//! the architecture declared in `asbuilt.toml`, `diff` names what changed
+//! in the committed model between two revisions, `docs` writes the
+//! documentation tree, and `validate`, `export json` and `render` hand the
+//! model to the pinned LikeC4.
 
 use std::path::PathBuf;
 
@@ -57,6 +58,14 @@ enum Command {
         /// object on stdout with all of it.
         #[arg(long, value_enum, default_value_t = FormatArg::Text)]
         format: FormatArg,
+    },
+    /// Name each element and relation added, removed, or changed in the committed model between two revisions (needs git).
+    Diff {
+        /// `<a>..<b>` compares the two commits; `<a>...<b>` compares
+        /// their merge base with `<b>`. An empty side is `HEAD`.
+        range: String,
+        /// The repository root; the current directory by default.
+        root: Option<PathBuf>,
     },
     /// Run `likec4 validate` over the model directory (needs Node).
     Validate {
@@ -165,6 +174,13 @@ fn main() {
             root.as_deref().unwrap_or(".".as_ref()),
             config,
             (*format).into(),
+            &mut std::io::stdout().lock(),
+            &mut std::io::stderr().lock(),
+        ),
+        Command::Diff { range, root } => commands::diff(
+            root.as_deref().unwrap_or(".".as_ref()),
+            config,
+            range,
             &mut std::io::stdout().lock(),
             &mut std::io::stderr().lock(),
         ),

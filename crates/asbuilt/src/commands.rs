@@ -1,7 +1,8 @@
 //! The subcommands, as functions that return an exit code, so the binary
-//! is a thin `main` and the tests can drive each path. `survey`, `check`
-//! and `conform` need no Node; `validate`, `export json` and `render` shell
-//! out to the pinned LikeC4 (and `render` to its WebAssembly Graphviz).
+//! is a thin `main` and the tests can drive each path. `survey`, `check`,
+//! `conform`, and `diff` need no Node (`diff` runs `git`); `validate`,
+//! `export json` and `render` shell out to the pinned LikeC4 (and `render`
+//! to its WebAssembly Graphviz).
 
 use std::io::{self, Write};
 use std::path::{Component, Path, PathBuf};
@@ -15,7 +16,10 @@ use asbuilt_core::{
 };
 use asbuilt_rust::RustFrontend;
 
+use crate::changes;
+use crate::diff::{self, Comparison};
 use crate::element_json;
+use crate::git::{self, GitError};
 use crate::likec4::{self, LikeC4Error};
 
 pub const EXIT_OK: i32 = 0;
@@ -80,6 +84,29 @@ pub enum CliError {
 
     #[error(transparent)]
     LikeC4(#[from] LikeC4Error),
+
+    #[error(transparent)]
+    Git(#[from] GitError),
+
+    #[error("`{arg}` is not a range; `asbuilt diff` compares <a>..<b> or <a>...<b>")]
+    NotARange { arg: String },
+
+    /// Neither revision has the model; `from` and `to` name them as the
+    /// message reads them (`` `main` ``, or the merge base of two).
+    #[error("no model at {path} in {from} or in {to}")]
+    NoModelAtEither {
+        path: PathBuf,
+        from: String,
+        to: String,
+    },
+
+    #[error(
+        "`{from}` and `{to}` share no history, so `{from}...{to}` has no merge base to compare from"
+    )]
+    NoMergeBase { from: String, to: String },
+
+    #[error("`asbuilt diff` reads the model from Git under the root, and {path} is outside it")]
+    ModelOutsideRoot { path: PathBuf },
 }
 
 /// The config every command reads, refused before the command does
@@ -198,6 +225,9 @@ pub struct OutputTarget {
     /// The path as shown in messages and the diff header: relative to
     /// the root when under it, otherwise absolute.
     pub label: String,
+    /// The path relative to the root, with `/` separators; `None` when it
+    /// is not under the root.
+    pub relative: Option<String>,
     pub path: PathBuf,
     pub link_prefix: String,
 }
@@ -220,12 +250,12 @@ pub fn output_target(
         .parent()
         .map(Path::to_path_buf)
         .unwrap_or_else(|| root.clone());
-    let label = match path.strip_prefix(&root) {
-        Ok(rel) => slashes(rel),
-        Err(_) => path.to_string_lossy().into_owned(),
-    };
+    let relative = path.strip_prefix(&root).ok().map(slashes);
     Ok(OutputTarget {
-        label,
+        label: relative
+            .clone()
+            .unwrap_or_else(|| path.to_string_lossy().into_owned()),
+        relative,
         link_prefix: link_prefix(&out_dir, &root),
         path,
     })
@@ -430,6 +460,67 @@ pub fn conform(
     })
 }
 
+/// Name what changed in the committed model between the two revisions of
+/// `range`, read from Git at the path the working tree's config names: on
+/// `out`, or for a model asbuilt did not write, the patch on `out` and a
+/// note on `err`.
+pub fn diff(
+    root: &Path,
+    config_path: Option<&Path>,
+    range: &str,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> Result<i32, CliError> {
+    let config = load_config(root, config_path)?;
+    let target = output_target(root, &config, None)?;
+    let Some(label) = &target.relative else {
+        return Err(CliError::ModelOutsideRoot { path: target.path });
+    };
+    let sides = diff::parse_range(range).ok_or_else(|| CliError::NotARange {
+        arg: range.to_string(),
+    })?;
+    let from = git::commit(root, sides.from)?;
+    let to = git::commit(root, sides.to)?;
+    let from = if sides.from_merge_base {
+        git::merge_base(root, &from, &to)?.ok_or_else(|| CliError::NoMergeBase {
+            from: sides.from.to_string(),
+            to: sides.to.to_string(),
+        })?
+    } else {
+        from
+    };
+    let before = git::show(root, &from, label)?;
+    let after = git::show(root, &to, label)?;
+    if before.is_none() && after.is_none() {
+        return Err(CliError::NoModelAtEither {
+            path: PathBuf::from(label),
+            from: if sides.from_merge_base {
+                format!("the merge base of `{}` and `{}`", sides.from, sides.to)
+            } else {
+                format!("`{}`", sides.from)
+            },
+            to: format!("`{}`", sides.to),
+        });
+    }
+    let detected = detected(root);
+    let noun = |kind: &str| noun(&detected, kind);
+    let changes = match diff::compare_models(before.as_deref(), after.as_deref(), label) {
+        Comparison::Same => None,
+        Comparison::Changes(changes) => Some(changes),
+        Comparison::Unreadable { patch } => {
+            let _ = write!(out, "{patch}");
+            let _ = writeln!(
+                err,
+                "{label}: not a model this release wrote in {range}; see the diff"
+            );
+            return Ok(EXIT_OK);
+        }
+    };
+    let report = diff::text(label, range, (&from, &to), changes.as_deref(), &noun);
+    let _ = write!(out, "{report}");
+    Ok(EXIT_OK)
+}
+
 /// How `check` and `conform` report.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Format {
@@ -543,57 +634,9 @@ fn summary(label: &str, changes: Option<&[Change]>, noun: &dyn Fn(&str) -> Strin
             "{label}: no element or relation changed; see the diff"
         )];
     }
-    let count = match changes.len() {
-        1 => "1 change".to_string(),
-        n => format!("{n} changes"),
-    };
-    std::iter::once(format!("{label}: {count}"))
-        .chain(changes.iter().map(|c| format!("  {}", describe(c, noun))))
+    std::iter::once(format!("{label}: {}", changes::count(changes.len())))
+        .chain(changes::lines(changes, noun))
         .collect()
-}
-
-/// One change as a line: elements by the language's noun and id,
-/// relations in the model file's arrow form.
-fn describe(change: &Change, noun: &dyn Fn(&str) -> String) -> String {
-    match change {
-        Change::ElementAdded { id, kind } => format!("+ {} {id}", noun(kind)),
-        Change::ElementRemoved { id, kind } => format!("- {} {id}", noun(kind)),
-        Change::ElementChanged {
-            id,
-            kind,
-            kind_was: _,
-            fields,
-        } => {
-            let fields: Vec<&str> = fields.iter().map(|f| f.name()).collect();
-            format!("~ {} {id}: {}", noun(kind), fields.join(", "))
-        }
-        Change::RelationAdded { from, to, kind } => format!("+ {from} -[{kind}]-> {to}"),
-        Change::RelationRemoved { from, to, kind } => format!("- {from} -[{kind}]-> {to}"),
-        Change::RelationChanged {
-            from,
-            to,
-            kind,
-            kind_was,
-            label,
-            gained,
-            lost,
-            technology,
-        } => {
-            let mut parts = Vec::new();
-            if let Some(was) = kind_was {
-                parts.push(format!("{was} to {kind}"));
-            }
-            parts.extend(gained.iter().map(|name| format!("+ {name}")));
-            parts.extend(lost.iter().map(|name| format!("- {name}")));
-            if *label && gained.is_empty() && lost.is_empty() {
-                parts.push("label".to_string());
-            }
-            if *technology {
-                parts.push("technology".to_string());
-            }
-            format!("~ {from} -> {to}: {}", parts.join(", "))
-        }
-    }
 }
 
 /// The directory holding the committed model and any curated `.c4`
@@ -1142,12 +1185,7 @@ mod tests {
         ));
     }
 
-    use asbuilt_core::ElementField;
-
-    /// Rust's nouns, as `check` gets them for a Cargo root.
-    fn rust_noun(kind: &str) -> String {
-        RustFrontend.noun(kind).unwrap_or(kind).to_string()
-    }
+    use crate::changes::rust_noun;
 
     #[test]
     fn a_cargo_root_s_kinds_take_rust_s_nouns() {
@@ -1159,120 +1197,6 @@ mod tests {
     #[test]
     fn a_root_no_front_end_reads_keeps_the_kind() {
         assert_eq!(noun(&detected(root().path()), "container"), "container");
-    }
-
-    fn line(change: Change) -> String {
-        describe(&change, &rust_noun)
-    }
-
-    #[test]
-    fn an_added_element_is_named_by_the_language_s_noun() {
-        assert_eq!(
-            line(Change::ElementAdded {
-                id: "app.store".into(),
-                kind: "component".into()
-            }),
-            "+ module app.store"
-        );
-    }
-
-    #[test]
-    fn a_removed_element_of_a_kind_without_a_noun_keeps_the_kind() {
-        assert_eq!(
-            line(Change::ElementRemoved {
-                id: "node_driver".into(),
-                kind: "process".into()
-            }),
-            "- process node_driver"
-        );
-    }
-
-    #[test]
-    fn a_changed_element_lists_its_fields() {
-        assert_eq!(
-            line(Change::ElementChanged {
-                id: "app".into(),
-                kind: "container".into(),
-                kind_was: None,
-                fields: vec![ElementField::Description, ElementField::Tags]
-            }),
-            "~ crate app: description, tags"
-        );
-    }
-
-    #[test]
-    fn an_added_relation_is_written_in_the_model_s_arrow_form() {
-        assert_eq!(
-            line(Change::RelationAdded {
-                from: "app.client".into(),
-                to: "app.store".into(),
-                kind: "calls".into()
-            }),
-            "+ app.client -[calls]-> app.store"
-        );
-    }
-
-    #[test]
-    fn a_removed_relation_is_written_in_the_model_s_arrow_form() {
-        assert_eq!(
-            line(Change::RelationRemoved {
-                from: "app.client".into(),
-                to: "app.server".into(),
-                kind: "calls".into()
-            }),
-            "- app.client -[calls]-> app.server"
-        );
-    }
-
-    #[test]
-    fn a_changed_relation_lists_its_kind_names_and_technology() {
-        assert_eq!(
-            line(Change::RelationChanged {
-                from: "a".into(),
-                to: "b".into(),
-                kind: "constructs".into(),
-                kind_was: Some("calls".into()),
-                label: true,
-                gained: vec!["New".into()],
-                lost: vec!["old".into()],
-                technology: true
-            }),
-            "~ a -> b: calls to constructs, + New, - old, technology"
-        );
-    }
-
-    #[test]
-    fn a_relation_whose_technology_alone_changed_says_only_technology() {
-        assert_eq!(
-            line(Change::RelationChanged {
-                from: "a".into(),
-                to: "b".into(),
-                kind: "uses".into(),
-                kind_was: None,
-                label: false,
-                gained: vec![],
-                lost: vec![],
-                technology: true
-            }),
-            "~ a -> b: technology"
-        );
-    }
-
-    #[test]
-    fn a_relabeled_relation_with_no_name_gained_or_lost_says_label() {
-        assert_eq!(
-            line(Change::RelationChanged {
-                from: "a".into(),
-                to: "b".into(),
-                kind: "uses".into(),
-                kind_was: None,
-                label: true,
-                gained: vec![],
-                lost: vec![],
-                technology: false
-            }),
-            "~ a -> b: label"
-        );
     }
 
     #[test]

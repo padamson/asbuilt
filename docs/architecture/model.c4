@@ -60,8 +60,8 @@ model {
   asbuilt = container 'asbuilt' {
     description 'The `asbuilt` CLI crate: `main.rs` parses arguments, and this
 library runs the subcommands (`commands`), renders what `conform`
-found (`conform`), and makes every call to the pinned LikeC4
-(`likec4`).'
+found (`conform`) and what `diff` compared (`diff`), and makes every
+call to Git (`git`) and to the pinned LikeC4 (`likec4`).'
     technology 'library and binary crate'
     metadata {
       path 'crates/asbuilt'
@@ -71,19 +71,29 @@ found (`conform`), and makes every call to the pinned LikeC4
       #bin
       description 'The `asbuilt` command line: `survey` writes the model, `check` fails
 when the committed one is stale, `conform` fails when the code breaks
-the architecture declared in `asbuilt.toml`, `docs` writes the documentation
-tree, and `validate`, `export json` and `render` hand the model to
-the pinned LikeC4.'
+the architecture declared in `asbuilt.toml`, `diff` names what changed
+in the committed model between two revisions, `docs` writes the
+documentation tree, and `validate`, `export json` and `render` hand the
+model to the pinned LikeC4.'
       metadata {
         path 'crates/asbuilt/src/main.rs'
       }
       link ../../crates/asbuilt/src/main.rs
     }
+    changes = component 'changes' {
+      description 'How `check` and `diff` name what changed in a model: the count, and
+one line per change.'
+      metadata {
+        path 'crates/asbuilt/src/changes.rs'
+      }
+      link ../../crates/asbuilt/src/changes.rs
+    }
     commands = component 'commands' {
       description 'The subcommands, as functions that return an exit code, so the binary
-is a thin `main` and the tests can drive each path. `survey`, `check`
-and `conform` need no Node; `validate`, `export json` and `render` shell
-out to the pinned LikeC4 (and `render` to its WebAssembly Graphviz).'
+is a thin `main` and the tests can drive each path. `survey`, `check`,
+`conform`, and `diff` need no Node (`diff` runs `git`); `validate`,
+`export json` and `render` shell out to the pinned LikeC4 (and `render`
+to its WebAssembly Graphviz).'
       metadata {
         path 'crates/asbuilt/src/commands.rs'
       }
@@ -99,6 +109,24 @@ writes them, which is also a spelling `asbuilt.toml` resolves.'
         path 'crates/asbuilt/src/conform.rs'
       }
       link ../../crates/asbuilt/src/conform.rs
+    }
+    diff = component 'diff' {
+      description '`asbuilt diff`\'s decisions, pure over owned values: the range it
+compares, what changed between the model at each end, and the text
+that names it.'
+      metadata {
+        path 'crates/asbuilt/src/diff.rs'
+      }
+      link ../../crates/asbuilt/src/diff.rs
+    }
+    git = component 'git' {
+      description 'Every call `diff` makes to Git, each a `git` process run in the
+repository root: a revision resolved to its commit, the merge base of
+two commits, and a file as a commit has it.'
+      metadata {
+        path 'crates/asbuilt/src/git.rs'
+      }
+      link ../../crates/asbuilt/src/git.rs
     }
     likec4 = component 'likec4' {
       description 'The pinned `npx likec4` calls, and the layout run that draws its views
@@ -513,6 +541,11 @@ to know that: every other asset path is relative.'
     description 'The browser the site\'s end-to-end tests drive against the built landing page.'
     technology 'Playwright driver, via playwright-rs'
   }
+  git = process 'Git' {
+    #external
+    description 'Resolves the revisions `asbuilt diff` compares and reads the committed model at each.'
+    technology 'git subprocess'
+  }
   graphviz = process 'Graphviz (WebAssembly)' {
     #external
     description 'Lays out the Graphviz files LikeC4 generates as SVG, every view in one Node process: the build LikeC4 ships.'
@@ -524,9 +557,13 @@ to know that: every other asset path is relative.'
     technology 'Node.js via npx, pinned version'
   }
 
-  asbuilt.asbuilt -[constructs]-> asbuilt.commands 'DocsArgs, EXIT_ERROR, Format, check, commands, conform, docs, export_json, render, survey, validate'
+  asbuilt.asbuilt -[constructs]-> asbuilt.commands 'DocsArgs, EXIT_ERROR, Format, check, commands, conform, diff, docs, export_json, render, survey, validate'
   asbuilt.asbuilt -[names]-> asbuilt_core.config 'ColorScheme'
+  asbuilt.changes -[names]-> asbuilt_core.check 'Change'
+  asbuilt.commands -[calls]-> asbuilt.changes 'changes, count, lines'
   asbuilt.commands -[calls]-> asbuilt.conform 'json, text'
+  asbuilt.commands -[calls]-> asbuilt.diff 'Comparison, compare_models, diff, parse_range, text'
+  asbuilt.commands -[calls]-> asbuilt.git 'GitError, commit, git, merge_base, show'
   asbuilt.commands -[calls]-> asbuilt.likec4 'Drawn, LikeC4Error, export_json, likec4, read_drawn, render, validate'
   asbuilt.commands -[calls]-> asbuilt_core.check 'Change, Outcome, compare, summarize'
   asbuilt.commands -[calls]-> asbuilt_core.config 'ColorScheme, Config, Cycles, FILE_NAME'
@@ -540,6 +577,10 @@ to know that: every other asset path is relative.'
   asbuilt.commands -[names]-> asbuilt_rust 'RustFrontend'
   asbuilt.conform -[names]-> asbuilt_core.conform 'ArchitectureReport, Breach, Cycle, CycleReport, Evidence, Exception, ExternalViolation, MappingProblem, Report, Rule, Severity, Violation'
   asbuilt.conform -[calls]-> asbuilt_core.model 'DependencyTable, Relation, RelationKind, sanitize_id'
+  asbuilt.diff -[calls]-> asbuilt.changes 'changes, count, lines'
+  asbuilt.diff -[calls]-> asbuilt_core.check 'Change, Outcome, changes, check, compare'
+  asbuilt.diff -[names]-> asbuilt_core.read 'read'
+  asbuilt.git -[uses]-> git 'runs'
   asbuilt.likec4 -[names]-> asbuilt_core.svg 'DrawnRelations, Ends'
   asbuilt.likec4 -[uses]-> graphviz 'lays out with'
   asbuilt.likec4 -[uses]-> likec4 'runs'
@@ -632,7 +673,7 @@ to know that: every other asset path is relative.'
 views {
   view index {
     title 'Overview'
-    include asbuilt, asbuilt_core, asbuilt_rust, asbuilt_site, asbuilt_site_e2e, cargo, chromium, graphviz, likec4
+    include asbuilt, asbuilt_core, asbuilt_rust, asbuilt_site, asbuilt_site_e2e, cargo, chromium, git, graphviz, likec4
     autoLayout LeftRight
   }
 

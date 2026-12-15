@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 use asbuilt::likec4;
-use common::Workspace;
+use common::{GitRepo, Workspace, isolated_from_git};
 
 fn asbuilt() -> Command {
     Command::new(env!("CARGO_BIN_EXE_asbuilt"))
@@ -1203,4 +1203,286 @@ fn docs_title_and_source_url_come_from_flags_over_the_config_over_the_root_name(
     assert!(index.contains(&format!("<h1>{root_name}</h1>")), "{index}");
     let app = std::fs::read_to_string(ws.root().join("bare/containers/app.html")).unwrap();
     assert!(!app.contains("app/src/server.rs\""), "{app}");
+}
+
+/// The consumer fixture, model and all, as the first commit on `main`.
+fn fixture_repo() -> GitRepo {
+    let repo = GitRepo::new();
+    repo.workspace().copy_from(&fixture());
+    repo.commit_all("the fixture");
+    repo
+}
+
+/// Survey `root` in the repository's working tree and commit the result.
+fn survey_and_commit(repo: &GitRepo, root: &Path, message: &str) -> String {
+    let out = run(&["survey", root.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    repo.commit_all(message)
+}
+
+fn diff(root: &Path, range: &str) -> Output {
+    isolated_from_git(&mut asbuilt())
+        .args(["diff", range, root.to_str().unwrap()])
+        .output()
+        .unwrap()
+}
+
+/// The lines under the heading, one per change.
+fn change_lines(stdout: &[u8]) -> Vec<String> {
+    text(stdout)
+        .lines()
+        .skip(1)
+        .map(|line| line.trim().to_string())
+        .collect()
+}
+
+/// Add `app.store` to the fixture at `under` (`""` for the root).
+fn add_a_store_module(ws: &Workspace, under: &str) {
+    ws.write(
+        &format!("{under}app/src/lib.rs"),
+        "//! The app.\n\npub mod client;\npub mod server;\npub mod store;\n",
+    );
+    ws.write(&format!("{under}app/src/store.rs"), "//! Keeps state.\n");
+}
+
+fn drop_the_e2e_call(ws: &Workspace) {
+    ws.write("e2e/tests/it.rs", "#[test]\nfn t() {}\n");
+}
+
+/// The fixture on `main`, then a branch `feature` that adds `app.store`
+/// while `main` drops the e2e call; with the SHAs of the branch point and
+/// of `feature`.
+fn diverged_repo() -> (GitRepo, [String; 2]) {
+    let repo = fixture_repo();
+    let base = repo.git(&["rev-parse", "HEAD"]);
+    repo.git(&["checkout", "--quiet", "-b", "feature"]);
+    add_a_store_module(repo.workspace(), "");
+    let feature = survey_and_commit(&repo, repo.root(), "add a module on the branch");
+    repo.git(&["checkout", "--quiet", "main"]);
+    drop_the_e2e_call(repo.workspace());
+    survey_and_commit(&repo, repo.root(), "drop a relation on main");
+    (repo, [base, feature])
+}
+
+#[test]
+fn diff_names_what_changed_between_two_revisions() {
+    let repo = fixture_repo();
+    let ws = repo.workspace();
+    add_a_store_module(ws, "");
+    drop_the_e2e_call(ws);
+    ws.append("app/src/server.rs", "\npub const PORT: u16 = 0;\n");
+    ws.append(
+        "app/src/client.rs",
+        "\npub fn port() -> u16 {\n    crate::server::PORT\n}\n",
+    );
+    survey_and_commit(&repo, repo.root(), "change the architecture");
+
+    let out = diff(repo.root(), "HEAD~1..HEAD");
+
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    assert_eq!(
+        change_lines(&out.stdout),
+        [
+            "+ module app.store",
+            "~ app.client -> app.server: + PORT",
+            "- e2e.tests -[calls]-> app.client",
+        ]
+    );
+}
+
+#[test]
+fn diff_between_revisions_with_one_architecture_reports_no_change() {
+    let repo = fixture_repo();
+    let from = repo.git(&["rev-parse", "HEAD"]);
+    repo.workspace()
+        .append("app/src/server.rs", "\n// Nothing the model records.\n");
+    let to = repo.commit_all("touch a source file");
+
+    let out = diff(repo.root(), "HEAD~1..HEAD");
+
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let report = text(&out.stdout);
+    let lines: Vec<&str> = report.lines().collect();
+    assert!(
+        lines.len() == 1
+            && lines[0].starts_with("docs/architecture/model.c4: ")
+            && lines[0].ends_with(&format!(" HEAD~1..HEAD ({}..{})", &from[..7], &to[..7])),
+        "{report}"
+    );
+}
+
+#[test]
+fn diff_with_three_dots_compares_from_the_merge_base() {
+    let (repo, _) = diverged_repo();
+
+    let out = diff(repo.root(), "main...feature");
+
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    assert_eq!(change_lines(&out.stdout), ["+ module app.store"]);
+}
+
+#[test]
+fn diff_with_three_dots_names_the_merge_base_it_compared_from() {
+    let (repo, [base, feature]) = diverged_repo();
+
+    let out = diff(repo.root(), "main...feature");
+
+    let report = text(&out.stdout);
+    let heading = report.lines().next().unwrap_or_default();
+    assert!(
+        heading.ends_with(&format!(
+            " main...feature ({}..{})",
+            &base[..7],
+            &feature[..7]
+        )),
+        "{report}"
+    );
+}
+
+#[test]
+fn diff_with_three_dots_fails_when_the_revisions_share_no_history() {
+    let repo = fixture_repo();
+    repo.git(&["checkout", "--quiet", "--orphan", "elsewhere"]);
+    repo.commit_all("a second root");
+
+    let out = diff(repo.root(), "main...elsewhere");
+
+    assert_eq!(out.status.code(), Some(2), "{}", text(&out.stdout));
+    let err = text(&out.stderr);
+    assert!(
+        err.contains("`main`") && err.contains("`elsewhere`"),
+        "{err}"
+    );
+}
+
+#[test]
+fn diff_reads_the_model_at_the_configured_path() {
+    let repo = GitRepo::new();
+    let ws = repo.workspace();
+    ws.copy_from(&fixture());
+    std::fs::remove_dir_all(ws.root().join("docs")).unwrap();
+    ws.append("asbuilt.toml", "\n[output]\npath = \"arch/model.c4\"\n");
+    survey_and_commit(&repo, repo.root(), "the fixture, with its model elsewhere");
+    add_a_store_module(ws, "");
+    survey_and_commit(&repo, repo.root(), "add a module");
+
+    let out = diff(repo.root(), "HEAD~1..HEAD");
+
+    let report = text(&out.stdout);
+    assert!(report.starts_with("arch/model.c4: 1 change "), "{report}");
+}
+
+#[test]
+fn diff_refuses_a_model_outside_the_root_before_reading_git() {
+    let repo = fixture_repo();
+    repo.workspace()
+        .append("asbuilt.toml", "\n[output]\npath = \"../model.c4\"\n");
+
+    let out = diff(repo.root(), "nope..HEAD");
+
+    assert_eq!(out.status.code(), Some(2), "{}", text(&out.stdout));
+    let err = text(&out.stderr);
+    assert!(err.contains("model.c4") && !err.contains("`nope`"), "{err}");
+}
+
+#[test]
+fn diff_reads_a_model_missing_at_one_revision_as_empty() {
+    let repo = fixture_repo();
+    repo.git(&["rm", "--quiet", "-r", "docs"]);
+    repo.commit_all("before asbuilt");
+    survey_and_commit(&repo, repo.root(), "adopt asbuilt");
+
+    let out = diff(repo.root(), "HEAD~1..HEAD");
+
+    let lines = change_lines(&out.stdout);
+    let not_added: Vec<&String> = lines.iter().filter(|l| !l.starts_with("+ ")).collect();
+    assert!(not_added.is_empty(), "{lines:#?}");
+    // The fixture's six elements and three relations.
+    assert_eq!(lines.len(), 9, "{lines:#?}");
+}
+
+#[test]
+fn diff_reads_the_model_of_a_root_below_the_top_of_the_repository() {
+    let repo = GitRepo::new();
+    repo.workspace().copy_into(&fixture(), "sub");
+    repo.commit_all("the fixture, one level down");
+    add_a_store_module(repo.workspace(), "sub/");
+    let root = repo.root().join("sub");
+    survey_and_commit(&repo, &root, "add a module");
+
+    let out = diff(&root, "HEAD~1..HEAD");
+
+    assert_eq!(
+        change_lines(&out.stdout),
+        ["+ module app.store"],
+        "{}",
+        text(&out.stderr)
+    );
+}
+
+#[test]
+fn diff_fails_when_the_model_is_missing_at_both() {
+    let repo = fixture_repo();
+    repo.git(&["rm", "--quiet", "-r", "docs"]);
+    repo.commit_all("no model");
+    repo.git(&["tag", "first"]);
+    repo.commit_all("still no model");
+
+    let out = diff(repo.root(), "first..main");
+
+    assert_eq!(out.status.code(), Some(2), "{}", text(&out.stdout));
+    let err = text(&out.stderr);
+    assert!(
+        err.contains("docs/architecture/model.c4") && err.contains("first") && err.contains("main"),
+        "{err}"
+    );
+}
+
+#[test]
+fn diff_fails_on_a_revision_git_cannot_resolve() {
+    let repo = fixture_repo();
+
+    let out = diff(repo.root(), "nope..HEAD");
+
+    assert_eq!(out.status.code(), Some(2), "{}", text(&out.stdout));
+    assert!(
+        text(&out.stderr).contains("`nope`"),
+        "{}",
+        text(&out.stderr)
+    );
+}
+
+#[test]
+fn diff_fails_on_an_argument_that_is_not_a_range() {
+    let repo = fixture_repo();
+
+    let out = diff(repo.root(), "HEAD");
+
+    assert_eq!(out.status.code(), Some(2), "{}", text(&out.stdout));
+    assert!(
+        text(&out.stderr).contains("`HEAD`"),
+        "{}",
+        text(&out.stderr)
+    );
+}
+
+#[test]
+fn diff_of_a_model_this_release_did_not_write_prints_the_patch() {
+    let repo = fixture_repo();
+    let model = repo.root().join("docs/architecture/model.c4");
+    let written = std::fs::read_to_string(&model).unwrap();
+    std::fs::write(
+        &model,
+        written.replacen("// GENERATED by asbuilt.", "// mine.", 1),
+    )
+    .unwrap();
+    repo.commit_all("hand-edit the model");
+
+    let out = diff(repo.root(), "HEAD~1..HEAD");
+
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    assert_eq!(
+        text(&out.stdout).lines().next(),
+        Some("--- a/docs/architecture/model.c4")
+    );
 }
