@@ -25,8 +25,8 @@
 <text xml:space="preserve" text-anchor="start" x="3213.44" y="-2232.2" font-family="Arial" font-size="15.00" fill="#6d6d6d">The subcommands, as functions that</text>
 <text xml:space="preserve" text-anchor="start" x="3226.77" y="-2214.2" font-family="Arial" font-size="15.00" fill="#6d6d6d">return an exit code, so the binary</text>
 <text xml:space="preserve" text-anchor="start" x="3209.27" y="-2196.2" font-family="Arial" font-size="15.00" fill="#6d6d6d">is a thin `main` and the tests can drive</text>
-<text xml:space="preserve" text-anchor="start" x="3243.05" y="-2178.2" font-family="Arial" font-size="15.00" fill="#6d6d6d">each path. `survey`, `check`</text>
-<text xml:space="preserve" text-anchor="start" x="3203.01" y="-2160.2" font-family="Arial" font-size="15.00" fill="#6d6d6d">and `conform` need no Node; `validate`,</text>
+<text xml:space="preserve" text-anchor="start" x="3240.96" y="-2178.2" font-family="Arial" font-size="15.00" fill="#6d6d6d">each path. `survey`, `check`,</text>
+<text xml:space="preserve" text-anchor="start" x="3220.94" y="-2160.2" font-family="Arial" font-size="15.00" fill="#6d6d6d">`conform`, and `diff` need no Node</text>
 </g>
 <!-- frontend -->
 <g id="node2" class="node">
