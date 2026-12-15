@@ -399,6 +399,7 @@ impl Ctx<'_> {
                         kind: element.kind.keyword().to_string(),
                         title: dotted(&element.id),
                         href,
+                        description: element.description.clone(),
                     },
                 )
             })
@@ -1365,7 +1366,17 @@ mod tests {
     fn on_a_crate_page_a_module_node_links_to_its_section() {
         let app = app_page_with_scoped_view();
         assert!(
-            app.contains("<a href=\"../containers/app.html#app.server\"><g id=\"view_app-node2\" class=\"node c4-k-component\">\n<title>app.server</title>"),
+            app.contains("<a href=\"../containers/app.html#app.server\"><g id=\"view_app-node2\" class=\"node c4-k-component\">\n<title>app.server\n\n"),
+            "{app}"
+        );
+    }
+
+    #[test]
+    fn a_page_s_nodes_carry_their_element_s_description() {
+        let app = app_page_with_scoped_view();
+
+        assert!(
+            app.contains("<title>app.server\n\nWhere `Page` is *sent*.</title>"),
             "{app}"
         );
     }
@@ -1374,9 +1385,7 @@ mod tests {
     fn on_a_crate_page_its_own_node_is_named() {
         let app = app_page_with_scoped_view();
         assert!(
-            app.contains(
-                "<g id=\"view_app-node1\" class=\"node c4-k-container\">\n<title>app</title>"
-            ),
+            app.contains("<g id=\"view_app-node1\" class=\"node c4-k-container\">\n<title>app\n\n"),
             "{app}"
         );
     }
@@ -1394,7 +1403,7 @@ mod tests {
     fn on_a_crate_page_an_external_node_links_to_its_row_on_the_index() {
         let app = app_page_with_scoped_view();
         assert!(
-            app.contains("<a href=\"../index.html#node_driver\"><g id=\"view_app-node3\" class=\"node c4-k-process\">\n<title>node_driver</title>"),
+            app.contains("<a href=\"../index.html#node_driver\"><g id=\"view_app-node3\" class=\"node c4-k-process\">\n<title>node_driver\n\n"),
             "{app}"
         );
     }
@@ -1431,7 +1440,7 @@ mod tests {
             "{index}"
         );
         assert!(
-            index.contains("<a href=\"containers/app.html\"><g id=\"index-node1\" class=\"node c4-k-container\">\n<title>app</title>"),
+            index.contains("<a href=\"containers/app.html\"><g id=\"index-node1\" class=\"node c4-k-container\">\n<title>app\n\n"),
             "{index}"
         );
         assert!(!index.contains("<img src=\"views/index.svg\""), "{index}");

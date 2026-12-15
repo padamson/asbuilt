@@ -1,8 +1,9 @@
 //! A rendered view inlined into a page, so the page's colors reach it.
 //!
 //! The SVG Graphviz wrote is rewritten: the prolog and comments go,
-//! and Graphviz's tooltips give way to each known node's own name and a
-//! link to the page that documents it, and to each edge's endpoints
+//! and Graphviz's tooltips give way to each known node's own name and
+//! description and a link to the page that documents it, and to each
+//! edge's endpoints
 //! (named on the edge too, with a wide invisible twin of its line to
 //! click); `width` and `height` give way to the page's layout; ids are
 //! prefixed with the view's name, so several views share a page; and
@@ -60,6 +61,8 @@ pub struct Node {
     pub kind: String,
     pub title: String,
     pub href: Option<String>,
+    /// The element's description, in full.
+    pub description: Option<String>,
 }
 
 /// A view inlined for a page: the markup, the edges it draws as pairs of
@@ -420,9 +423,14 @@ pub fn inline(
                     out.insert_str(at, &format!(" c4-k-{}", node.kind));
                     kinds.insert(node.kind.clone());
                     if group.role == Some(Role::Node) {
-                        // The element names itself on hover, and its node
-                        // is a link to where the page documents it.
-                        out.push_str(&format!("<title>{}</title>", escape(&node.title)));
+                        // The element names and describes itself on hover,
+                        // and its node is a link to where the page
+                        // documents it.
+                        let about = match &node.description {
+                            Some(description) => format!("\n\n{}", escape(description)),
+                            None => String::new(),
+                        };
+                        out.push_str(&format!("<title>{}{about}</title>", escape(&node.title)));
                         if let Some(href) = &node.href {
                             out.insert_str(
                                 group.open_at,
@@ -597,6 +605,7 @@ mod tests {
             kind: kind.into(),
             title: title.into(),
             href: href.map(String::from),
+            description: None,
         }
     }
 
@@ -741,6 +750,21 @@ mod tests {
             "{out}"
         );
         assert_eq!(out.matches("</g></a>").count(), 1, "{out}");
+    }
+
+    #[test]
+    fn a_node_s_hover_carries_its_description_after_its_name() {
+        let mut nodes = nodes();
+        nodes.get_mut("app.server").unwrap().description = Some("Where it runs, & why".into());
+
+        let out = inline(&source(), "view_app", "app", &nodes)
+            .expect("inlined")
+            .html;
+
+        assert!(
+            out.contains("<title>app.server\n\nWhere it runs, &amp; why</title>"),
+            "{out}"
+        );
     }
 
     #[test]

@@ -807,10 +807,12 @@ async fn site_architecture_a_node_names_itself_by_its_id() {
         .await
         .expect("read the node's title")
         .unwrap_or_default();
+    // The element's description follows the id, after a blank line.
+    let id = title.lines().next().unwrap_or_default();
     assert_eq!(
         href,
-        format!("containers/{title}.html"),
-        "a crate's node is titled by its id, which names its page"
+        format!("containers/{id}.html"),
+        "a crate's node is titled by its id, which names its page; got {title:?}"
     );
     session.browser.close().await.expect("close browser");
 }

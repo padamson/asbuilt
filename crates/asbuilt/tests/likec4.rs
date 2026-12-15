@@ -234,6 +234,22 @@ fn consumer_copy() -> Workspace {
     ws
 }
 
+/// Run `asbuilt <args> <root>` on the workspace, and fail with its stderr
+/// unless it exits 0.
+fn asbuilt_ok(ws: &Workspace, args: &[&str]) {
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_asbuilt"))
+        .args(args)
+        .arg(ws.root())
+        .output()
+        .unwrap();
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "{args:?}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
+
 #[test]
 #[ignore = "needs npx (Node) and network; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
 fn likec4_export_json_is_free_of_relative_links_and_keeps_the_elements() {
@@ -459,18 +475,8 @@ fn likec4_a_themed_kind_validates_and_renders_in_its_color() {
     let mut toml = std::fs::read_to_string(&config).unwrap();
     toml.push_str("\n[theme]\ncontainer = \"#f0a884\"\n");
     std::fs::write(&config, toml).unwrap();
-    let root = ws.root().to_str().unwrap();
-    for args in [["survey", root], ["validate", root], ["render", root]] {
-        let out = std::process::Command::new(env!("CARGO_BIN_EXE_asbuilt"))
-            .args(args)
-            .output()
-            .unwrap();
-        assert_eq!(
-            out.status.code(),
-            Some(0),
-            "{args:?}: {}",
-            String::from_utf8_lossy(&out.stderr)
-        );
+    for command in ["survey", "validate", "render"] {
+        asbuilt_ok(&ws, &[command]);
     }
     let dot = std::fs::read_to_string(ws.root().join("docs/architecture/views/index.dot")).unwrap();
     assert!(dot.contains("fillcolor=\"#f0a884\""), "{dot}");
@@ -480,22 +486,12 @@ fn likec4_a_themed_kind_validates_and_renders_in_its_color() {
 #[ignore = "needs npx (Node) and network; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
 fn likec4_the_cli_validate_export_and_render_subcommands_exit_zero() {
     let ws = consumer_copy();
-    let root = ws.root().to_str().unwrap();
     for args in [
-        vec!["validate", root],
-        vec!["export", "json", root],
-        vec!["render", root, "-o", "out/views"],
+        &["validate"][..],
+        &["export", "json"],
+        &["render", "-o", "out/views"],
     ] {
-        let out = std::process::Command::new(env!("CARGO_BIN_EXE_asbuilt"))
-            .args(&args)
-            .output()
-            .unwrap();
-        assert_eq!(
-            out.status.code(),
-            Some(0),
-            "{args:?}: {}",
-            String::from_utf8_lossy(&out.stderr)
-        );
+        asbuilt_ok(&ws, args);
     }
     assert!(ws.root().join("docs/architecture/model.json").is_file());
     assert!(ws.root().join("out/views/index.svg").is_file());
@@ -558,6 +554,30 @@ fn likec4_docs_renders_every_view_and_embeds_them() {
     let app = std::fs::read_to_string(ws.root().join("out/containers/app.html")).unwrap();
     assert!(app.contains("class=\"c4\" data-view=\"view_app\""), "{app}");
     assert!(app.contains("class=\"cluster c4-k-container\""), "{app}");
+}
+
+#[test]
+#[ignore = "needs npx (Node) and network; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
+fn likec4_docs_hover_reads_a_description_the_render_cuts_in_full() {
+    const LONG: &str = "Talks to the driver over its standard input and output, one request \
+        per line, and waits for each answer before it sends the next, so that a driver which \
+        stops answering holds up the server rather than piling requests into a pipe nobody \
+        reads, and the server can name the request it was waiting on when it gives up.";
+    let ws = consumer_copy();
+    let code = std::fs::read_to_string(ws.root().join("app/src/server.rs")).unwrap();
+    ws.write(
+        "app/src/server.rs",
+        &code.replacen("Talks to the driver.", LONG, 1),
+    );
+    asbuilt_ok(&ws, &["survey"]);
+
+    asbuilt_ok(&ws, &["docs", "-o", "out"]);
+
+    let app = std::fs::read_to_string(ws.root().join("out/containers/app.html")).unwrap();
+    assert!(
+        app.contains(&format!("<title>app.server\n\n{LONG}</title>")),
+        "{app}"
+    );
 }
 
 /// A PATH whose first directory holds links to the `node` and `npx` the
