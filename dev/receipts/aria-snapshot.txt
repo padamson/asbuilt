@@ -6,13 +6,13 @@
   - heading "Architecture models that cannot drift" [level=1] [box=33,229,1213,60]
   - paragraph [box=304,309,672,84]: asbuilt surveys a Rust code base into a LikeC4 model, the way as-built drawings describe a building as constructed rather than as designed, and fails CI when the committed model no longer matches the code.
   - paragraph [box=425,405,429,16]: Nothing in the model is hand-written. Nothing in the code is annotated.
-  - 'link "crates.io: unreleased" [box=472,449,128,20]':
+  - 'link "crates.io: unreleased" [box=522,449,128,20]':
     - /url: https://crates.io/crates/asbuilt
-    - 'img "crates.io: unreleased" [box=472,449,128,20]'
-  - link "CI" [box=608,449,101,20]:
+    - 'img "crates.io: unreleased" [box=522,449,128,20]'
+  - link "CI" [box=658,459,0,0]:
     - /url: https://github.com/padamson/asbuilt
-    - img "CI" [box=608,449,101,20]
-  - img "LikeC4 1.61.1" [box=717,449,92,20]
+    - img "CI" [box=658,459,0,0]
+  - img "LikeC4 1.61.1" [box=666,449,92,20]
   - link "See asbuilt's own architecture" [box=397,506,342,44]:
     - /url: architecture/
   - link "GitHub" [box=751,505,133,46]:
@@ -171,28 +171,33 @@
 - heading "Now · 0.5.0" [level=3] [box=173,5902,270,28]
 - paragraph [box=173,5934,270,16]: Architecture review
 - progressbar "0.5.0 progress" [box=173,5958,270,6]
-- paragraph [box=173,5968,270,16]: 3 of 4 done
-- list [box=173,6000,270,884]:
+- paragraph [box=173,5968,270,16]: 3 of 5 done
+- list [box=173,6000,270,1170]:
   - listitem [box=173,6000,270,190]:
     - heading "Architecture diff between revisions" [level=4] [box=173,6000,187,48]
     - text: Planned
     - paragraph [box=173,6052,270,100]: asbuilt diff main..HEAD names how the architecture changed between two commits (modules added, relations moved), and the action can post it on a pull request.
     - button "4 criteria for Architecture diff between revisions" [box=173,6160,104,30]: 4 criteria
-  - listitem [box=173,6206,270,226]:
-    - heading "Architecture rules" [level=4] [box=173,6206,163,24]
+  - listitem [box=173,6206,270,270]:
+    - heading "A curated view of what changed" [level=4] [box=173,6206,187,48]
+    - text: Planned
+    - paragraph [box=173,6258,270,180]: "A curated view drawn as a diff from an earlier revision you name in asbuilt.toml: both revisions laid out once, with a toggle between the earlier one, the later one, and the changes marked, on the docs tree's Curated views page. The pull request comment ends with the command that draws it."
+    - button "6 criteria for A curated view of what changed" [box=173,6446,104,30]: 6 criteria
+  - listitem [box=173,6492,270,226]:
+    - heading "Architecture rules" [level=4] [box=173,6492,163,24]
     - text: Done
-    - paragraph [box=173,6234,270,160]: "Groups and layers you declare in asbuilt.toml, checked by asbuilt conform beside check: a relation or a declared Cargo dependency that points up a layer fails it, a group of crates keeps to a listed set of external crates, and cycles among modules are reported."
-    - button "8 criteria for Architecture rules" [box=173,6402,104,30]: 8 criteria
-  - listitem [box=173,6448,270,170]:
-    - heading "Edges that list only what they draw" [level=4] [box=173,6448,210,48]
+    - paragraph [box=173,6520,270,160]: "Groups and layers you declare in asbuilt.toml, checked by asbuilt conform beside check: a relation or a declared Cargo dependency that points up a layer fails it, a group of crates keeps to a listed set of external crates, and cycles among modules are reported."
+    - button "8 criteria for Architecture rules" [box=173,6688,104,30]: 8 criteria
+  - listitem [box=173,6734,270,170]:
+    - heading "Edges that list only what they draw" [level=4] [box=173,6734,210,48]
     - text: Done
-    - paragraph [box=173,6500,270,80]: An edge's popover lists the relations that edge draws, not every relation between its endpoints, so a filtered view stays filtered.
-    - button "2 criteria for Edges that list only what they draw" [box=173,6588,104,30]: 2 criteria
-  - listitem [box=173,6634,270,250]:
-    - heading "Rendering without a system Graphviz" [level=4] [box=173,6634,210,48]
+    - paragraph [box=173,6786,270,80]: An edge's popover lists the relations that edge draws, not every relation between its endpoints, so a filtered view stays filtered.
+    - button "2 criteria for Edges that list only what they draw" [box=173,6874,104,30]: 2 criteria
+  - listitem [box=173,6920,270,250]:
+    - heading "Rendering without a system Graphviz" [level=4] [box=173,6920,210,48]
     - text: Done
-    - paragraph [box=173,6686,270,160]: "`render` and `docs` lay views out with the WebAssembly Graphviz that LikeC4 already ships, so they need Node and nothing else, every machine draws with the same Graphviz release, and the action installs one only for a release before 0.5.0."
-    - button "3 criteria for Rendering without a system Graphviz" [box=173,6854,104,30]: 3 criteria
+    - paragraph [box=173,6972,270,160]: "`render` and `docs` lay views out with the WebAssembly Graphviz that LikeC4 already ships, so they need Node and nothing else, every machine draws with the same Graphviz release, and the action installs one only for a release before 0.5.0."
+    - button "3 criteria for Rendering without a system Graphviz" [box=173,7140,104,30]: 3 criteria
 - heading "Next · 0.6.0" [level=3] [box=505,5902,270,28]
 - paragraph [box=505,5934,270,16]: Reach beyond Rust users
 - list [box=505,5966,270,1024]:
@@ -241,22 +246,22 @@
   - listitem [box=837,6526,270,88]:
     - heading "A legend in rendered SVGs" [level=4] [box=837,6526,242,24]
     - paragraph [box=837,6554,270,60]: The legend inside the SVG files asbuilt render writes, for diagrams embedded outside the docs.
-- contentinfo [box=0,7091,1280,193]:
-  - navigation [box=128,7132,1024,20]:
-    - link "GitHub" [box=128,7132,49,20]:
+- contentinfo [box=0,7271,1280,193]:
+  - navigation [box=128,7312,1024,20]:
+    - link "GitHub" [box=128,7312,49,20]:
       - /url: https://github.com/padamson/asbuilt
-    - link "Architecture" [box=197,7132,86,20]:
+    - link "Architecture" [box=197,7312,86,20]:
       - /url: architecture/
-    - link "Roadmap" [box=302,7132,66,20]:
+    - link "Roadmap" [box=302,7312,66,20]:
       - /url: "#roadmap"
-    - link "LikeC4" [box=388,7132,47,20]:
+    - link "LikeC4" [box=388,7312,47,20]:
       - /url: https://likec4.dev
-  - paragraph [box=128,7168,768,40]:
+  - paragraph [box=128,7348,768,40]:
     - text: Everything downstream of the model is
-    - link "LikeC4" [box=409,7170,47,16]:
+    - link "LikeC4" [box=409,7350,47,16]:
       - /url: https://likec4.dev
     - text: "'s: validation, export, and layout. This page is tested with"
-    - link "playwright-rs" [box=128,7190,92,16]:
+    - link "playwright-rs" [box=128,7370,92,16]:
       - /url: https://playwright-rust.dev
     - text: .
-  - paragraph [box=128,7224,1024,20]: Licensed under MIT or Apache-2.0. Built with Leptos and Trunk.
+  - paragraph [box=128,7404,1024,20]: Licensed under MIT or Apache-2.0. Built with Leptos and Trunk.
