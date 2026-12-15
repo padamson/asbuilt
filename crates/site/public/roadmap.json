@@ -31,6 +31,38 @@
       ]
     },
     {
+      "id": "roadmap-now-compare-view",
+      "title": "A curated view of what changed",
+      "blurb": "A curated view drawn as a diff from an earlier revision you name in asbuilt.toml: both revisions laid out once, with a toggle between the earlier one, the later one, and the changes marked, on the docs tree's Curated views page. The pull request comment ends with the command that draws it.",
+      "horizon": "now",
+      "acceptance": [
+        {
+          "criterion": "Every element and relation in either revision is in the combined model once, marked added, removed, changed, or unchanged",
+          "test": "crates/asbuilt-core/src/compare.rs::each_element_and_relation_is_drawn_once_with_its_change"
+        },
+        {
+          "criterion": "An edge takes its mark from the relations it draws",
+          "test": "crates/asbuilt-core/src/svg.rs::an_edge_takes_its_mark_from_the_relations_it_draws"
+        },
+        {
+          "criterion": "A marked node's tooltip names what changed",
+          "test": "crates/asbuilt-core/src/svg.rs::a_marked_node_s_tooltip_names_what_changed"
+        },
+        {
+          "criterion": "A [[docs.diff]] entry puts a marked drawing of its view, and only that view, on the Curated views page",
+          "test": "crates/asbuilt/tests/likec4.rs::likec4_docs_draws_a_declared_diff_on_the_curated_views_page"
+        },
+        {
+          "criterion": "The toggle hides what the earlier or later revision lacks and keeps every other node in place, and a page without its script shows the changes",
+          "test": "crates/site-e2e/tests/architecture.rs::site_architecture_diff_toggle_keeps_every_node_in_place"
+        },
+        {
+          "criterion": "The pull request comment ends with the command that draws the diff",
+          "test": "crates/asbuilt/tests/cli.rs::diff_markdown_ends_with_the_command_that_draws_it"
+        }
+      ]
+    },
+    {
       "id": "roadmap-now-rules",
       "title": "Architecture rules",
       "blurb": "Groups and layers you declare in asbuilt.toml, checked by asbuilt conform beside check: a relation or a declared Cargo dependency that points up a layer fails it, a group of crates keeps to a listed set of external crates, and cycles among modules are reported.",
