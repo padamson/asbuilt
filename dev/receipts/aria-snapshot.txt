@@ -6,13 +6,13 @@
   - heading "Architecture models that cannot drift" [level=1] [box=33,229,1213,60]
   - paragraph [box=304,309,672,84]: asbuilt surveys a Rust code base into a LikeC4 model, the way as-built drawings describe a building as constructed rather than as designed, and fails CI when the committed model no longer matches the code.
   - paragraph [box=425,405,429,16]: Nothing in the model is hand-written. Nothing in the code is annotated.
-  - 'link "crates.io: unreleased" [box=472,449,128,20]':
+  - 'link "crates.io: unreleased" [box=522,449,128,20]':
     - /url: https://crates.io/crates/asbuilt
-    - 'img "crates.io: unreleased" [box=472,449,128,20]'
-  - link "CI" [box=608,449,101,20]:
+    - 'img "crates.io: unreleased" [box=522,449,128,20]'
+  - link "CI" [box=658,459,0,0]:
     - /url: https://github.com/padamson/asbuilt
-    - img "CI" [box=608,449,101,20]
-  - img "LikeC4 1.61.1" [box=717,449,92,20]
+    - img "CI" [box=658,459,0,0]
+  - img "LikeC4 1.61.1" [box=666,449,92,20]
   - link "See asbuilt's own architecture" [box=397,506,342,44]:
     - /url: architecture/
   - link "GitHub" [box=751,505,133,46]:
@@ -79,22 +79,22 @@
   - text: Ctrl scroll to zoom · drag to pan
   - 'group "context: diagram" [box=165,1769,950,540]':
     - img "context" [box=166,1770,958,1047]:
-      - link "asbuilt" [box=177,2390,224,126]:
+      - 'link "asbuilt The `asbuilt` CLI crate: `main.rs` parses arguments, and this library runs the subcommands (`commands`), renders what `conform` found (`conform`) and what `diff` compared (`diff`), and makes every call to Git (`git`) and to the pinned LikeC4 (`likec4`)." [box=177,2390,224,126]':
         - /url: architecture/containers/asbuilt.html
         - text: "asbuilt library and binary crate The `asbuilt` CLI crate: `main.rs` parses arguments, and this library runs the subcommands (`commands`), renders what `conform` found (`conform`) and what `diff`"
-      - link "asbuilt_rust" [box=553,1983,224,126]:
+      - link "asbuilt_rust Rust front-end for asbuilt." [box=553,1983,224,126]:
         - /url: architecture/containers/asbuilt_rust.html
         - text: asbuilt-rust library crate Rust front-end for asbuilt.
-      - link "git" [box=553,2186,224,126]:
+      - 'link "git Resolves the revisions `asbuilt diff` compares and reads the committed model at each." [box=553,2186,224,126]':
         - /url: architecture/index.html#git
         - text: "Git git subprocess Resolves the revisions `asbuilt diff` compares and reads the committed model at each."
-      - link "likec4" [box=553,2390,224,126]:
+      - 'link "likec4 Validates, exports, and lays out the model. Only `validate`, `export json`, `render`, and `docs` reach it." [box=553,2390,224,126]':
         - /url: architecture/index.html#likec4
         - text: "LikeC4 CLI Node.js via npx, pinned version Validates, exports, and lays out the model. Only `validate`, `export json`, `render`, and `docs` reach it."
-      - link "graphviz" [box=553,2593,224,126]:
+      - 'link "graphviz Lays out the Graphviz files LikeC4 generates as SVG, every view in one Node process: the build LikeC4 ships." [box=553,2593,224,126]':
         - /url: architecture/index.html#graphviz
         - text: "Graphviz (WebAssembly) @hpcc-js/wasm-graphviz, the pinned LikeC4's Lays out the Graphviz files LikeC4 generates as SVG, every view in one Node process: the build LikeC4 ships."
-      - link "asbuilt_core" [box=889,2468,224,126]:
+      - link "asbuilt_core The language-agnostic core of asbuilt." [box=889,2468,224,126]:
         - /url: architecture/containers/asbuilt_core.html
         - text: asbuilt-core library crate The language-agnostic core of asbuilt.
       - link "asbuilt_site" [box=177,2085,224,126]:
@@ -103,10 +103,10 @@
       - link "asbuilt_site_e2e" [box=177,1780,224,126]:
         - /url: architecture/containers/asbuilt_site_e2e.html
         - text: asbuilt-site-e2e test crate
-      - link "chromium" [box=553,1780,224,126]:
+      - link "chromium The browser the site's end-to-end tests drive against the built landing page." [box=553,1780,224,126]:
         - /url: architecture/index.html#chromium
         - text: Chromium Playwright driver, via playwright-rs The browser the site's end-to-end tests drive against the built landing page.
-      - link "cargo" [box=889,1983,224,126]:
+      - 'link "cargo Lists the workspace''s packages and targets; `--no-deps --offline`, so no lockfile is touched." [box=889,1983,224,126]':
         - /url: architecture/index.html#cargo
         - text: "cargo metadata cargo subprocess Lists the workspace's packages and targets; `--no-deps --offline`, so no lockfile is touched."
       - text: RustFrontend runs runs lays out with [...] [...] runs drives
@@ -174,8 +174,8 @@
 - heading "Now · 0.5.0" [level=3] [box=173,5902,270,28]
 - paragraph [box=173,5934,270,16]: Architecture review
 - progressbar "0.5.0 progress" [box=173,5958,270,6]
-- paragraph [box=173,5968,270,16]: 3 of 5 done
-- list [box=173,6000,270,1194]:
+- paragraph [box=173,5968,270,16]: 3 of 6 done
+- list [box=173,6000,270,1400]:
   - listitem [box=173,6000,270,214]:
     - heading "Architecture diff between revisions" [level=4] [box=173,6000,163,72]
     - text: In progress
@@ -196,11 +196,16 @@
     - text: Done
     - paragraph [box=173,6810,270,80]: An edge's popover lists the relations that edge draws, not every relation between its endpoints, so a filtered view stays filtered.
     - button "2 criteria for Edges that list only what they draw" [box=173,6898,104,30]: 2 criteria
-  - listitem [box=173,6944,270,250]:
-    - heading "Rendering without a system Graphviz" [level=4] [box=173,6944,210,48]
+  - listitem [box=173,6944,270,190]:
+    - heading "Descriptions cut short say so" [level=4] [box=173,6944,163,48]
+    - text: In progress
+    - paragraph [box=173,6996,270,100]: Every node's hover shows its element's whole description, and where a diagram's box cuts the description short, its last line ends in an ellipsis.
+    - button "2 criteria for Descriptions cut short say so" [box=173,7104,104,30]: 2 criteria
+  - listitem [box=173,7150,270,250]:
+    - heading "Rendering without a system Graphviz" [level=4] [box=173,7150,210,48]
     - text: Done
-    - paragraph [box=173,6996,270,160]: "`render` and `docs` lay views out with the WebAssembly Graphviz that LikeC4 already ships, so they need Node and nothing else, every machine draws with the same Graphviz release, and the action installs one only for a release before 0.5.0."
-    - button "3 criteria for Rendering without a system Graphviz" [box=173,7164,104,30]: 3 criteria
+    - paragraph [box=173,7202,270,160]: "`render` and `docs` lay views out with the WebAssembly Graphviz that LikeC4 already ships, so they need Node and nothing else, every machine draws with the same Graphviz release, and the action installs one only for a release before 0.5.0."
+    - button "3 criteria for Rendering without a system Graphviz" [box=173,7370,104,30]: 3 criteria
 - heading "Next · 0.6.0" [level=3] [box=505,5902,270,28]
 - paragraph [box=505,5934,270,16]: Reach beyond Rust users
 - list [box=505,5966,270,1024]:
@@ -249,22 +254,22 @@
   - listitem [box=837,6526,270,88]:
     - heading "A legend in rendered SVGs" [level=4] [box=837,6526,242,24]
     - paragraph [box=837,6554,270,60]: The legend inside the SVG files asbuilt render writes, for diagrams embedded outside the docs.
-- contentinfo [box=0,7295,1280,193]:
-  - navigation [box=128,7336,1024,20]:
-    - link "GitHub" [box=128,7336,49,20]:
+- contentinfo [box=0,7501,1280,193]:
+  - navigation [box=128,7542,1024,20]:
+    - link "GitHub" [box=128,7542,49,20]:
       - /url: https://github.com/padamson/asbuilt
-    - link "Architecture" [box=197,7336,86,20]:
+    - link "Architecture" [box=197,7542,86,20]:
       - /url: architecture/
-    - link "Roadmap" [box=302,7336,66,20]:
+    - link "Roadmap" [box=302,7542,66,20]:
       - /url: "#roadmap"
-    - link "LikeC4" [box=388,7336,47,20]:
+    - link "LikeC4" [box=388,7542,47,20]:
       - /url: https://likec4.dev
-  - paragraph [box=128,7372,768,40]:
+  - paragraph [box=128,7578,768,40]:
     - text: Everything downstream of the model is
-    - link "LikeC4" [box=409,7374,47,16]:
+    - link "LikeC4" [box=409,7580,47,16]:
       - /url: https://likec4.dev
     - text: "'s: validation, export, and layout. This page is tested with"
-    - link "playwright-rs" [box=128,7394,92,16]:
+    - link "playwright-rs" [box=128,7600,92,16]:
       - /url: https://playwright-rust.dev
     - text: .
-  - paragraph [box=128,7428,1024,20]: Licensed under MIT or Apache-2.0. Built with Leptos and Trunk.
+  - paragraph [box=128,7634,1024,20]: Licensed under MIT or Apache-2.0. Built with Leptos and Trunk.

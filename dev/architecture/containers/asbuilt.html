@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="asbuilt docs 0.4.0 (25810cc)">
+<meta name="generator" content="asbuilt docs 0.4.0 (a2346a9)">
 <title>asbuilt · Architecture · asbuilt</title>
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="../theme.css">
@@ -30,7 +30,14 @@ call to Git (<code>git</code>) and to the pinned LikeC4 (<code>likec4</code>).</
 </g>
 
 <a href="../containers/asbuilt.html#asbuilt.asbuilt"><g id="view_asbuilt-node1" class="node c4-k-bin">
-<title>asbuilt.asbuilt</title>
+<title>asbuilt.asbuilt
+
+The `asbuilt` command line: `survey` writes the model, `check` fails
+when the committed one is stale, `conform` fails when the code breaks
+the architecture declared in `asbuilt.toml`, `diff` names what changed
+in the committed model between two revisions, `docs` writes the
+documentation tree, and `validate`, `export json` and `render` hand the
+model to the pinned LikeC4.</title>
 <polygon fill="#f0a884" stroke="#c68260" stroke-width="0" points="1966.02,-1565 1645.98,-1565 1645.98,-1385 1966.02,-1385 1966.02,-1565"/>
 <text xml:space="preserve" text-anchor="start" x="1777.09" y="-1514" font-family="Arial" font-size="20.00" fill="#280000">asbuilt</text>
 <text xml:space="preserve" text-anchor="start" x="1684.29" y="-1491" font-family="Arial" font-size="15.00" fill="#310000" class="c4-muted">The `asbuilt` command line: `survey`</text>
@@ -47,7 +54,13 @@ call to Git (<code>git</code>) and to the pinned LikeC4 (<code>likec4</code>).</
 </g></a>
 
 <a href="../containers/asbuilt.html#asbuilt.commands"><g id="view_asbuilt-node3" class="node c4-k-component">
-<title>asbuilt.commands</title>
+<title>asbuilt.commands
+
+The subcommands, as functions that return an exit code, so the binary
+is a thin `main` and the tests can drive each path. `survey`, `check`,
+`conform`, and `diff` need no Node (`diff` runs `git`); `validate`,
+`export json` and `render` shell out to the pinned LikeC4 (and `render`
+to its WebAssembly Graphviz).</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="1395.02,-1189 1074.98,-1189 1074.98,-1009 1395.02,-1009 1395.02,-1189"/>
 <text xml:space="preserve" text-anchor="start" x="1186.09" y="-1138" font-family="Arial" font-size="20.00" fill="#5b5b5b">commands</text>
 <text xml:space="preserve" text-anchor="start" x="1112.44" y="-1115" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The subcommands, as functions that</text>
@@ -58,7 +71,13 @@ call to Git (<code>git</code>) and to the pinned LikeC4 (<code>likec4</code>).</
 </g></a>
 
 <a href="../containers/asbuilt.html#asbuilt.conform"><g id="view_asbuilt-node4" class="node c4-k-component">
-<title>asbuilt.conform</title>
+<title>asbuilt.conform
+
+What `asbuilt conform` prints: a [`Report`] as text for a person (the
+violations and exceptions on stdout, the verdict on stderr) or as one
+JSON object for a program. Element kinds take the surveyed language&#39;s
+noun, as `check` gives them, and ids are spelled as the `.c4` file
+writes them, which is also a spelling `asbuilt.toml` resolves.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="732.02,-830 411.98,-830 411.98,-650 732.02,-650 732.02,-830"/>
 <text xml:space="preserve" text-anchor="start" x="535.88" y="-779" font-family="Arial" font-size="20.00" fill="#5b5b5b">conform</text>
 <text xml:space="preserve" text-anchor="start" x="467.8" y="-756" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">What `asbuilt conform` prints: a</text>
@@ -69,7 +88,11 @@ call to Git (<code>git</code>) and to the pinned LikeC4 (<code>likec4</code>).</
 </g></a>
 
 <a href="../containers/asbuilt.html#asbuilt.diff"><g id="view_asbuilt-node5" class="node c4-k-component">
-<title>asbuilt.diff</title>
+<title>asbuilt.diff
+
+`asbuilt diff`&#39;s decisions, pure over owned values: the range it
+compares, what changed between the model at each end, and the text
+that names it.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="1162.02,-830 841.98,-830 841.98,-650 1162.02,-650 1162.02,-830"/>
 <text xml:space="preserve" text-anchor="start" x="988.66" y="-779" font-family="Arial" font-size="20.00" fill="#5b5b5b">diff</text>
 <text xml:space="preserve" text-anchor="start" x="888.85" y="-756" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">`asbuilt diff`&#39;s decisions, pure over</text>
@@ -80,7 +103,11 @@ call to Git (<code>git</code>) and to the pinned LikeC4 (<code>likec4</code>).</
 </g></a>
 
 <a href="../containers/asbuilt.html#asbuilt.git"><g id="view_asbuilt-node6" class="node c4-k-component">
-<title>asbuilt.git</title>
+<title>asbuilt.git
+
+Every call `diff` makes to Git, each a `git` process run in the
+repository root: a revision resolved to its commit, the merge base of
+two commits, and a file as a commit has it.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="2022.02,-830 1701.98,-830 1701.98,-650 2022.02,-650 2022.02,-830"/>
 <text xml:space="preserve" text-anchor="start" x="1851.44" y="-779" font-family="Arial" font-size="20.00" fill="#5b5b5b">git</text>
 <text xml:space="preserve" text-anchor="start" x="1726.54" y="-756" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">Every call `diff` makes to Git, each a `git`</text>
@@ -91,7 +118,11 @@ call to Git (<code>git</code>) and to the pinned LikeC4 (<code>likec4</code>).</
 </g></a>
 
 <a href="../containers/asbuilt.html#asbuilt.likec4"><g id="view_asbuilt-node7" class="node c4-k-component">
-<title>asbuilt.likec4</title>
+<title>asbuilt.likec4
+
+The pinned `npx likec4` calls, and the layout run that draws its views
+with the WebAssembly Graphviz LikeC4 ships. Everything downstream of
+the model is LikeC4&#39;s; this module runs it and reports what it said.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="1592.02,-830 1271.98,-830 1271.98,-650 1592.02,-650 1592.02,-830"/>
 <text xml:space="preserve" text-anchor="start" x="1406.43" y="-779" font-family="Arial" font-size="20.00" fill="#5b5b5b">likec4</text>
 <text xml:space="preserve" text-anchor="start" x="1307.76" y="-756" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The pinned `npx likec4` calls, and the</text>
@@ -102,7 +133,10 @@ call to Git (<code>git</code>) and to the pinned LikeC4 (<code>likec4</code>).</
 </g></a>
 
 <a href="../containers/asbuilt.html#asbuilt.changes"><g id="view_asbuilt-node8" class="node c4-k-component">
-<title>asbuilt.changes</title>
+<title>asbuilt.changes
+
+How `check` and `diff` name what changed in a model: the count, and
+one line per change.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="1162.02,-505 841.98,-505 841.98,-325 1162.02,-325 1162.02,-505"/>
 <text xml:space="preserve" text-anchor="start" x="964.19" y="-436" font-family="Arial" font-size="20.00" fill="#5b5b5b">changes</text>
 <text xml:space="preserve" text-anchor="start" x="889.87" y="-413" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">How `check` and `diff` name what</text>
@@ -111,7 +145,9 @@ call to Git (<code>git</code>) and to the pinned LikeC4 (<code>likec4</code>).</
 </g></a>
 
 <a href="../containers/asbuilt_core.html"><g id="view_asbuilt-node9" class="node c4-k-container">
-<title>asbuilt_core</title>
+<title>asbuilt_core
+
+The language-agnostic core of asbuilt.</title>
 <polygon fill="#ce422b" stroke="#a11309" stroke-width="0" points="3232.02,-180 2911.98,-180 2911.98,0 3232.02,0 3232.02,-180"/>
 <text xml:space="preserve" text-anchor="start" x="3020.31" y="-102.8" font-family="Arial" font-size="20.00" fill="#fffffa">asbuilt&#45;core</text>
 <text xml:space="preserve" text-anchor="start" x="3038.05" y="-81.8" font-family="Arial" font-size="13.00" fill="#ffffe5" class="c4-muted">library crate</text>
@@ -119,7 +155,9 @@ call to Git (<code>git</code>) and to the pinned LikeC4 (<code>likec4</code>).</
 </g></a>
 
 <a href="../containers/asbuilt_rust.html"><g id="view_asbuilt-node10" class="node c4-k-container">
-<title>asbuilt_rust</title>
+<title>asbuilt_rust
+
+Rust front-end for asbuilt.</title>
 <polygon fill="#ce422b" stroke="#a11309" stroke-width="0" points="3820.02,-830 3499.98,-830 3499.98,-650 3820.02,-650 3820.02,-830"/>
 <text xml:space="preserve" text-anchor="start" x="3611.09" y="-752.8" font-family="Arial" font-size="20.00" fill="#fffffa">asbuilt&#45;rust</text>
 <text xml:space="preserve" text-anchor="start" x="3626.05" y="-731.8" font-family="Arial" font-size="13.00" fill="#ffffe5" class="c4-muted">library crate</text>
@@ -127,7 +165,9 @@ call to Git (<code>git</code>) and to the pinned LikeC4 (<code>likec4</code>).</
 </g></a>
 
 <a href="../index.html#git"><g id="view_asbuilt-node11" class="node c4-k-process">
-<title>git</title>
+<title>git
+
+Resolves the revisions `asbuilt diff` compares and reads the committed model at each.</title>
 <polygon fill="#e9d4c8" stroke="#c0aca1" stroke-width="0" points="3652.02,-505 3331.98,-505 3331.98,-325 3652.02,-325 3652.02,-505"/>
 <text xml:space="preserve" text-anchor="start" x="3479.22" y="-445.8" font-family="Arial" font-size="20.00" fill="#48382f">Git</text>
 <text xml:space="preserve" text-anchor="start" x="3450.09" y="-424.8" font-family="Arial" font-size="13.00" fill="#59493f" class="c4-muted">git subprocess</text>
@@ -137,7 +177,9 @@ call to Git (<code>git</code>) and to the pinned LikeC4 (<code>likec4</code>).</
 </g></a>
 
 <a href="../index.html#graphviz"><g id="view_asbuilt-node12" class="node c4-k-process">
-<title>graphviz</title>
+<title>graphviz
+
+Lays out the Graphviz files LikeC4 generates as SVG, every view in one Node process: the build LikeC4 ships.</title>
 <polygon fill="#e9d4c8" stroke="#c0aca1" stroke-width="0" points="2422.02,-505 2101.98,-505 2101.98,-325 2422.02,-325 2422.02,-505"/>
 <text xml:space="preserve" text-anchor="start" x="2148.64" y="-445.8" font-family="Arial" font-size="20.00" fill="#48382f">Graphviz (WebAssembly)</text>
 <text xml:space="preserve" text-anchor="start" x="2128.8" y="-424.8" font-family="Arial" font-size="13.00" fill="#59493f" class="c4-muted">@hpcc&#45;js/wasm&#45;graphviz, the pinned LikeC4&#39;s</text>
@@ -147,7 +189,9 @@ call to Git (<code>git</code>) and to the pinned LikeC4 (<code>likec4</code>).</
 </g></a>
 
 <a href="../index.html#likec4"><g id="view_asbuilt-node13" class="node c4-k-process">
-<title>likec4</title>
+<title>likec4
+
+Validates, exports, and lays out the model. Only `validate`, `export json`, `render`, and `docs` reach it.</title>
 <polygon fill="#e9d4c8" stroke="#c0aca1" stroke-width="0" points="2852.02,-505 2531.98,-505 2531.98,-325 2852.02,-325 2852.02,-505"/>
 <text xml:space="preserve" text-anchor="start" x="2642.53" y="-445.8" font-family="Arial" font-size="20.00" fill="#48382f">LikeC4 CLI</text>
 <text xml:space="preserve" text-anchor="start" x="2601.67" y="-424.8" font-family="Arial" font-size="13.00" fill="#59493f" class="c4-muted">Node.js via npx, pinned version</text>
@@ -494,6 +538,6 @@ the model is LikeC4's; this module runs it and reports what it said.</p>
 </tbody></table>
 </section>
 </main>
-<footer>Built with <a href="https://padamson.github.io/asbuilt/">asbuilt</a> v0.4.0 (25810cc)</footer>
+<footer>Built with <a href="https://padamson.github.io/asbuilt/">asbuilt</a> v0.4.0 (a2346a9)</footer>
 </body>
 </html>

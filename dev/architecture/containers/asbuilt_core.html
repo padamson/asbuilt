@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="asbuilt docs 0.4.0 (25810cc)">
+<meta name="generator" content="asbuilt docs 0.4.0 (a2346a9)">
 <title>asbuilt · Architecture · asbuilt-core</title>
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="../theme.css">
@@ -27,7 +27,13 @@
 </g>
 
 <a href="../containers/asbuilt_core.html#asbuilt_core.check"><g id="view_asbuilt_core-node1" class="node c4-k-component">
-<title>asbuilt_core.check</title>
+<title>asbuilt_core.check
+
+The drift check: the committed model against a fresh survey, as a
+unified diff when they differ, and as the changes behind it (an
+element added, a relation&#39;s items) when the committed model is one
+asbuilt wrote. Line endings are normalized first so a consumer with
+`autocrlf` gets a clean check.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="3711.02,-1647 3390.98,-1647 3390.98,-1467 3711.02,-1467 3711.02,-1647"/>
 <text xml:space="preserve" text-anchor="start" x="3524.88" y="-1596" font-family="Arial" font-size="20.00" fill="#5b5b5b">check</text>
 <text xml:space="preserve" text-anchor="start" x="3428.03" y="-1573" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The drift check: the committed model</text>
@@ -38,7 +44,16 @@
 </g></a>
 
 <a href="../containers/asbuilt_core.html#asbuilt_core.conform"><g id="view_asbuilt_core-node2" class="node c4-k-component">
-<title>asbuilt_core.conform</title>
+<title>asbuilt_core.conform
+
+The architecture check behind `asbuilt conform`: the groups and
+layers declared under `[conform]`, held against the relations a survey
+found and the dependencies each package declares, and each group&#39;s
+`externals` list held against the external packages its members
+declare. A rule is checked on each relation on its own (a path through
+another element is not followed). Beside the rules it finds each cycle
+among sibling modules, which does follow paths. The result is a
+[`Report`] of values the CLI formats.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="3281.02,-1647 2960.98,-1647 2960.98,-1467 3281.02,-1467 3281.02,-1647"/>
 <text xml:space="preserve" text-anchor="start" x="3084.88" y="-1596" font-family="Arial" font-size="20.00" fill="#5b5b5b">conform</text>
 <text xml:space="preserve" text-anchor="start" x="2994.27" y="-1573" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The architecture check behind `asbuilt</text>
@@ -49,7 +64,14 @@
 </g></a>
 
 <a href="../containers/asbuilt_core.html#asbuilt_core.docs"><g id="view_asbuilt_core-node3" class="node c4-k-component">
-<title>asbuilt_core.docs</title>
+<title>asbuilt_core.docs
+
+The documentation generator: a [`Model`] and the SVGs `asbuilt render`
+produced, to a static HTML tree that mounts anywhere. A view LikeC4
+drew is inlined into its page ([`crate::svg`]) and colored by
+`theme.css` ([`crate::theme`]) for the system&#39;s light or dark scheme or
+a visitor&#39;s choice; `theme.js`, the tree&#39;s one script, carries that
+choice and is left out when `scheme_toggle` is off.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="2029.02,-1647 1708.98,-1647 1708.98,-1467 2029.02,-1467 2029.02,-1647"/>
 <text xml:space="preserve" text-anchor="start" x="1847.88" y="-1596" font-family="Arial" font-size="20.00" fill="#5b5b5b">docs</text>
 <text xml:space="preserve" text-anchor="start" x="1762.26" y="-1573" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The documentation generator: a</text>
@@ -60,7 +82,10 @@
 </g></a>
 
 <a href="../containers/asbuilt_core.html#asbuilt_core.frontend"><g id="view_asbuilt_core-node4" class="node c4-k-component">
-<title>asbuilt_core.frontend</title>
+<title>asbuilt_core.frontend
+
+The front-end contract and the survey that runs every front-end
+that recognizes a root, merges their models, and applies the config.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="2781.02,-1647 2460.98,-1647 2460.98,-1467 2781.02,-1467 2781.02,-1647"/>
 <text xml:space="preserve" text-anchor="start" x="2584.31" y="-1587" font-family="Arial" font-size="20.00" fill="#5b5b5b">frontend</text>
 <text xml:space="preserve" text-anchor="start" x="2481.34" y="-1564" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The front&#45;end contract and the survey that</text>
@@ -76,7 +101,14 @@
 </g></a>
 
 <a href="../containers/asbuilt_core.html#asbuilt_core.read"><g id="view_asbuilt_core-node6" class="node c4-k-component">
-<title>asbuilt_core.read</title>
+<title>asbuilt_core.read
+
+A model asbuilt wrote, read back: the elements and relations in the
+`model` block of a `.c4` file, as the file spells them. The inverse of
+[`emit`](crate::emit) for the model block it writes, so the drift
+check can say what changed rather than only which lines did. The
+specification and views are derived from the model block and are not
+read.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="3971.02,-1305 3650.98,-1305 3650.98,-1125 3971.02,-1125 3971.02,-1305"/>
 <text xml:space="preserve" text-anchor="start" x="3790.99" y="-1254" font-family="Arial" font-size="20.00" fill="#5b5b5b">read</text>
 <text xml:space="preserve" text-anchor="start" x="3687.6" y="-1231" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">A model asbuilt wrote, read back: the</text>
@@ -87,7 +119,9 @@
 </g></a>
 
 <a href="../containers/asbuilt_core.html#asbuilt_core.svg"><g id="view_asbuilt_core-node7" class="node c4-k-component">
-<title>asbuilt_core.svg</title>
+<title>asbuilt_core.svg
+
+A rendered view inlined into a page, so the page&#39;s colors reach it.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="1073.02,-929 752.98,-929 752.98,-749 1073.02,-749 1073.02,-929"/>
 <text xml:space="preserve" text-anchor="start" x="897.44" y="-851" font-family="Arial" font-size="20.00" fill="#5b5b5b">svg</text>
 <text xml:space="preserve" text-anchor="start" x="771.24" y="-828" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">A rendered view inlined into a page, so the</text>
@@ -95,7 +129,17 @@
 </g></a>
 
 <a href="../containers/asbuilt_core.html#asbuilt_core.theme"><g id="view_asbuilt_core-node8" class="node c4-k-component">
-<title>asbuilt_core.theme</title>
+<title>asbuilt_core.theme
+
+Diagram colors for the documentation pages. Per element kind, a light
+and a dark fill come from `[theme]` (LikeC4&#39;s default blue for a kind
+with none), and each fill&#39;s text, secondary text and outline are
+derived from it. `theme.css` sets them as `--c4-&lt;kind&gt;-*` variables for
+the system&#39;s light and dark schemes and for a visitor&#39;s explicit
+choice (`data-theme` on the root), then applies them to the nodes of an
+inlined view. Group boxes, edges and edge labels take their colors
+from the page tokens (`--bg`, `--fg`, `--muted`), so a host stylesheet
+that restates those restyles the diagrams with the page.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="1758.02,-1305 1437.98,-1305 1437.98,-1125 1758.02,-1125 1758.02,-1305"/>
 <text xml:space="preserve" text-anchor="start" x="1570.21" y="-1254" font-family="Arial" font-size="20.00" fill="#5b5b5b">theme</text>
 <text xml:space="preserve" text-anchor="start" x="1472.94" y="-1231" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">Diagram colors for the documentation</text>
@@ -106,7 +150,12 @@
 </g></a>
 
 <a href="../containers/asbuilt_core.html#asbuilt_core.externals"><g id="view_asbuilt_core-node9" class="node c4-k-component">
-<title>asbuilt_core.externals</title>
+<title>asbuilt_core.externals
+
+Externals from `asbuilt.toml`: elements outside the code (a spawned
+process, a browser) and the edges from surveyed modules to them.
+Nothing static in the code states these, so the config does, and a
+`from` that names no element is an error rather than a missing edge.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="2524.02,-929 2203.98,-929 2203.98,-749 2524.02,-749 2524.02,-929"/>
 <text xml:space="preserve" text-anchor="start" x="2323.42" y="-878" font-family="Arial" font-size="20.00" fill="#5b5b5b">externals</text>
 <text xml:space="preserve" text-anchor="start" x="2236.04" y="-855" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">Externals from `asbuilt.toml`: elements</text>
@@ -117,7 +166,9 @@
 </g></a>
 
 <a href="../containers/asbuilt_core.html#asbuilt_core.emit"><g id="view_asbuilt_core-node10" class="node c4-k-component">
-<title>asbuilt_core.emit</title>
+<title>asbuilt_core.emit
+
+The LikeC4 emitter: a [`Model`] to the text of one `.c4` file.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="4004.02,-929 3683.98,-929 3683.98,-749 4004.02,-749 4004.02,-929"/>
 <text xml:space="preserve" text-anchor="start" x="3825.11" y="-851" font-family="Arial" font-size="20.00" fill="#5b5b5b">emit</text>
 <text xml:space="preserve" text-anchor="start" x="3719.78" y="-828" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The LikeC4 emitter: a [`Model`] to the</text>
@@ -125,7 +176,11 @@
 </g></a>
 
 <a href="../containers/asbuilt_core.html#asbuilt_core.config"><g id="view_asbuilt_core-node11" class="node c4-k-component">
-<title>asbuilt_core.config</title>
+<title>asbuilt_core.config
+
+`asbuilt.toml`: the release it is written for, the output path, the
+externals a survey of the code cannot find, and every front-end&#39;s own
+table kept raw for it to parse.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="2170.02,-553 1849.98,-553 1849.98,-373 2170.02,-373 2170.02,-553"/>
 <text xml:space="preserve" text-anchor="start" x="1983.32" y="-502" font-family="Arial" font-size="20.00" fill="#5b5b5b">config</text>
 <text xml:space="preserve" text-anchor="start" x="1875.37" y="-479" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">`asbuilt.toml`: the release it is written for,</text>
@@ -136,7 +191,10 @@
 </g></a>
 
 <a href="../containers/asbuilt_core.html#asbuilt_core.model"><g id="view_asbuilt_core-node12" class="node c4-k-component">
-<title>asbuilt_core.model</title>
+<title>asbuilt_core.model
+
+The architecture model every front-end produces and the emitter
+consumes.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="2910.02,-553 2589.98,-553 2589.98,-373 2910.02,-373 2910.02,-553"/>
 <text xml:space="preserve" text-anchor="start" x="2722.76" y="-484" font-family="Arial" font-size="20.00" fill="#5b5b5b">model</text>
 <text xml:space="preserve" text-anchor="start" x="2620.77" y="-461" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The architecture model every front&#45;end</text>
@@ -145,7 +203,10 @@
 </g></a>
 
 <a href="../containers/asbuilt_core.html#asbuilt_core.error"><g id="view_asbuilt_core-node13" class="node c4-k-component">
-<title>asbuilt_core.error</title>
+<title>asbuilt_core.error
+
+Errors that name the offending input, so a message reads without a
+rerun.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="2910.02,-228 2589.98,-228 2589.98,-48 2910.02,-48 2910.02,-228"/>
 <text xml:space="preserve" text-anchor="start" x="2728.89" y="-159" font-family="Arial" font-size="20.00" fill="#5b5b5b">error</text>
 <text xml:space="preserve" text-anchor="start" x="2612" y="-136" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">Errors that name the offending input, so a</text>
@@ -154,7 +215,12 @@
 </g></a>
 
 <a href="../containers/asbuilt.html"><g id="view_asbuilt_core-node14" class="node c4-k-container">
-<title>asbuilt</title>
+<title>asbuilt
+
+The `asbuilt` CLI crate: `main.rs` parses arguments, and this
+library runs the subcommands (`commands`), renders what `conform`
+found (`conform`) and what `diff` compared (`diff`), and makes every
+call to Git (`git`) and to the pinned LikeC4 (`likec4`).</title>
 <polygon fill="#ce422b" stroke="#a11309" stroke-width="0" points="2358.02,-2015.2 2037.98,-2015.2 2037.98,-1835.2 2358.02,-1835.2 2358.02,-2015.2"/>
 <text xml:space="preserve" text-anchor="start" x="2169.09" y="-1974" font-family="Arial" font-size="20.00" fill="#fffffa">asbuilt</text>
 <text xml:space="preserve" text-anchor="start" x="2131.89" y="-1953" font-family="Arial" font-size="13.00" fill="#ffffe5" class="c4-muted">library and binary crate</text>
@@ -166,7 +232,9 @@
 </g></a>
 
 <a href="../containers/asbuilt_rust.html"><g id="view_asbuilt_core-node15" class="node c4-k-container">
-<title>asbuilt_rust</title>
+<title>asbuilt_rust
+
+Rust front-end for asbuilt.</title>
 <polygon fill="#ce422b" stroke="#a11309" stroke-width="0" points="4880.02,-2015.2 4559.98,-2015.2 4559.98,-1835.2 4880.02,-1835.2 4880.02,-2015.2"/>
 <text xml:space="preserve" text-anchor="start" x="4671.09" y="-1938" font-family="Arial" font-size="20.00" fill="#fffffa">asbuilt&#45;rust</text>
 <text xml:space="preserve" text-anchor="start" x="4686.05" y="-1917" font-family="Arial" font-size="13.00" fill="#ffffe5" class="c4-muted">library crate</text>
@@ -767,6 +835,6 @@ that restates those restyles the diagrams with the page.</p>
 </tbody></table>
 </section>
 </main>
-<footer>Built with <a href="https://padamson.github.io/asbuilt/">asbuilt</a> v0.4.0 (25810cc)</footer>
+<footer>Built with <a href="https://padamson.github.io/asbuilt/">asbuilt</a> v0.4.0 (a2346a9)</footer>
 </body>
 </html>

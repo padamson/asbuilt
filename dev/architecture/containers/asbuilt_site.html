@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="asbuilt docs 0.4.0 (25810cc)">
+<meta name="generator" content="asbuilt docs 0.4.0 (a2346a9)">
 <title>asbuilt · Architecture · asbuilt-site</title>
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="../theme.css">
@@ -38,7 +38,16 @@
 </g></a>
 
 <a href="../containers/asbuilt_site.html#asbuilt_site.roadmap"><g id="view_asbuilt_site-node3" class="node c4-k-component">
-<title>asbuilt_site.roadmap</title>
+<title>asbuilt_site.roadmap
+
+The roadmap as data, in `public/roadmap.json`: Now (the next release,
+with each item&#39;s status), Next and Later. Trunk copies the file into
+every build, so main&#39;s copy is published at `/asbuilt/dev/roadmap.json`.
+The dev build shows its own copy, which is main&#39;s; every release build
+fetches the dev one, so whichever version a visitor views, the roadmap
+is the current one, and shows the copy compiled in here only if that
+fetch fails. Moving an item is an edit to the file, made in the commit
+that does the work.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="368.02,-553 47.98,-553 47.98,-373 368.02,-373 368.02,-553"/>
 <text xml:space="preserve" text-anchor="start" x="168.53" y="-502" font-family="Arial" font-size="20.00" fill="#5b5b5b">roadmap</text>
 <text xml:space="preserve" text-anchor="start" x="126.7" y="-479" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The roadmap as data, in</text>
@@ -49,7 +58,11 @@
 </g></a>
 
 <a href="../containers/asbuilt_site.html#asbuilt_site.snippets"><g id="view_asbuilt_site-node4" class="node c4-k-component">
-<title>asbuilt_site.snippets</title>
+<title>asbuilt_site.snippets
+
+Syntax-highlighted code snippets, generated at build time by `build.rs` from
+the files in `snippets/`. Each constant holds highlighted inner HTML
+(token spans with inline colors) rendered via `inner_html`.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="798.02,-553 477.98,-553 477.98,-373 798.02,-373 798.02,-553"/>
 <text xml:space="preserve" text-anchor="start" x="600.75" y="-502" font-family="Arial" font-size="20.00" fill="#5b5b5b">snippets</text>
 <text xml:space="preserve" text-anchor="start" x="525.84" y="-479" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">Syntax&#45;highlighted code snippets,</text>
@@ -60,7 +73,14 @@
 </g></a>
 
 <a href="../containers/asbuilt_site.html#asbuilt_site.version"><g id="view_asbuilt_site-node5" class="node c4-k-component">
-<title>asbuilt_site.version</title>
+<title>asbuilt_site.version
+
+The build&#39;s version identity, the one place the site&#39;s path prefix is
+spelled, and the fetch of the files the deploy shares between versions.
+`build.rs` injects `SITE_VERSION`; the deploy serves every snapshot
+under `/asbuilt/&lt;dev|vX.Y.Z&gt;/` (project Pages), and only what reads a
+shared file (the version switcher&#39;s manifest, the roadmap&#39;s data) needs
+to know that: every other asset path is relative.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="709.02,-228 388.98,-228 388.98,-48 709.02,-48 709.02,-228"/>
 <text xml:space="preserve" text-anchor="start" x="516.76" y="-177" font-family="Arial" font-size="20.00" fill="#5b5b5b">version</text>
 <text xml:space="preserve" text-anchor="start" x="411.65" y="-154" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The build&#39;s version identity, the one place</text>
@@ -256,7 +276,11 @@
 </g></a>
 
 <a href="../containers/asbuilt_site.html#asbuilt_site.snippets"><g id="view_asbuilt_site_components-node16" class="node c4-k-component">
-<title>asbuilt_site.snippets</title>
+<title>asbuilt_site.snippets
+
+Syntax-highlighted code snippets, generated at build time by `build.rs` from
+the files in `snippets/`. Each constant holds highlighted inner HTML
+(token spans with inline colors) rendered via `inner_html`.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="4638.02,-505 4317.98,-505 4317.98,-325 4638.02,-325 4638.02,-505"/>
 <text xml:space="preserve" text-anchor="start" x="4440.75" y="-454" font-family="Arial" font-size="20.00" fill="#5b5b5b">snippets</text>
 <text xml:space="preserve" text-anchor="start" x="4365.84" y="-431" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">Syntax&#45;highlighted code snippets,</text>
@@ -267,7 +291,14 @@
 </g></a>
 
 <a href="../containers/asbuilt_site.html#asbuilt_site.version"><g id="view_asbuilt_site_components-node17" class="node c4-k-component">
-<title>asbuilt_site.version</title>
+<title>asbuilt_site.version
+
+The build&#39;s version identity, the one place the site&#39;s path prefix is
+spelled, and the fetch of the files the deploy shares between versions.
+`build.rs` injects `SITE_VERSION`; the deploy serves every snapshot
+under `/asbuilt/&lt;dev|vX.Y.Z&gt;/` (project Pages), and only what reads a
+shared file (the version switcher&#39;s manifest, the roadmap&#39;s data) needs
+to know that: every other asset path is relative.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="5641.02,-180 5320.98,-180 5320.98,0 5641.02,0 5641.02,-180"/>
 <text xml:space="preserve" text-anchor="start" x="5448.76" y="-129" font-family="Arial" font-size="20.00" fill="#5b5b5b">version</text>
 <text xml:space="preserve" text-anchor="start" x="5343.65" y="-106" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The build&#39;s version identity, the one place</text>
@@ -278,7 +309,16 @@
 </g></a>
 
 <a href="../containers/asbuilt_site.html#asbuilt_site.roadmap"><g id="view_asbuilt_site_components-node18" class="node c4-k-component">
-<title>asbuilt_site.roadmap</title>
+<title>asbuilt_site.roadmap
+
+The roadmap as data, in `public/roadmap.json`: Now (the next release,
+with each item&#39;s status), Next and Later. Trunk copies the file into
+every build, so main&#39;s copy is published at `/asbuilt/dev/roadmap.json`.
+The dev build shows its own copy, which is main&#39;s; every release build
+fetches the dev one, so whichever version a visitor views, the roadmap
+is the current one, and shows the copy compiled in here only if that
+fetch fails. Moving an item is an edit to the file, made in the commit
+that does the work.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="5612.02,-505 5291.98,-505 5291.98,-325 5612.02,-325 5612.02,-505"/>
 <text xml:space="preserve" text-anchor="start" x="5412.53" y="-454" font-family="Arial" font-size="20.00" fill="#5b5b5b">roadmap</text>
 <text xml:space="preserve" text-anchor="start" x="5370.7" y="-431" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The roadmap as data, in</text>
@@ -720,6 +760,6 @@ to know that: every other asset path is relative.</p>
 </tbody></table>
 </section>
 </main>
-<footer>Built with <a href="https://padamson.github.io/asbuilt/">asbuilt</a> v0.4.0 (25810cc)</footer>
+<footer>Built with <a href="https://padamson.github.io/asbuilt/">asbuilt</a> v0.4.0 (a2346a9)</footer>
 </body>
 </html>

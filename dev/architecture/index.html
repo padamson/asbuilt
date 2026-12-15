@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="asbuilt docs 0.4.0 (25810cc)">
+<meta name="generator" content="asbuilt docs 0.4.0 (a2346a9)">
 <title>asbuilt · Architecture</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="theme.css">
@@ -20,7 +20,12 @@
 <g id="index-graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.05 1479.46)">
 
 <a href="containers/asbuilt.html"><g id="index-node1" class="node c4-k-container">
-<title>asbuilt</title>
+<title>asbuilt
+
+The `asbuilt` CLI crate: `main.rs` parses arguments, and this
+library runs the subcommands (`commands`), renders what `conform`
+found (`conform`) and what `diff` compared (`diff`), and makes every
+call to Git (`git`) and to the pinned LikeC4 (`likec4`).</title>
 <polygon fill="#ce422b" stroke="#a11309" stroke-width="0" points="320.04,-594.41 0,-594.41 0,-414.41 320.04,-414.41 320.04,-594.41"/>
 <text xml:space="preserve" text-anchor="start" x="131.11" y="-553.21" font-family="Arial" font-size="20.00" fill="#fffffa">asbuilt</text>
 <text xml:space="preserve" text-anchor="start" x="93.91" y="-532.21" font-family="Arial" font-size="13.00" fill="#ffffe5" class="c4-muted">library and binary crate</text>
@@ -32,7 +37,9 @@
 </g></a>
 
 <a href="containers/asbuilt_rust.html"><g id="index-node2" class="node c4-k-container">
-<title>asbuilt_rust</title>
+<title>asbuilt_rust
+
+Rust front-end for asbuilt.</title>
 <polygon fill="#ce422b" stroke="#a11309" stroke-width="0" points="858.08,-1174.41 538.04,-1174.41 538.04,-994.41 858.08,-994.41 858.08,-1174.41"/>
 <text xml:space="preserve" text-anchor="start" x="649.15" y="-1097.21" font-family="Arial" font-size="20.00" fill="#fffffa">asbuilt&#45;rust</text>
 <text xml:space="preserve" text-anchor="start" x="664.11" y="-1076.21" font-family="Arial" font-size="13.00" fill="#ffffe5" class="c4-muted">library crate</text>
@@ -40,7 +47,9 @@
 </g></a>
 
 <a href="index.html#git"><g id="index-node3" class="node c4-k-process">
-<title>git</title>
+<title>git
+
+Resolves the revisions `asbuilt diff` compares and reads the committed model at each.</title>
 <polygon fill="#e9d4c8" stroke="#c0aca1" stroke-width="0" points="858.08,-884.41 538.04,-884.41 538.04,-704.41 858.08,-704.41 858.08,-884.41"/>
 <text xml:space="preserve" text-anchor="start" x="685.28" y="-825.21" font-family="Arial" font-size="20.00" fill="#48382f">Git</text>
 <text xml:space="preserve" text-anchor="start" x="656.15" y="-804.21" font-family="Arial" font-size="13.00" fill="#59493f" class="c4-muted">git subprocess</text>
@@ -50,7 +59,9 @@
 </g></a>
 
 <a href="index.html#graphviz"><g id="index-node4" class="node c4-k-process">
-<title>graphviz</title>
+<title>graphviz
+
+Lays out the Graphviz files LikeC4 generates as SVG, every view in one Node process: the build LikeC4 ships.</title>
 <polygon fill="#e9d4c8" stroke="#c0aca1" stroke-width="0" points="858.08,-594.41 538.04,-594.41 538.04,-414.41 858.08,-414.41 858.08,-594.41"/>
 <text xml:space="preserve" text-anchor="start" x="584.7" y="-535.21" font-family="Arial" font-size="20.00" fill="#48382f">Graphviz (WebAssembly)</text>
 <text xml:space="preserve" text-anchor="start" x="564.86" y="-514.21" font-family="Arial" font-size="13.00" fill="#59493f" class="c4-muted">@hpcc&#45;js/wasm&#45;graphviz, the pinned LikeC4&#39;s</text>
@@ -60,7 +71,9 @@
 </g></a>
 
 <a href="index.html#likec4"><g id="index-node5" class="node c4-k-process">
-<title>likec4</title>
+<title>likec4
+
+Validates, exports, and lays out the model. Only `validate`, `export json`, `render`, and `docs` reach it.</title>
 <polygon fill="#e9d4c8" stroke="#c0aca1" stroke-width="0" points="858.08,-304.41 538.04,-304.41 538.04,-124.41 858.08,-124.41 858.08,-304.41"/>
 <text xml:space="preserve" text-anchor="start" x="648.59" y="-245.21" font-family="Arial" font-size="20.00" fill="#48382f">LikeC4 CLI</text>
 <text xml:space="preserve" text-anchor="start" x="607.73" y="-224.21" font-family="Arial" font-size="13.00" fill="#59493f" class="c4-muted">Node.js via npx, pinned version</text>
@@ -70,7 +83,9 @@
 </g></a>
 
 <a href="containers/asbuilt_core.html"><g id="index-node6" class="node c4-k-container">
-<title>asbuilt_core</title>
+<title>asbuilt_core
+
+The language-agnostic core of asbuilt.</title>
 <polygon fill="#ce422b" stroke="#a11309" stroke-width="0" points="1338.12,-482.41 1018.08,-482.41 1018.08,-302.41 1338.12,-302.41 1338.12,-482.41"/>
 <text xml:space="preserve" text-anchor="start" x="1126.41" y="-405.21" font-family="Arial" font-size="20.00" fill="#fffffa">asbuilt&#45;core</text>
 <text xml:space="preserve" text-anchor="start" x="1144.15" y="-384.21" font-family="Arial" font-size="13.00" fill="#ffffe5" class="c4-muted">library crate</text>
@@ -92,7 +107,9 @@
 </g></a>
 
 <a href="index.html#chromium"><g id="index-node9" class="node c4-k-process">
-<title>chromium</title>
+<title>chromium
+
+The browser the site&#39;s end-to-end tests drive against the built landing page.</title>
 <polygon fill="#e9d4c8" stroke="#c0aca1" stroke-width="0" points="858.08,-1464.41 538.04,-1464.41 538.04,-1284.41 858.08,-1284.41 858.08,-1464.41"/>
 <text xml:space="preserve" text-anchor="start" x="651.94" y="-1396.21" font-family="Arial" font-size="20.00" fill="#48382f">Chromium</text>
 <text xml:space="preserve" text-anchor="start" x="599.45" y="-1375.21" font-family="Arial" font-size="13.00" fill="#59493f" class="c4-muted">Playwright driver, via playwright&#45;rs</text>
@@ -101,7 +118,9 @@
 </g></a>
 
 <a href="index.html#cargo"><g id="index-node10" class="node c4-k-process">
-<title>cargo</title>
+<title>cargo
+
+Lists the workspace&#39;s packages and targets; `--no-deps --offline`, so no lockfile is touched.</title>
 <polygon fill="#e9d4c8" stroke="#c0aca1" stroke-width="0" points="1338.12,-1174.41 1018.08,-1174.41 1018.08,-994.41 1338.12,-994.41 1338.12,-1174.41"/>
 <text xml:space="preserve" text-anchor="start" x="1108.61" y="-1115.21" font-family="Arial" font-size="20.00" fill="#48382f">cargo metadata</text>
 <text xml:space="preserve" text-anchor="start" x="1126.8" y="-1094.21" font-family="Arial" font-size="13.00" fill="#59493f" class="c4-muted">cargo subprocess</text>
@@ -203,6 +222,6 @@ call to Git (<code>git</code>) and to the pinned LikeC4 (<code>likec4</code>).</
 </td><td><a href="containers/asbuilt.html#asbuilt.likec4">asbuilt.likec4</a> (uses: runs)</td></tr>
 </tbody></table>
 </main>
-<footer>Built with <a href="https://padamson.github.io/asbuilt/">asbuilt</a> v0.4.0 (25810cc)</footer>
+<footer>Built with <a href="https://padamson.github.io/asbuilt/">asbuilt</a> v0.4.0 (a2346a9)</footer>
 </body>
 </html>

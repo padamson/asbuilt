@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="asbuilt docs 0.4.0 (25810cc)">
+<meta name="generator" content="asbuilt docs 0.4.0 (a2346a9)">
 <title>asbuilt · Architecture · asbuilt-rust</title>
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="../theme.css">
@@ -27,7 +27,12 @@
 </g>
 
 <a href="../containers/asbuilt_rust.html#asbuilt_rust.aggregate"><g id="view_asbuilt_rust-node1" class="node c4-k-component">
-<title>asbuilt_rust.aggregate</title>
+<title>asbuilt_rust.aggregate
+
+From resolved references to model relations: element ids per target
+role, one relation per (source, target) pair with the strongest
+kind and the sorted item names, and nothing between an element and
+its own ancestors or descendants.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="589.02,-1889 268.98,-1889 268.98,-1709 589.02,-1709 589.02,-1889"/>
 <text xml:space="preserve" text-anchor="start" x="383.96" y="-1838" font-family="Arial" font-size="20.00" fill="#5b5b5b">aggregate</text>
 <text xml:space="preserve" text-anchor="start" x="312.7" y="-1815" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">From resolved references to model</text>
@@ -44,7 +49,16 @@
 </g></a>
 
 <a href="../containers/asbuilt_rust.html#asbuilt_rust.resolve"><g id="view_asbuilt_rust-node3" class="node c4-k-component">
-<title>asbuilt_rust.resolve</title>
+<title>asbuilt_rust.resolve
+
+Path resolution over an in-memory tree of targets and modules: which
+module, and which item in it, a path written in some module refers
+to. Pure functions; the tests build trees by hand. Re-exports are
+followed by substitution to a fixed point, globs are consulted when
+a direct lookup fails, and a path that stops at a segment that is
+neither module nor re-export is attributed to the module reached
+(the lenient stop), which is what keeps derive-generated names
+resolvable.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="589.02,-1547 268.98,-1547 268.98,-1367 589.02,-1367 589.02,-1547"/>
 <text xml:space="preserve" text-anchor="start" x="396.76" y="-1496" font-family="Arial" font-size="20.00" fill="#5b5b5b">resolve</text>
 <text xml:space="preserve" text-anchor="start" x="291.02" y="-1473" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">Path resolution over an in&#45;memory tree of</text>
@@ -55,7 +69,12 @@
 </g></a>
 
 <a href="../containers/asbuilt_rust.html#asbuilt_rust.discover"><g id="view_asbuilt_rust-node4" class="node c4-k-component">
-<title>asbuilt_rust.discover</title>
+<title>asbuilt_rust.discover
+
+Crates, their targets, and the dependencies they declare, from
+`cargo metadata --no-deps --offline` on the root manifest and on each
+`[rust] extra_manifests` entry. `--no-deps` reads manifests only: no
+resolution, no network, no lockfile written.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="1550.02,-830 1229.98,-830 1229.98,-650 1550.02,-650 1550.02,-830"/>
 <text xml:space="preserve" text-anchor="start" x="1352.76" y="-779" font-family="Arial" font-size="20.00" fill="#5b5b5b">discover</text>
 <text xml:space="preserve" text-anchor="start" x="1294.95" y="-756" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">Crates, their targets, and the</text>
@@ -66,7 +85,17 @@
 </g></a>
 
 <a href="../containers/asbuilt_rust.html#asbuilt_rust.visit"><g id="view_asbuilt_rust-node5" class="node c4-k-component">
-<title>asbuilt_rust.visit</title>
+<title>asbuilt_rust.visit
+
+What one parsed file references, per module: every `use`, every
+path in a type, expression or pattern, every `impl Trait for`, and
+the names the module defines. Pure over a `syn::File`; the tests
+parse strings. A macro invocation&#39;s body is parsed as Rust where it
+is Rust (comma-separated expressions, statements, or items), so
+`fuzz_target!`, `assert_eq!` and both forms of `vec!` yield their
+references; a body in another syntax (Leptos `view!`, `macro_rules!`
+arms) yields only the macro&#39;s own path. Method calls on values are
+not paths and produce no reference.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="788.02,-1155 467.98,-1155 467.98,-975 788.02,-975 788.02,-1155"/>
 <text xml:space="preserve" text-anchor="start" x="610.78" y="-1104" font-family="Arial" font-size="20.00" fill="#5b5b5b">visit</text>
 <text xml:space="preserve" text-anchor="start" x="506.69" y="-1081" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">What one parsed file references, per</text>
@@ -77,14 +106,22 @@
 </g></a>
 
 <a href="../containers/asbuilt_rust.html#asbuilt_rust.config"><g id="view_asbuilt_rust-node6" class="node c4-k-component">
-<title>asbuilt_rust.config</title>
+<title>asbuilt_rust.config
+
+The `[rust]` table of `asbuilt.toml`.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="1520.02,-505 1199.98,-505 1199.98,-325 1520.02,-325 1520.02,-505"/>
 <text xml:space="preserve" text-anchor="start" x="1333.32" y="-418" font-family="Arial" font-size="20.00" fill="#5b5b5b">config</text>
 <text xml:space="preserve" text-anchor="start" x="1249.55" y="-395" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The `[rust]` table of `asbuilt.toml`.</text>
 </g></a>
 
 <a href="../containers/asbuilt_rust.html#asbuilt_rust.walk"><g id="view_asbuilt_rust-node7" class="node c4-k-component">
-<title>asbuilt_rust.walk</title>
+<title>asbuilt_rust.walk
+
+The module tree of one target, from its root file down every `mod`
+declaration. Follows `mod x;` to `x.rs` or `x/mod.rs`, honors
+`#[path]`, enters inline `mod x { }`, and skips anything under
+`#[cfg(test)]`. Every file comes from a declaration, never from a
+directory listing, so discovery order is out of the picture.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="522.02,-830 201.98,-830 201.98,-650 522.02,-650 522.02,-830"/>
 <text xml:space="preserve" text-anchor="start" x="342" y="-779" font-family="Arial" font-size="20.00" fill="#5b5b5b">walk</text>
 <text xml:space="preserve" text-anchor="start" x="234.44" y="-756" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The module tree of one target, from its</text>
@@ -95,7 +132,10 @@
 </g></a>
 
 <a href="../containers/asbuilt_rust.html#asbuilt_rust.error"><g id="view_asbuilt_rust-node8" class="node c4-k-component">
-<title>asbuilt_rust.error</title>
+<title>asbuilt_rust.error
+
+What the Rust front-end can get wrong, each naming the path or
+module involved.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="1090.02,-505 769.98,-505 769.98,-325 1090.02,-325 1090.02,-505"/>
 <text xml:space="preserve" text-anchor="start" x="908.89" y="-436" font-family="Arial" font-size="20.00" fill="#5b5b5b">error</text>
 <text xml:space="preserve" text-anchor="start" x="799.1" y="-413" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">What the Rust front&#45;end can get wrong,</text>
@@ -104,7 +144,10 @@
 </g></a>
 
 <a href="../containers/asbuilt_rust.html#asbuilt_rust.source"><g id="view_asbuilt_rust-node9" class="node c4-k-component">
-<title>asbuilt_rust.source</title>
+<title>asbuilt_rust.source
+
+Where source text comes from. The walk reads through this trait so
+its tests run over an in-memory map and never touch a disk.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="522.02,-505 201.98,-505 201.98,-325 522.02,-325 522.02,-505"/>
 <text xml:space="preserve" text-anchor="start" x="331.99" y="-445" font-family="Arial" font-size="20.00" fill="#5b5b5b">source</text>
 <text xml:space="preserve" text-anchor="start" x="225.71" y="-422" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">Where source text comes from. The walk</text>
@@ -114,7 +157,9 @@
 </g></a>
 
 <a href="../containers/asbuilt_core.html"><g id="view_asbuilt_rust-node10" class="node c4-k-container">
-<title>asbuilt_core</title>
+<title>asbuilt_core
+
+The language-agnostic core of asbuilt.</title>
 <polygon fill="#ce422b" stroke="#a11309" stroke-width="0" points="2387.02,-180 2066.98,-180 2066.98,0 2387.02,0 2387.02,-180"/>
 <text xml:space="preserve" text-anchor="start" x="2175.31" y="-102.8" font-family="Arial" font-size="20.00" fill="#fffffa">asbuilt&#45;core</text>
 <text xml:space="preserve" text-anchor="start" x="2193.05" y="-81.8" font-family="Arial" font-size="13.00" fill="#ffffe5" class="c4-muted">library crate</text>
@@ -122,7 +167,9 @@
 </g></a>
 
 <a href="../index.html#cargo"><g id="view_asbuilt_rust-node11" class="node c4-k-process">
-<title>cargo</title>
+<title>cargo
+
+Lists the workspace&#39;s packages and targets; `--no-deps --offline`, so no lockfile is touched.</title>
 <polygon fill="#e9d4c8" stroke="#c0aca1" stroke-width="0" points="1950.02,-505 1629.98,-505 1629.98,-325 1950.02,-325 1950.02,-505"/>
 <text xml:space="preserve" text-anchor="start" x="1720.51" y="-445.8" font-family="Arial" font-size="20.00" fill="#48382f">cargo metadata</text>
 <text xml:space="preserve" text-anchor="start" x="1738.7" y="-424.8" font-family="Arial" font-size="13.00" fill="#59493f" class="c4-muted">cargo subprocess</text>
@@ -455,6 +502,6 @@ directory listing, so discovery order is out of the picture.</p>
 </tbody></table>
 </section>
 </main>
-<footer>Built with <a href="https://padamson.github.io/asbuilt/">asbuilt</a> v0.4.0 (25810cc)</footer>
+<footer>Built with <a href="https://padamson.github.io/asbuilt/">asbuilt</a> v0.4.0 (a2346a9)</footer>
 </body>
 </html>
