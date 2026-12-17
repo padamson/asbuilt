@@ -80,7 +80,10 @@ jobs:
       # unpack it (test.yml's LikeC4 job explains), and `render` lays this
       # repo's views out with the release's own WebAssembly Graphviz. The
       # unit tests that assert the old spec are not `likec4_` tests, so
-      # the filter skips them.
+      # the filter skips them. This repo's `[likec4]` table runs a LikeC4
+      # build in place of the pin, so the probe drops it, and the test
+      # that holds this repo's renders to that build, to try the release
+      # itself.
       - name: Run the LikeC4 tests against the latest release
         if: steps.current.outputs.version != steps.upstream.outputs.version
         id: probe
@@ -90,10 +93,17 @@ jobs:
           set -euo pipefail
           sed -i -E "s/^(pub const LIKEC4_VERSION: &str = \")[^\"]+/\1${LATEST}/" crates/asbuilt/src/lib.rs
           grep -q "\"${LATEST}\"" crates/asbuilt/src/lib.rs
+          awk '/^\[/ { skip = ($0 == "[likec4]") } !skip' asbuilt.toml > "$RUNNER_TEMP/asbuilt.toml"
+          mv "$RUNNER_TEMP/asbuilt.toml" asbuilt.toml
+          if grep -q '^\[likec4\]' asbuilt.toml; then
+            echo "::error::could not drop [likec4] from asbuilt.toml"
+            exit 1
+          fi
           set +e
           log=$( (cargo run -p asbuilt -- validate && \
                   cargo run -p asbuilt -- render && \
-                  cargo nextest run --workspace --profile ci --run-ignored only -E 'test(/^likec4_/)') 2>&1)
+                  cargo nextest run --workspace --profile ci --run-ignored only \
+                    -E 'test(/^likec4_/) - test(=likec4_render_marks_a_description_it_cuts_with_an_ellipsis)') 2>&1)
           code=$?
           set -e
           echo "$log"

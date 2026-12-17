@@ -10,7 +10,7 @@ use std::path::Path;
 
 use asbuilt::likec4::{self, Package};
 use asbuilt_core::model::{Element, ElementKind, Id, Model, Relation, RelationKind};
-use asbuilt_core::{EmitOptions, emit};
+use asbuilt_core::{Config, EmitOptions, emit};
 use common::Workspace;
 
 fn id(s: &str) -> Id {
@@ -234,6 +234,25 @@ fn consumer_copy() -> Workspace {
     ws
 }
 
+/// A description too long for any box to show whole.
+const LONG: &str = "Talks to the driver over its standard input and output, one request \
+    per line, and waits for each answer before it sends the next, so that a driver which \
+    stops answering holds up the server rather than piling requests into a pipe nobody \
+    reads, and the server can name the request it was waiting on when it gives up.";
+
+/// The consumer fixture, surveyed with [`LONG`] as `app.server`'s
+/// description.
+fn consumer_with_a_long_description() -> Workspace {
+    let ws = consumer_copy();
+    let code = std::fs::read_to_string(ws.root().join("app/src/server.rs")).unwrap();
+    ws.write(
+        "app/src/server.rs",
+        &code.replacen("Talks to the driver.", LONG, 1),
+    );
+    asbuilt_ok(&ws, &["survey"]);
+    ws
+}
+
 /// Run `asbuilt <args> <root>` on the workspace, and fail with its stderr
 /// unless it exits 0.
 fn asbuilt_ok(ws: &Workspace, args: &[&str]) {
@@ -331,8 +350,8 @@ fn edges_by_target(dot: &str) -> BTreeMap<String, (String, String)> {
         .collect()
 }
 
-/// `model` emitted and rendered; the dot file of `view`.
-fn rendered(model: &Model, view: &str) -> String {
+/// `model` emitted and rendered by `package`; the dot file of `view`.
+fn rendered(package: &Package, model: &Model, view: &str) -> String {
     let ws = Workspace::new();
     let text = emit(
         model,
@@ -340,7 +359,7 @@ fn rendered(model: &Model, view: &str) -> String {
     );
     ws.write("docs/architecture/model.c4", &text);
     let dir = ws.root().join("docs/architecture");
-    likec4::render(&Package::pinned(), &dir, &dir.join("views")).unwrap();
+    likec4::render(package, &dir, &dir.join("views")).unwrap();
     std::fs::read_to_string(dir.join(format!("views/{view}.dot"))).unwrap()
 }
 
@@ -349,7 +368,11 @@ fn rendered(model: &Model, view: &str) -> String {
 fn likec4_render_draws_each_relation_kind_with_its_head_and_line() {
     let pair = |head: &str, line: &str| (head.to_string(), line.to_string());
     assert_eq!(
-        edges_by_target(&rendered(&one_relation_of_each_kind(), "view_app")),
+        edges_by_target(&rendered(
+            &Package::pinned(),
+            &one_relation_of_each_kind(),
+            "view_app"
+        )),
         BTreeMap::from([
             ("app.b".to_string(), pair("onormal", "solid")),
             ("app.c".to_string(), pair("diamond", "solid")),
@@ -381,7 +404,12 @@ fn merged(first: RelationKind, second: RelationKind) -> Model {
 
 /// The merged edge into `y` on the index: its head and line.
 fn merged_edge(first: RelationKind, second: RelationKind) -> Option<(String, String)> {
-    edges_by_target(&rendered(&merged(first, second), "index")).remove("y")
+    edges_by_target(&rendered(
+        &Package::pinned(),
+        &merged(first, second),
+        "index",
+    ))
+    .remove("y")
 }
 
 #[test]
@@ -611,17 +639,7 @@ fn likec4_render_runs_the_package_asbuilt_toml_names() {
 #[test]
 #[ignore = "needs npx (Node) and network; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
 fn likec4_docs_hover_reads_a_description_the_render_cuts_in_full() {
-    const LONG: &str = "Talks to the driver over its standard input and output, one request \
-        per line, and waits for each answer before it sends the next, so that a driver which \
-        stops answering holds up the server rather than piling requests into a pipe nobody \
-        reads, and the server can name the request it was waiting on when it gives up.";
-    let ws = consumer_copy();
-    let code = std::fs::read_to_string(ws.root().join("app/src/server.rs")).unwrap();
-    ws.write(
-        "app/src/server.rs",
-        &code.replacen("Talks to the driver.", LONG, 1),
-    );
-    asbuilt_ok(&ws, &["survey"]);
+    let ws = consumer_with_a_long_description();
 
     asbuilt_ok(&ws, &["docs", "-o", "out"]);
 
@@ -629,6 +647,41 @@ fn likec4_docs_hover_reads_a_description_the_render_cuts_in_full() {
     assert!(
         app.contains(&format!("<title>app.server\n\n{LONG}</title>")),
         "{app}"
+    );
+}
+
+#[test]
+#[ignore = "needs npx (Node) and network; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
+fn likec4_render_marks_a_description_it_cuts_with_an_ellipsis() {
+    // Renders with the LikeC4 this repo's own renders run, so the docs
+    // keep the mark when `[likec4]` goes and the pin moves to a release
+    // with it.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let package = Package::from_config(Config::load(&root).unwrap().likec4.as_ref(), &root);
+    let model = Model {
+        elements: vec![Element {
+            description: Some(LONG.to_string()),
+            ..element("app", ElementKind::Container)
+        }],
+        ..Default::default()
+    };
+
+    let dot = rendered(&package, &model, "index").replace("<BR/>", " ");
+
+    let start = dot
+        .find("Talks to the driver over")
+        .unwrap_or_else(|| panic!("{dot}"));
+    let end = start
+        + dot[start..]
+            .find("</FONT>")
+            .unwrap_or_else(|| panic!("{dot}"));
+    let shown = &dot[start..end];
+    assert!(
+        shown
+            .strip_suffix('…')
+            .map(str::trim_end)
+            .is_some_and(|kept| kept.len() < LONG.len() && LONG.starts_with(kept)),
+        "{shown}"
     );
 }
 

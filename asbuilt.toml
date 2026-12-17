@@ -127,3 +127,9 @@ docs = ["asbuilt_core.docs", "asbuilt_core.svg"]
 derive = ["asbuilt_core.emit", "asbuilt_core.externals", "asbuilt_core.theme"]
 data = ["asbuilt_core.config", "asbuilt_core.model"]
 base = ["asbuilt_core.error"]
+
+# A build of LikeC4 1.61.1 that ends text a box cuts short in an
+# ellipsis, run in place of the pin until a LikeC4 release carries it.
+[likec4]
+package = "https://github.com/padamson/likec4/releases/download/v1.61.1-asbuilt.2/likec4-1.61.1-asbuilt.2.tgz"
+version = "1.61.1-asbuilt.2"

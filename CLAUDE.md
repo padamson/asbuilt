@@ -251,6 +251,18 @@ only place the emitter meets the real parser, so a change to
 `asbuilt-core::emit` is not done until they pass. The likec4 version is
 pinned in `crates/asbuilt/src/lib.rs`.
 
+This repo's own `asbuilt.toml` names a LikeC4 build under `[likec4]`: a
+release of padamson/likec4 that ends text a box cuts short in an
+ellipsis, until a LikeC4 release carries that change. Every render here
+runs it (the docs tree, `preview.sh`, Pages), and so does
+`likec4_render_marks_a_description_it_cuts_with_an_ellipsis`, which
+fails against a LikeC4 without the change. The weekly upstream check
+drops both, to try each new release on its own. Remove the table, and
+that test's exclusion in `upstream-likec4-check.yml`, when the pin moves
+to a release that has the change. Keep the fork's release after that:
+a tag cut while the table stood renders with it when its snapshot is
+rebuilt.
+
 ## Tests
 
 A test is a claim about behavior, named as the claim, one claim per
