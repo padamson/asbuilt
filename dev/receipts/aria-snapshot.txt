@@ -6,13 +6,13 @@
   - heading "Architecture models that cannot drift" [level=1] [box=33,229,1213,60]
   - paragraph [box=304,309,672,84]: asbuilt surveys a Rust code base into a LikeC4 model, the way as-built drawings describe a building as constructed rather than as designed, and fails CI when the committed model no longer matches the code.
   - paragraph [box=425,405,429,16]: Nothing in the model is hand-written. Nothing in the code is annotated.
-  - 'link "crates.io: unreleased" [box=475,449,128,20]':
+  - 'link "crates.io: unreleased" [box=522,449,128,20]':
     - /url: https://crates.io/crates/asbuilt
-    - 'img "crates.io: unreleased" [box=475,449,128,20]'
-  - link "CI" [box=611,449,94,20]:
+    - 'img "crates.io: unreleased" [box=522,449,128,20]'
+  - link "CI" [box=658,459,0,0]:
     - /url: https://github.com/padamson/asbuilt
-    - img "CI" [box=611,449,94,20]
-  - img "LikeC4 1.61.1" [box=713,449,92,20]
+    - img "CI" [box=658,459,0,0]
+  - img "LikeC4 1.61.1" [box=666,449,92,20]
   - link "See asbuilt's own architecture" [box=397,506,342,44]:
     - /url: architecture/
   - link "GitHub" [box=751,505,133,46]:
@@ -81,7 +81,7 @@
     - img "context" [box=166,1770,958,1047]:
       - 'link "asbuilt The `asbuilt` CLI crate: `main.rs` parses arguments, and this library runs the subcommands (`commands`), renders what `conform` found (`conform`) and what `diff` compared (`diff`), and makes every call to Git (`git`) and to the pinned LikeC4 (`likec4`)." [box=177,2390,224,126]':
         - /url: architecture/containers/asbuilt.html
-        - text: "asbuilt library and binary crate The `asbuilt` CLI crate: `main.rs` parses arguments, and this library runs the subcommands (`commands`), renders what `conform` found (`conform`) and what `diff`"
+        - text: "asbuilt library and binary crate The `asbuilt` CLI crate: `main.rs` parses arguments, and this library runs the subcommands (`commands`), renders what `conform` found (`conform`) and what `diff`…"
       - link "asbuilt_rust Rust front-end for asbuilt." [box=553,1983,224,126]:
         - /url: architecture/containers/asbuilt_rust.html
         - text: asbuilt-rust library crate Rust front-end for asbuilt.
@@ -93,7 +93,7 @@
         - text: "LikeC4 CLI Node.js via npx, pinned version Validates, exports, and lays out the model. Only `validate`, `export json`, `render`, and `docs` reach it."
       - 'link "graphviz Lays out the Graphviz files LikeC4 generates as SVG, every view in one Node process: the build LikeC4 ships." [box=553,2593,224,126]':
         - /url: architecture/index.html#graphviz
-        - text: "Graphviz (WebAssembly) @hpcc-js/wasm-graphviz, the pinned LikeC4's Lays out the Graphviz files LikeC4 generates as SVG, every view in one Node process: the build LikeC4 ships."
+        - text: "Graphviz (WebAssembly) @hpcc-js/wasm-graphviz, the pinned LikeC4's… Lays out the Graphviz files LikeC4 generates as SVG, every view in one Node process: the build LikeC4 ships."
       - link "asbuilt_core The language-agnostic core of asbuilt." [box=889,2468,224,126]:
         - /url: architecture/containers/asbuilt_core.html
         - text: asbuilt-core library crate The language-agnostic core of asbuilt.

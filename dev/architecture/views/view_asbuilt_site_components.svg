@@ -111,7 +111,7 @@
 <text xml:space="preserve" text-anchor="start" x="4343.36" y="-413" font-family="Arial" font-size="15.00" fill="#6d6d6d">generated at build time by `build.rs` from</text>
 <text xml:space="preserve" text-anchor="start" x="4355.44" y="-395" font-family="Arial" font-size="15.00" fill="#6d6d6d">the files in `snippets/`. Each constant</text>
 <text xml:space="preserve" text-anchor="start" x="4380.45" y="-377" font-family="Arial" font-size="15.00" fill="#6d6d6d">holds highlighted inner HTML</text>
-<text xml:space="preserve" text-anchor="start" x="4343.35" y="-359" font-family="Arial" font-size="15.00" fill="#6d6d6d">(token spans with inline colors) rendered</text>
+<text xml:space="preserve" text-anchor="start" x="4337.1" y="-359" font-family="Arial" font-size="15.00" fill="#6d6d6d">(token spans with inline colors) rendered…</text>
 </g>
 <!-- version -->
 <g id="node17" class="node">
@@ -122,7 +122,7 @@
 <text xml:space="preserve" text-anchor="start" x="5407.03" y="-88" font-family="Arial" font-size="15.00" fill="#6d6d6d">the site&#39;s path prefix is</text>
 <text xml:space="preserve" text-anchor="start" x="5360.92" y="-70" font-family="Arial" font-size="15.00" fill="#6d6d6d">spelled, and the fetch of the files the</text>
 <text xml:space="preserve" text-anchor="start" x="5371.77" y="-52" font-family="Arial" font-size="15.00" fill="#6d6d6d">deploy shares between versions.</text>
-<text xml:space="preserve" text-anchor="start" x="5352.21" y="-34" font-family="Arial" font-size="15.00" fill="#6d6d6d">`build.rs` injects `SITE_VERSION`; the</text>
+<text xml:space="preserve" text-anchor="start" x="5345.96" y="-34" font-family="Arial" font-size="15.00" fill="#6d6d6d">`build.rs` injects `SITE_VERSION`; the…</text>
 </g>
 <!-- roadmap_1 -->
 <g id="node18" class="node">
@@ -133,7 +133,7 @@
 <text xml:space="preserve" text-anchor="start" x="5329.44" y="-413" font-family="Arial" font-size="15.00" fill="#6d6d6d">`public/roadmap.json`: Now (the next</text>
 <text xml:space="preserve" text-anchor="start" x="5425.32" y="-395" font-family="Arial" font-size="15.00" fill="#6d6d6d">release,</text>
 <text xml:space="preserve" text-anchor="start" x="5318.84" y="-377" font-family="Arial" font-size="15.00" fill="#6d6d6d">with each item&#39;s status), Next and Later.</text>
-<text xml:space="preserve" text-anchor="start" x="5370.71" y="-359" font-family="Arial" font-size="15.00" fill="#6d6d6d">Trunk copies the file into</text>
+<text xml:space="preserve" text-anchor="start" x="5364.46" y="-359" font-family="Arial" font-size="15.00" fill="#6d6d6d">Trunk copies the file into…</text>
 </g>
 <!-- example&#45;&gt;code_block -->
 <g id="edge10" class="edge">

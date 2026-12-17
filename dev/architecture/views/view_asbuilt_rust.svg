@@ -21,7 +21,7 @@
 <text xml:space="preserve" text-anchor="start" x="323.95" y="-1797" font-family="Arial" font-size="15.00" fill="#6d6d6d">relations: element ids per target</text>
 <text xml:space="preserve" text-anchor="start" x="292.68" y="-1779" font-family="Arial" font-size="15.00" fill="#6d6d6d">role, one relation per (source, target) pair</text>
 <text xml:space="preserve" text-anchor="start" x="370.22" y="-1761" font-family="Arial" font-size="15.00" fill="#6d6d6d">with the strongest</text>
-<text xml:space="preserve" text-anchor="start" x="307.68" y="-1743" font-family="Arial" font-size="15.00" fill="#6d6d6d">kind and the sorted item names, and</text>
+<text xml:space="preserve" text-anchor="start" x="301.43" y="-1743" font-family="Arial" font-size="15.00" fill="#6d6d6d">kind and the sorted item names, and…</text>
 </g>
 <!-- tests -->
 <g id="node2" class="node">
@@ -38,7 +38,7 @@
 <text xml:space="preserve" text-anchor="start" x="337.7" y="-1455" font-family="Arial" font-size="15.00" fill="#6d6d6d">targets and modules: which</text>
 <text xml:space="preserve" text-anchor="start" x="311.44" y="-1437" font-family="Arial" font-size="15.00" fill="#6d6d6d">module, and which item in it, a path</text>
 <text xml:space="preserve" text-anchor="start" x="330.63" y="-1419" font-family="Arial" font-size="15.00" fill="#6d6d6d">written in some module refers</text>
-<text xml:space="preserve" text-anchor="start" x="291.43" y="-1401" font-family="Arial" font-size="15.00" fill="#6d6d6d">to. Pure functions; the tests build trees by</text>
+<text xml:space="preserve" text-anchor="start" x="295.18" y="-1401" font-family="Arial" font-size="15.00" fill="#6d6d6d">to. Pure functions; the tests build trees…</text>
 </g>
 <!-- discover -->
 <g id="node4" class="node">
@@ -49,7 +49,7 @@
 <text xml:space="preserve" text-anchor="start" x="1281.18" y="-738" font-family="Arial" font-size="15.00" fill="#6d6d6d">dependencies they declare, from</text>
 <text xml:space="preserve" text-anchor="start" x="1261.19" y="-720" font-family="Arial" font-size="15.00" fill="#6d6d6d">`cargo metadata &#45;&#45;no&#45;deps &#45;&#45;offline` on</text>
 <text xml:space="preserve" text-anchor="start" x="1290.77" y="-702" font-family="Arial" font-size="15.00" fill="#6d6d6d">the root manifest and on each</text>
-<text xml:space="preserve" text-anchor="start" x="1272.05" y="-684" font-family="Arial" font-size="15.00" fill="#6d6d6d">`[rust] extra_manifests` entry. `&#45;&#45;no&#45;</text>
+<text xml:space="preserve" text-anchor="start" x="1265.8" y="-684" font-family="Arial" font-size="15.00" fill="#6d6d6d">`[rust] extra_manifests` entry. `&#45;&#45;no&#45;…</text>
 </g>
 <!-- visit -->
 <g id="node5" class="node">
@@ -60,7 +60,7 @@
 <text xml:space="preserve" text-anchor="start" x="539.22" y="-1063" font-family="Arial" font-size="15.00" fill="#6d6d6d">module: every `use`, every</text>
 <text xml:space="preserve" text-anchor="start" x="485.84" y="-1045" font-family="Arial" font-size="15.00" fill="#6d6d6d">path in a type, expression or pattern, every</text>
 <text xml:space="preserve" text-anchor="start" x="564.65" y="-1027" font-family="Arial" font-size="15.00" fill="#6d6d6d">`impl Trait for`, and</text>
-<text xml:space="preserve" text-anchor="start" x="484.58" y="-1009" font-family="Arial" font-size="15.00" fill="#6d6d6d">the names the module defines. Pure over a</text>
+<text xml:space="preserve" text-anchor="start" x="484.58" y="-1009" font-family="Arial" font-size="15.00" fill="#6d6d6d">the names the module defines. Pure over…</text>
 </g>
 <!-- config -->
 <g id="node6" class="node">
@@ -78,7 +78,7 @@
 <text xml:space="preserve" text-anchor="start" x="275.3" y="-738" font-family="Arial" font-size="15.00" fill="#6d6d6d">root file down every `mod`</text>
 <text xml:space="preserve" text-anchor="start" x="229.88" y="-720" font-family="Arial" font-size="15.00" fill="#6d6d6d">declaration. Follows `mod x;` to `x.rs` or</text>
 <text xml:space="preserve" text-anchor="start" x="301.15" y="-702" font-family="Arial" font-size="15.00" fill="#6d6d6d">`x/mod.rs`, honors</text>
-<text xml:space="preserve" text-anchor="start" x="236.1" y="-684" font-family="Arial" font-size="15.00" fill="#6d6d6d">`#[path]`, enters inline `mod x { }`, and</text>
+<text xml:space="preserve" text-anchor="start" x="229.85" y="-684" font-family="Arial" font-size="15.00" fill="#6d6d6d">`#[path]`, enters inline `mod x { }`, and…</text>
 </g>
 <!-- error -->
 <g id="node8" class="node">
@@ -160,7 +160,7 @@
 <text xml:space="preserve" text-anchor="start" x="1450.68" y="-1276.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">TECHNOLOGY_EXAMPLES,</text>
 <text xml:space="preserve" text-anchor="start" x="1450.68" y="-1259.4" font-family="Arial" font-size="14.00" fill="#c9c9c9">TECHNOLOGY_LIBRARY,</text>
 <text xml:space="preserve" text-anchor="start" x="1450.68" y="-1242.6" font-family="Arial" font-size="14.00" fill="#c9c9c9">TECHNOLOGY_LIBRARY_AND_BIN</text>
-<text xml:space="preserve" text-anchor="start" x="1450.68" y="-1225.8" font-family="Arial" font-size="14.00" fill="#c9c9c9">ARY,</text>
+<text xml:space="preserve" text-anchor="start" x="1450.68" y="-1225.8" font-family="Arial" font-size="14.00" fill="#c9c9c9">ARY,…</text>
 </g>
 <!-- tests&#45;&gt;config -->
 <g id="edge6" class="edge">

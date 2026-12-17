@@ -17,7 +17,7 @@
 <text xml:space="preserve" text-anchor="start" x="94.15" y="-492.61" font-family="Arial" font-size="15.00" fill="#ffffe5">arguments, and this</text>
 <text xml:space="preserve" text-anchor="start" x="59.56" y="-474.61" font-family="Arial" font-size="15.00" fill="#ffffe5">library runs the subcommands</text>
 <text xml:space="preserve" text-anchor="start" x="31.66" y="-456.61" font-family="Arial" font-size="15.00" fill="#ffffe5">(`commands`), renders what `conform`</text>
-<text xml:space="preserve" text-anchor="start" x="52.48" y="-438.61" font-family="Arial" font-size="15.00" fill="#ffffe5">found (`conform`) and what `diff`</text>
+<text xml:space="preserve" text-anchor="start" x="46.23" y="-438.61" font-family="Arial" font-size="15.00" fill="#ffffe5">found (`conform`) and what `diff`…</text>
 </g>
 <!-- asbuilt_rust -->
 <g id="node2" class="node">
@@ -52,7 +52,7 @@
 <title>graphviz</title>
 <polygon fill="#e9d4c8" stroke="#c0aca1" stroke-width="0" points="858.08,-304.41 538.04,-304.41 538.04,-124.41 858.08,-124.41 858.08,-304.41"/>
 <text xml:space="preserve" text-anchor="start" x="584.7" y="-245.21" font-family="Arial" font-size="20.00" fill="#48382f">Graphviz (WebAssembly)</text>
-<text xml:space="preserve" text-anchor="start" x="564.86" y="-224.21" font-family="Arial" font-size="13.00" fill="#59493f">@hpcc&#45;js/wasm&#45;graphviz, the pinned LikeC4&#39;s</text>
+<text xml:space="preserve" text-anchor="start" x="559.44" y="-224.21" font-family="Arial" font-size="13.00" fill="#59493f">@hpcc&#45;js/wasm&#45;graphviz, the pinned LikeC4&#39;s…</text>
 <text xml:space="preserve" text-anchor="start" x="584.25" y="-202.61" font-family="Arial" font-size="15.00" fill="#59493f">Lays out the Graphviz files LikeC4</text>
 <text xml:space="preserve" text-anchor="start" x="554.65" y="-184.61" font-family="Arial" font-size="15.00" fill="#59493f">generates as SVG, every view in one Node</text>
 <text xml:space="preserve" text-anchor="start" x="592.17" y="-166.61" font-family="Arial" font-size="15.00" fill="#59493f">process: the build LikeC4 ships.</text>

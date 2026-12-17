@@ -21,7 +21,7 @@
 <text xml:space="preserve" text-anchor="start" x="1707.22" y="-1473" font-family="Arial" font-size="15.00" fill="#310000">writes the model, `check` fails</text>
 <text xml:space="preserve" text-anchor="start" x="1696.78" y="-1455" font-family="Arial" font-size="15.00" fill="#310000">when the committed one is stale,</text>
 <text xml:space="preserve" text-anchor="start" x="1683.03" y="-1437" font-family="Arial" font-size="15.00" fill="#310000">`conform` fails when the code breaks</text>
-<text xml:space="preserve" text-anchor="start" x="1715.53" y="-1419" font-family="Arial" font-size="15.00" fill="#310000">the architecture declared in</text>
+<text xml:space="preserve" text-anchor="start" x="1709.28" y="-1419" font-family="Arial" font-size="15.00" fill="#310000">the architecture declared in…</text>
 </g>
 <!-- tests -->
 <g id="node2" class="node">
@@ -38,7 +38,7 @@
 <text xml:space="preserve" text-anchor="start" x="1121.77" y="-1097" font-family="Arial" font-size="15.00" fill="#6d6d6d">return an exit code, so the binary</text>
 <text xml:space="preserve" text-anchor="start" x="1104.27" y="-1079" font-family="Arial" font-size="15.00" fill="#6d6d6d">is a thin `main` and the tests can drive</text>
 <text xml:space="preserve" text-anchor="start" x="1135.96" y="-1061" font-family="Arial" font-size="15.00" fill="#6d6d6d">each path. `survey`, `check`,</text>
-<text xml:space="preserve" text-anchor="start" x="1115.94" y="-1043" font-family="Arial" font-size="15.00" fill="#6d6d6d">`conform`, and `diff` need no Node</text>
+<text xml:space="preserve" text-anchor="start" x="1109.69" y="-1043" font-family="Arial" font-size="15.00" fill="#6d6d6d">`conform`, and `diff` need no Node…</text>
 </g>
 <!-- conform -->
 <g id="node4" class="node">
@@ -49,7 +49,7 @@
 <text xml:space="preserve" text-anchor="start" x="459.03" y="-738" font-family="Arial" font-size="15.00" fill="#6d6d6d">[`Report`] as text for a person (the</text>
 <text xml:space="preserve" text-anchor="start" x="440.66" y="-720" font-family="Arial" font-size="15.00" fill="#6d6d6d">violations and exceptions on stdout, the</text>
 <text xml:space="preserve" text-anchor="start" x="482.38" y="-702" font-family="Arial" font-size="15.00" fill="#6d6d6d">verdict on stderr) or as one</text>
-<text xml:space="preserve" text-anchor="start" x="431.53" y="-684" font-family="Arial" font-size="15.00" fill="#6d6d6d">JSON object for a program. Element kinds</text>
+<text xml:space="preserve" text-anchor="start" x="444.87" y="-684" font-family="Arial" font-size="15.00" fill="#6d6d6d">JSON object for a program. Element…</text>
 </g>
 <!-- diff -->
 <g id="node5" class="node">
@@ -82,7 +82,7 @@
 <text xml:space="preserve" text-anchor="start" x="1355.7" y="-738" font-family="Arial" font-size="15.00" fill="#6d6d6d">release or the package</text>
 <text xml:space="preserve" text-anchor="start" x="1300.26" y="-720" font-family="Arial" font-size="15.00" fill="#6d6d6d">`[likec4]` names, and the layout run that</text>
 <text xml:space="preserve" text-anchor="start" x="1353.64" y="-702" font-family="Arial" font-size="15.00" fill="#6d6d6d">draws its views with the</text>
-<text xml:space="preserve" text-anchor="start" x="1304.87" y="-684" font-family="Arial" font-size="15.00" fill="#6d6d6d">WebAssembly Graphviz LikeC4 ships.</text>
+<text xml:space="preserve" text-anchor="start" x="1298.62" y="-684" font-family="Arial" font-size="15.00" fill="#6d6d6d">WebAssembly Graphviz LikeC4 ships.…</text>
 </g>
 <!-- changes -->
 <g id="node8" class="node">
@@ -124,7 +124,7 @@
 <title>graphviz</title>
 <polygon fill="#e9d4c8" stroke="#c0aca1" stroke-width="0" points="2422.02,-505 2101.98,-505 2101.98,-325 2422.02,-325 2422.02,-505"/>
 <text xml:space="preserve" text-anchor="start" x="2148.64" y="-445.8" font-family="Arial" font-size="20.00" fill="#48382f">Graphviz (WebAssembly)</text>
-<text xml:space="preserve" text-anchor="start" x="2128.8" y="-424.8" font-family="Arial" font-size="13.00" fill="#59493f">@hpcc&#45;js/wasm&#45;graphviz, the pinned LikeC4&#39;s</text>
+<text xml:space="preserve" text-anchor="start" x="2123.38" y="-424.8" font-family="Arial" font-size="13.00" fill="#59493f">@hpcc&#45;js/wasm&#45;graphviz, the pinned LikeC4&#39;s…</text>
 <text xml:space="preserve" text-anchor="start" x="2148.19" y="-403.2" font-family="Arial" font-size="15.00" fill="#59493f">Lays out the Graphviz files LikeC4</text>
 <text xml:space="preserve" text-anchor="start" x="2118.59" y="-385.2" font-family="Arial" font-size="15.00" fill="#59493f">generates as SVG, every view in one Node</text>
 <text xml:space="preserve" text-anchor="start" x="2156.11" y="-367.2" font-family="Arial" font-size="15.00" fill="#59493f">process: the build LikeC4 ships.</text>
@@ -179,14 +179,14 @@
 <!-- tests&#45;&gt;likec4 -->
 <g id="edge5" class="edge">
 <title>tests&#45;&gt;likec4</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1348.47,-1385.2C1461.33,-1291.39 1623.52,-1131.89 1685,-949 1693.36,-924.14 1698.01,-912.77 1685,-890 1665.21,-855.38 1633.89,-828 1599.94,-806.68"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="1593.8,-802.94 1601.96,-803.96 1595.18,-803.19 1600.47,-806.42 1600.2,-806.84 1599.94,-807.27 1594.66,-804.05 1598.45,-809.72 1593.8,-802.94"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1657.68,-1053 1657.68,-1145 1874.68,-1145 1874.68,-1053 1657.68,-1053"/>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1348.47,-1385.2C1461.33,-1291.39 1623.52,-1131.89 1685,-949 1693.36,-924.14 1698.01,-912.77 1685,-890 1665.38,-855.67 1634.42,-828.47 1600.79,-807.22"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="1600.94,-807.31 1595.53,-807.52 1593.26,-802.61 1598.66,-802.4 1600.94,-807.31"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1657.68,-1053 1657.68,-1145 1885.68,-1145 1885.68,-1053 1657.68,-1053"/>
 <text xml:space="preserve" text-anchor="start" x="1657.68" y="-1131" font-family="Arial" font-size="14.00" fill="#c9c9c9">LAYOUT_MODULE,</text>
 <text xml:space="preserve" text-anchor="start" x="1657.68" y="-1114.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">LAYOUT_MODULE_FILE,</text>
 <text xml:space="preserve" text-anchor="start" x="1657.68" y="-1097.4" font-family="Arial" font-size="14.00" fill="#c9c9c9">LikeC4Error, Package,</text>
 <text xml:space="preserve" text-anchor="start" x="1657.68" y="-1080.6" font-family="Arial" font-size="14.00" fill="#c9c9c9">RENDER_SCRATCH,</text>
-<text xml:space="preserve" text-anchor="start" x="1657.68" y="-1063.8" font-family="Arial" font-size="14.00" fill="#c9c9c9">export_json, layout_args, likec4,</text>
+<text xml:space="preserve" text-anchor="start" x="1657.68" y="-1063.8" font-family="Arial" font-size="14.00" fill="#c9c9c9">export_json, layout_args, likec4,…</text>
 </g>
 <!-- tests&#45;&gt;asbuilt_core -->
 <g id="edge6" class="edge">

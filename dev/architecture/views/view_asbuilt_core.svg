@@ -21,7 +21,7 @@
 <text xml:space="preserve" text-anchor="start" x="3459.29" y="-1555" font-family="Arial" font-size="15.00" fill="#6d6d6d">against a fresh survey, as a</text>
 <text xml:space="preserve" text-anchor="start" x="3422.58" y="-1537" font-family="Arial" font-size="15.00" fill="#6d6d6d">unified diff when they differ, and as the</text>
 <text xml:space="preserve" text-anchor="start" x="3479.28" y="-1519" font-family="Arial" font-size="15.00" fill="#6d6d6d">changes behind it (an</text>
-<text xml:space="preserve" text-anchor="start" x="3418.66" y="-1501" font-family="Arial" font-size="15.00" fill="#6d6d6d">element added, a relation&#39;s items) when</text>
+<text xml:space="preserve" text-anchor="start" x="3412.41" y="-1501" font-family="Arial" font-size="15.00" fill="#6d6d6d">element added, a relation&#39;s items) when…</text>
 </g>
 <!-- conform -->
 <g id="node2" class="node">
@@ -32,7 +32,7 @@
 <text xml:space="preserve" text-anchor="start" x="3037.2" y="-1555" font-family="Arial" font-size="15.00" fill="#6d6d6d">conform`: the groups and</text>
 <text xml:space="preserve" text-anchor="start" x="2992.19" y="-1537" font-family="Arial" font-size="15.00" fill="#6d6d6d">layers declared under `[conform]`, held</text>
 <text xml:space="preserve" text-anchor="start" x="3023.45" y="-1519" font-family="Arial" font-size="15.00" fill="#6d6d6d">against the relations a survey</text>
-<text xml:space="preserve" text-anchor="start" x="2977.55" y="-1501" font-family="Arial" font-size="15.00" fill="#6d6d6d">found and the dependencies each package</text>
+<text xml:space="preserve" text-anchor="start" x="3001.74" y="-1501" font-family="Arial" font-size="15.00" fill="#6d6d6d">found and the dependencies each…</text>
 </g>
 <!-- docs -->
 <g id="node3" class="node">
@@ -43,7 +43,7 @@
 <text xml:space="preserve" text-anchor="start" x="1738.11" y="-1555" font-family="Arial" font-size="15.00" fill="#6d6d6d">[`Model`] and the SVGs `asbuilt render`</text>
 <text xml:space="preserve" text-anchor="start" x="1749.36" y="-1537" font-family="Arial" font-size="15.00" fill="#6d6d6d">produced, to a static HTML tree that</text>
 <text xml:space="preserve" text-anchor="start" x="1758.11" y="-1519" font-family="Arial" font-size="15.00" fill="#6d6d6d">mounts anywhere. A view LikeC4</text>
-<text xml:space="preserve" text-anchor="start" x="1778.95" y="-1501" font-family="Arial" font-size="15.00" fill="#6d6d6d">drew is inlined into its page</text>
+<text xml:space="preserve" text-anchor="start" x="1772.7" y="-1501" font-family="Arial" font-size="15.00" fill="#6d6d6d">drew is inlined into its page…</text>
 </g>
 <!-- frontend -->
 <g id="node4" class="node">
@@ -70,7 +70,7 @@
 <text xml:space="preserve" text-anchor="start" x="3715.11" y="-1213" font-family="Arial" font-size="15.00" fill="#6d6d6d">elements and relations in the</text>
 <text xml:space="preserve" text-anchor="start" x="3686.37" y="-1195" font-family="Arial" font-size="15.00" fill="#6d6d6d">`model` block of a `.c4` file, as the file</text>
 <text xml:space="preserve" text-anchor="start" x="3721.38" y="-1177" font-family="Arial" font-size="15.00" fill="#6d6d6d">spells them. The inverse of</text>
-<text xml:space="preserve" text-anchor="start" x="3682.21" y="-1159" font-family="Arial" font-size="15.00" fill="#6d6d6d">[`emit`](crate::emit) for the model block</text>
+<text xml:space="preserve" text-anchor="start" x="3695.56" y="-1159" font-family="Arial" font-size="15.00" fill="#6d6d6d">[`emit`](crate::emit) for the model…</text>
 </g>
 <!-- svg -->
 <g id="node7" class="node">
@@ -89,7 +89,7 @@
 <text xml:space="preserve" text-anchor="start" x="1492.94" y="-1213" font-family="Arial" font-size="15.00" fill="#6d6d6d">pages. Per element kind, a light</text>
 <text xml:space="preserve" text-anchor="start" x="1483.79" y="-1195" font-family="Arial" font-size="15.00" fill="#6d6d6d">and a dark fill come from `[theme]`</text>
 <text xml:space="preserve" text-anchor="start" x="1493.18" y="-1177" font-family="Arial" font-size="15.00" fill="#6d6d6d">(LikeC4&#39;s default blue for a kind</text>
-<text xml:space="preserve" text-anchor="start" x="1461.08" y="-1159" font-family="Arial" font-size="15.00" fill="#6d6d6d">with none), and each fill&#39;s text, secondary</text>
+<text xml:space="preserve" text-anchor="start" x="1491.51" y="-1159" font-family="Arial" font-size="15.00" fill="#6d6d6d">with none), and each fill&#39;s text,…</text>
 </g>
 <!-- externals -->
 <g id="node9" class="node">
@@ -100,7 +100,7 @@
 <text xml:space="preserve" text-anchor="start" x="2268.1" y="-837" font-family="Arial" font-size="15.00" fill="#6d6d6d">outside the code (a spawned</text>
 <text xml:space="preserve" text-anchor="start" x="2231.44" y="-819" font-family="Arial" font-size="15.00" fill="#6d6d6d">process, a browser) and the edges from</text>
 <text xml:space="preserve" text-anchor="start" x="2273.96" y="-801" font-family="Arial" font-size="15.00" fill="#6d6d6d">surveyed modules to them.</text>
-<text xml:space="preserve" text-anchor="start" x="2225.17" y="-783" font-family="Arial" font-size="15.00" fill="#6d6d6d">Nothing static in the code states these, so</text>
+<text xml:space="preserve" text-anchor="start" x="2228.92" y="-783" font-family="Arial" font-size="15.00" fill="#6d6d6d">Nothing static in the code states these,…</text>
 </g>
 <!-- emit -->
 <g id="node10" class="node">
@@ -149,7 +149,7 @@
 <text xml:space="preserve" text-anchor="start" x="2132.13" y="-1913.4" font-family="Arial" font-size="15.00" fill="#ffffe5">arguments, and this</text>
 <text xml:space="preserve" text-anchor="start" x="2097.54" y="-1895.4" font-family="Arial" font-size="15.00" fill="#ffffe5">library runs the subcommands</text>
 <text xml:space="preserve" text-anchor="start" x="2069.64" y="-1877.4" font-family="Arial" font-size="15.00" fill="#ffffe5">(`commands`), renders what `conform`</text>
-<text xml:space="preserve" text-anchor="start" x="2090.46" y="-1859.4" font-family="Arial" font-size="15.00" fill="#ffffe5">found (`conform`) and what `diff`</text>
+<text xml:space="preserve" text-anchor="start" x="2084.21" y="-1859.4" font-family="Arial" font-size="15.00" fill="#ffffe5">found (`conform`) and what `diff`…</text>
 </g>
 <!-- asbuilt_rust -->
 <g id="node15" class="node">
