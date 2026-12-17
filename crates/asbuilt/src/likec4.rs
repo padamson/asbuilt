@@ -1,11 +1,13 @@
-//! The pinned `npx likec4` calls, and the layout run that draws its views
-//! with the WebAssembly Graphviz LikeC4 ships. Everything downstream of
+//! The `npx likec4` calls, to the pinned release or the package
+//! `[likec4]` names, and the layout run that draws its views with the
+//! WebAssembly Graphviz LikeC4 ships. Everything downstream of
 //! the model is LikeC4's; this module runs it and reports what it said.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use asbuilt_core::LikeC4Config;
 use asbuilt_core::svg::{DrawnRelations, Ends};
 
 use crate::{LIKEC4_VERSION, likec4_package};
@@ -62,10 +64,51 @@ pub fn npx_program() -> &'static str {
     if cfg!(windows) { "npx.cmd" } else { "npx" }
 }
 
-/// The arguments that select the pinned LikeC4: `--yes likec4@<pinned>`
-/// followed by `args`.
-pub fn npx_args(args: &[&str]) -> Vec<String> {
-    let mut all = vec!["--yes".to_string(), likec4_package()];
+/// The LikeC4 a run uses: what `npx` installs, and the version it
+/// reports.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Package {
+    pub spec: String,
+    pub version: String,
+}
+
+impl Package {
+    /// The release asbuilt pins.
+    pub fn pinned() -> Self {
+        Self {
+            spec: likec4_package(),
+            version: LIKEC4_VERSION.to_string(),
+        }
+    }
+
+    /// The package `asbuilt.toml`'s `[likec4]` names, a path starting
+    /// with `.` taken from `base`, the config file's directory; or the
+    /// pinned release without one.
+    pub fn from_config(config: Option<&LikeC4Config>, base: &Path) -> Self {
+        match config {
+            Some(config) => Self {
+                spec: if config.package.starts_with('.') {
+                    path_str(&base.join(&config.package)).to_string()
+                } else {
+                    config.package.clone()
+                },
+                version: config.version.clone(),
+            },
+            None => Self::pinned(),
+        }
+    }
+}
+
+/// The arguments that run `package`'s `likec4`: `--yes -p <package>
+/// likec4` followed by `args`. Through `-p`, since `npx` runs a bare
+/// tarball path as a file rather than installing it.
+pub fn npx_args(package: &Package, args: &[&str]) -> Vec<String> {
+    let mut all = vec![
+        "--yes".to_string(),
+        "-p".to_string(),
+        package.spec.clone(),
+        "likec4".to_string(),
+    ];
     all.extend(args.iter().map(|s| s.to_string()));
     all
 }
@@ -94,9 +137,9 @@ pub fn run_program(program: &str, args: &[String]) -> Result<String, LikeC4Error
     Ok(format!("{stdout}{stderr}"))
 }
 
-/// Run `npx --yes likec4@<pinned> <args>`.
-pub fn run(args: &[&str]) -> Result<String, LikeC4Error> {
-    run_program(npx_program(), &npx_args(args))
+/// Run `npx --yes -p <package> likec4 <args>`.
+pub fn run(package: &Package, args: &[&str]) -> Result<String, LikeC4Error> {
+    run_program(npx_program(), &npx_args(package, args))
 }
 
 fn path_str(path: &Path) -> &str {
@@ -111,8 +154,8 @@ pub fn validate_args(dir: &Path) -> Vec<&str> {
 }
 
 /// `likec4 validate` over `dir`.
-pub fn validate(dir: &Path) -> Result<(), LikeC4Error> {
-    run(&validate_args(dir)).map(|_| ())
+pub fn validate(package: &Package, dir: &Path) -> Result<(), LikeC4Error> {
+    run(package, &validate_args(dir)).map(|_| ())
 }
 
 /// The arguments of `likec4 export json`: no layout (layout is not
@@ -168,8 +211,8 @@ pub fn normalize(value: &mut serde_json::Value) {
 
 /// `likec4 export json` over `dir` into `out`, normalized so the file is
 /// the same on every machine.
-pub fn export_json(dir: &Path, out: &Path) -> Result<(), LikeC4Error> {
-    run(&export_json_args(dir, out))?;
+pub fn export_json(package: &Package, dir: &Path, out: &Path) -> Result<(), LikeC4Error> {
+    run(package, &export_json_args(dir, out))?;
     let mut value = read_json(out)?;
     normalize(&mut value);
     std::fs::write(out, pretty_json(&value)).map_err(io_error(out))
@@ -308,18 +351,18 @@ pub const LAYOUT_MODULE: &str = include_str!("layout.mjs");
 /// directory.
 pub const LAYOUT_MODULE_FILE: &str = "layout.mjs";
 
-/// The arguments of the layout run: `npx` with the pinned LikeC4,
-/// running `node` on `module` over `dot_dir`, told the pinned version so
-/// it loads no other LikeC4's Graphviz.
-pub fn layout_args(module: &Path, dot_dir: &Path) -> Vec<String> {
+/// The arguments of the layout run: `npx` with `package`, running
+/// `node` on `module` over `dot_dir`, told the package's version so it
+/// loads no other LikeC4's Graphviz.
+pub fn layout_args(package: &Package, module: &Path, dot_dir: &Path) -> Vec<String> {
     vec![
         "--yes".to_string(),
         "-p".to_string(),
-        likec4_package(),
+        package.spec.clone(),
         "node".to_string(),
         path_str(module).to_string(),
         path_str(dot_dir).to_string(),
-        LIKEC4_VERSION.to_string(),
+        package.version.clone(),
     ]
 }
 
@@ -411,12 +454,13 @@ pub fn replace_renders(scratch: &Path, out_dir: &Path) -> Result<Vec<PathBuf>, L
 /// `out_dir` as it was, the previous SVGs included, and removes a
 /// directory it created. Returns the SVGs written, sorted. The `.dot`
 /// files and [`DRAWN_FILE`] stay beside them.
-pub fn render(dir: &Path, out_dir: &Path) -> Result<Vec<PathBuf>, LikeC4Error> {
-    render_with(dir, out_dir, run_program)
+pub fn render(package: &Package, dir: &Path, out_dir: &Path) -> Result<Vec<PathBuf>, LikeC4Error> {
+    render_with(package, dir, out_dir, run_program)
 }
 
 /// [`render`], running each program through `run`.
 fn render_with(
+    package: &Package,
     dir: &Path,
     out_dir: &Path,
     mut run: impl FnMut(&str, &[String]) -> Result<String, LikeC4Error>,
@@ -425,11 +469,19 @@ fn render_with(
     let scratch = prepare_scratch(out_dir)?;
     let module = scratch.join(LAYOUT_MODULE_FILE);
     let export = scratch.join(EXPORT_FILE);
-    let rendered = run(npx_program(), &npx_args(&gen_dot_args(dir, &scratch)))
-        .and_then(|_| run(npx_program(), &npx_args(&export_json_args(dir, &export))))
-        .and_then(|_| write_drawn(&scratch, &export))
-        .and_then(|()| std::fs::write(&module, LAYOUT_MODULE).map_err(io_error(&module)))
-        .and_then(|()| run(npx_program(), &layout_args(&module, &scratch)));
+    let rendered = run(
+        npx_program(),
+        &npx_args(package, &gen_dot_args(dir, &scratch)),
+    )
+    .and_then(|_| {
+        run(
+            npx_program(),
+            &npx_args(package, &export_json_args(dir, &export)),
+        )
+    })
+    .and_then(|_| write_drawn(&scratch, &export))
+    .and_then(|()| std::fs::write(&module, LAYOUT_MODULE).map_err(io_error(&module)))
+    .and_then(|()| run(npx_program(), &layout_args(package, &module, &scratch)));
     if let Err(err) = rendered {
         // The primary error is the one to report; cleanup is best effort.
         let _ = std::fs::remove_dir_all(&scratch);
@@ -492,12 +544,109 @@ mod tests {
         assert_eq!(npx_program(), expected);
     }
 
+    fn a_fork() -> Package {
+        Package {
+            spec: "./likec4-fork.tgz".into(),
+            version: "1.61.1-fork.1".into(),
+        }
+    }
+
     #[test]
     fn npx_args_pin_the_release_before_the_subcommand() {
         assert_eq!(
-            npx_args(&["validate", "x"]),
-            ["--yes", &likec4_package(), "validate", "x"]
+            npx_args(&Package::pinned(), &["validate", "x"]),
+            ["--yes", "-p", &likec4_package(), "likec4", "validate", "x"]
         );
+    }
+
+    #[test]
+    fn npx_args_run_the_package_they_are_given() {
+        assert_eq!(
+            npx_args(&a_fork(), &["validate", "x"]),
+            [
+                "--yes",
+                "-p",
+                "./likec4-fork.tgz",
+                "likec4",
+                "validate",
+                "x"
+            ]
+        );
+    }
+
+    #[test]
+    fn the_layout_run_installs_the_package_and_looks_for_its_version() {
+        let args = layout_args(&a_fork(), Path::new("layout.mjs"), Path::new("views"));
+
+        assert_eq!(
+            args,
+            [
+                "--yes",
+                "-p",
+                "./likec4-fork.tgz",
+                "node",
+                "layout.mjs",
+                "views",
+                "1.61.1-fork.1"
+            ]
+        );
+    }
+
+    #[test]
+    fn no_likec4_table_runs_the_pinned_release() {
+        assert_eq!(
+            Package::from_config(None, Path::new("repo")),
+            Package::pinned()
+        );
+    }
+
+    #[test]
+    fn a_likec4_table_runs_its_package_at_its_version() {
+        let config = LikeC4Config {
+            package: "likec4@1.62.0".into(),
+            version: "1.62.0".into(),
+        };
+
+        assert_eq!(
+            Package::from_config(Some(&config), Path::new("repo")),
+            Package {
+                spec: "likec4@1.62.0".into(),
+                version: "1.62.0".into(),
+            }
+        );
+    }
+
+    #[test]
+    fn a_likec4_package_path_is_taken_from_the_config_file_s_directory() {
+        let config = LikeC4Config {
+            package: "./likec4-fork.tgz".into(),
+            version: "1.61.1-fork.1".into(),
+        };
+
+        let spec = Package::from_config(Some(&config), Path::new("repo")).spec;
+
+        assert_eq!(Path::new(&spec), Path::new("repo/likec4-fork.tgz"));
+    }
+
+    #[test]
+    fn render_runs_every_call_through_the_package_it_is_given() {
+        let out = tempfile::tempdir().unwrap();
+        let mut fake = FakeNpx::drawing(&["index"]);
+
+        render_with(
+            &a_fork(),
+            Path::new("docs/arch"),
+            out.path(),
+            |program, args| fake.run(program, args),
+        )
+        .unwrap();
+
+        let specs: Vec<&str> = fake
+            .calls
+            .iter()
+            .map(|(_, args)| args[2].as_str())
+            .collect();
+        assert_eq!(specs, ["./likec4-fork.tgz"; 3]);
     }
 
     #[test]
@@ -688,9 +837,12 @@ mod tests {
     }
 
     fn render_faked(fake: &mut FakeNpx, out: &Path) -> Result<Vec<PathBuf>, LikeC4Error> {
-        render_with(Path::new("docs/arch"), out, |program, args| {
-            fake.run(program, args)
-        })
+        render_with(
+            &Package::pinned(),
+            Path::new("docs/arch"),
+            out,
+            |program, args| fake.run(program, args),
+        )
     }
 
     fn strings(items: &[&str]) -> Vec<String> {
@@ -705,11 +857,14 @@ mod tests {
 
         render_faked(&mut fake, out.path()).unwrap();
 
-        let gen_dot = npx_args(&gen_dot_args(Path::new("docs/arch"), &scratch));
-        let export = npx_args(&export_json_args(
-            Path::new("docs/arch"),
-            &scratch.join(EXPORT_FILE),
-        ));
+        let gen_dot = npx_args(
+            &Package::pinned(),
+            &gen_dot_args(Path::new("docs/arch"), &scratch),
+        );
+        let export = npx_args(
+            &Package::pinned(),
+            &export_json_args(Path::new("docs/arch"), &scratch.join(EXPORT_FILE)),
+        );
         let layout = strings(&[
             "--yes",
             "-p",
@@ -1068,7 +1223,7 @@ mod tests {
             panic!("{program} ran though its scratch directory could not be made")
         };
 
-        match render_with(Path::new("."), &out, never_run) {
+        match render_with(&Package::pinned(), Path::new("."), &out, never_run) {
             Err(LikeC4Error::Io { path, .. }) => assert_eq!(path, out.join(RENDER_SCRATCH)),
             other => panic!("expected Io, got {other:?}"),
         }

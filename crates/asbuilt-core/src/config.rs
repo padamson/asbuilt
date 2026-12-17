@@ -22,12 +22,13 @@ pub const FILE_NAME: &str = "asbuilt.toml";
 pub const PIN_KEY: &str = "asbuilt";
 
 /// asbuilt's own top-level tables, as the file writes them.
-const OWN_TABLES: [&str; 5] = [
+const OWN_TABLES: [&str; 6] = [
     "[output]",
     "[docs]",
     "[theme]",
     "[[externals]]",
     "[conform]",
+    "[likec4]",
 ];
 
 /// The parsed `asbuilt.toml`.
@@ -79,6 +80,10 @@ pub struct Config {
     /// such table.
     #[serde(default)]
     pub conform: Option<ConformConfig>,
+    /// `[likec4]`: a LikeC4 to run in place of the release asbuilt pins,
+    /// such as a build of a change not yet released. `None` runs the pin.
+    #[serde(default)]
+    pub likec4: Option<LikeC4Config>,
     #[serde(flatten)]
     pub sections: BTreeMap<String, toml::Value>,
     /// Where this config was read from, for error messages. `None` for a
@@ -189,6 +194,18 @@ impl Config {
             .map(|(kind, color)| (kind.clone(), color.light.clone()))
             .collect()
     }
+}
+
+/// A LikeC4 to run in place of the pinned release.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LikeC4Config {
+    /// What `npx -p` installs: a tarball's path or URL, or
+    /// `likec4@version`. A path starting with `.` is relative to the
+    /// config file's directory.
+    pub package: String,
+    /// The version that package reports, which the layout run looks for.
+    pub version: String,
 }
 
 /// What `asbuilt docs` cannot read off the code.
@@ -675,8 +692,50 @@ technology = "stdio"
     fn an_unknown_entry_lists_asbuilts_tables_then_the_front_ends() {
         assert_eq!(
             unknown("[rsut]\n").2,
-            "asbuilt = \"X.Y.Z\", [output], [docs], [theme], [[externals]], [conform], [rust]"
+            "asbuilt = \"X.Y.Z\", [output], [docs], [theme], [[externals]], [conform], [likec4], [rust]"
         );
+    }
+
+    #[test]
+    fn a_likec4_table_names_the_package_to_run_and_its_version() {
+        let config: Config = "[likec4]\npackage = \"./likec4.tgz\"\nversion = \"1.61.1-fork.1\"\n"
+            .parse()
+            .unwrap();
+
+        assert_eq!(
+            config.likec4,
+            Some(LikeC4Config {
+                package: "./likec4.tgz".into(),
+                version: "1.61.1-fork.1".into(),
+            })
+        );
+    }
+
+    #[test]
+    fn a_likec4_table_without_a_version_is_refused() {
+        let parsed = "[likec4]\npackage = \"./likec4.tgz\"\n".parse::<Config>();
+
+        assert!(
+            matches!(&parsed, Err(error) if error.message().contains("version")),
+            "{parsed:?}"
+        );
+    }
+
+    #[test]
+    fn a_likec4_table_without_a_package_is_refused() {
+        let parsed = "[likec4]\nversion = \"1.61.1\"\n".parse::<Config>();
+
+        assert!(
+            matches!(&parsed, Err(error) if error.message().contains("package")),
+            "{parsed:?}"
+        );
+    }
+
+    #[test]
+    fn a_config_without_a_likec4_table_names_no_package() {
+        let config: Config = "".parse().unwrap();
+
+        assert_eq!(config.likec4, None);
     }
 
     #[test]

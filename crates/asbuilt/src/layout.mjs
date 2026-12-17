@@ -1,7 +1,8 @@
 // asbuilt's layout run: `node layout.mjs <dir> <likec4 version>` writes an
 // SVG beside every `.dot` file in <dir>, laid out by the WebAssembly
-// Graphviz that LikeC4 ships. asbuilt runs it through `npx -p
-// likec4@<version>`, the install its other LikeC4 calls use, which puts
+// Graphviz that LikeC4 ships. asbuilt runs it through `npx -p` with the
+// LikeC4 its other calls use (the pinned `likec4@<version>`, or the
+// package `[likec4]` names, which must be named `likec4`), which puts
 // that install's `node_modules/.bin` on PATH but does not make it
 // importable from here: a bare import resolves from this file's own
 // directory. So LikeC4 is found beside a PATH entry, and only at
@@ -38,7 +39,7 @@ if (dotDir === undefined || !existsSync(dotDir)) {
 }
 const manifest = likec4Manifest(version);
 if (manifest === null) {
-  console.error(`asbuilt layout: likec4 ${version} is not installed beside any PATH entry; run this through npx -p likec4@${version}`);
+  console.error(`asbuilt layout: likec4 ${version} is not installed beside any PATH entry; run this through npx -p with the LikeC4 install of that version, as asbuilt does`);
   process.exit(2);
 }
 

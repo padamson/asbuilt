@@ -8,7 +8,7 @@ mod common;
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use asbuilt::likec4;
+use asbuilt::likec4::{self, Package};
 use asbuilt_core::model::{Element, ElementKind, Id, Model, Relation, RelationKind};
 use asbuilt_core::{EmitOptions, emit};
 use common::Workspace;
@@ -148,7 +148,7 @@ fn likec4_validate_accepts_an_emitted_model() {
     let ws = Workspace::new();
     let path = ws.write("docs/architecture/model.c4", &text);
 
-    let result = likec4::validate(path.parent().unwrap());
+    let result = likec4::validate(&Package::pinned(), path.parent().unwrap());
 
     assert!(
         result.is_ok(),
@@ -166,7 +166,7 @@ fn likec4_validate_rejects_a_relation_to_an_unknown_element() {
         "specification {\n  element container\n}\nmodel {\n  a = container 'a'\n  a -> nope\n}\n",
     );
 
-    let result = likec4::validate(path.parent().unwrap());
+    let result = likec4::validate(&Package::pinned(), path.parent().unwrap());
 
     match result {
         Err(likec4::LikeC4Error::Failed { output, .. }) => {
@@ -202,7 +202,7 @@ fn likec4_validate_accepts_every_fixture_snapshot() {
         let name = case.file_name().unwrap().to_str().unwrap();
         let text = std::fs::read_to_string(&snapshot).unwrap();
         let path = ws.write(&format!("{name}/model.c4"), &text);
-        let result = likec4::validate(path.parent().unwrap());
+        let result = likec4::validate(&Package::pinned(), path.parent().unwrap());
         assert!(result.is_ok(), "{name}: {}", result.unwrap_err());
         validated += 1;
     }
@@ -223,7 +223,7 @@ fn likec4_validate_accepts_the_consumer_fixture_model() {
     let ws = Workspace::new();
     let path = ws.write("model.c4", &text);
 
-    let result = likec4::validate(path.parent().unwrap());
+    let result = likec4::validate(&Package::pinned(), path.parent().unwrap());
 
     assert!(result.is_ok(), "{}", result.unwrap_err());
 }
@@ -257,7 +257,7 @@ fn likec4_export_json_is_free_of_relative_links_and_keeps_the_elements() {
     let dir = ws.root().join("docs/architecture");
     let out = dir.join("model.json");
 
-    likec4::export_json(&dir, &out).unwrap();
+    likec4::export_json(&Package::pinned(), &dir, &out).unwrap();
 
     let text = std::fs::read_to_string(&out).unwrap();
     assert!(
@@ -340,7 +340,7 @@ fn rendered(model: &Model, view: &str) -> String {
     );
     ws.write("docs/architecture/model.c4", &text);
     let dir = ws.root().join("docs/architecture");
-    likec4::render(&dir, &dir.join("views")).unwrap();
+    likec4::render(&Package::pinned(), &dir, &dir.join("views")).unwrap();
     std::fs::read_to_string(dir.join(format!("views/{view}.dot"))).unwrap()
 }
 
@@ -417,7 +417,7 @@ fn likec4_render_writes_one_svg_per_view_and_replaces_only_its_own_files() {
     );
     ws.write("docs/architecture/views/logo.svg", "<svg id=\"logo\"/>");
 
-    let svgs = likec4::render(&dir, &out).unwrap();
+    let svgs = likec4::render(&Package::pinned(), &dir, &out).unwrap();
 
     assert!(
         !out.join("gone.svg").exists(),
@@ -454,7 +454,7 @@ fn likec4_render_records_only_the_relations_a_filtered_view_draws() {
         "views {\n  view no_uses {\n    include *\n    exclude * -> * where kind is uses\n  }\n}\n",
     );
 
-    likec4::render(&dir, &out).unwrap();
+    likec4::render(&Package::pinned(), &dir, &out).unwrap();
 
     let dot = std::fs::read_to_string(out.join("no_uses.dot")).unwrap();
     let recorded = likec4::read_drawn(&out).unwrap().remove("no_uses");
@@ -558,6 +558,58 @@ fn likec4_docs_renders_every_view_and_embeds_them() {
 
 #[test]
 #[ignore = "needs npx (Node) and network; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
+fn likec4_render_runs_the_package_asbuilt_toml_names() {
+    // The pinned release repacked under a version no published LikeC4
+    // has: the layout run looks for the configured version, so only an
+    // install of this tarball can render.
+    let ws = consumer_copy();
+    let run = |program: &str, args: &[&str]| {
+        let out = std::process::Command::new(program)
+            .args(args)
+            .current_dir(ws.root())
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(0), "{program} {args:?}: {out:?}");
+        String::from_utf8(out.stdout).unwrap()
+    };
+    let packed = run(
+        if cfg!(windows) { "npm.cmd" } else { "npm" },
+        &["pack", &asbuilt::likec4_package()],
+    );
+    run("tar", &["-xzf", packed.trim()]);
+    let manifest = ws.root().join("package/package.json");
+    let pinned = format!("\"version\": \"{}\"", asbuilt::LIKEC4_VERSION);
+    let text = std::fs::read_to_string(&manifest).unwrap();
+    assert_eq!(text.matches(&pinned).count(), 1, "{text}");
+    std::fs::write(
+        &manifest,
+        text.replace(&pinned, "\"version\": \"0.0.0-asbuilt-test\""),
+    )
+    .unwrap();
+    run("tar", &["-czf", "likec4-test.tgz", "package"]);
+    let config = ws.root().join("asbuilt.toml");
+    let mut toml = std::fs::read_to_string(&config).unwrap();
+    toml.push_str(
+        "\n[likec4]\npackage = \"./likec4-test.tgz\"\nversion = \"0.0.0-asbuilt-test\"\n",
+    );
+    std::fs::write(&config, toml).unwrap();
+
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_asbuilt"))
+        .args(["render"])
+        .arg(ws.root())
+        .output()
+        .unwrap();
+
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(
+        (out.status.code(), stderr.contains("likec4-test.tgz")),
+        (Some(0), true),
+        "{stderr}"
+    );
+}
+
+#[test]
+#[ignore = "needs npx (Node) and network; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
 fn likec4_docs_hover_reads_a_description_the_render_cuts_in_full() {
     const LONG: &str = "Talks to the driver over its standard input and output, one request \
         per line, and waits for each answer before it sends the next, so that a driver which \
@@ -639,7 +691,7 @@ fn likec4_the_layout_run_names_the_view_graphviz_cannot_lay_out() {
 
     let result = likec4::run_program(
         likec4::npx_program(),
-        &likec4::layout_args(&module, &ws.root().join("views")),
+        &likec4::layout_args(&Package::pinned(), &module, &ws.root().join("views")),
     );
 
     match result {

@@ -29,7 +29,8 @@ change.
   and the dependencies they declare, `syn` for references, pure
   resolution over an in-memory module tree.
 - `crates/asbuilt`: the CLI. The only crate that shells out to `npx likec4`
-  (validate, export, render, docs), at the version pinned in its `lib.rs`,
+  (validate, export, render, docs), at the version pinned in its `lib.rs`
+  or the package `[likec4]` in `asbuilt.toml` names in its place,
   and to `git` (`diff`, which reads the committed model at two revisions).
   `docs` writes the documentation tree from `asbuilt_core::docs`, a pure
   generator, and refuses to run on a stale model. `conform` surveys in

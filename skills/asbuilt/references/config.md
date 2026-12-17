@@ -1,7 +1,7 @@
 # asbuilt.toml
 
 Optional, at the repository root. Every key has a default; an unknown key
-inside `[output]`, `[docs]`, `[rust]`, `[conform]`, an `[[externals]]`
+inside `[output]`, `[docs]`, `[rust]`, `[conform]`, `[likec4]`, an `[[externals]]`
 entry, or a `[theme]` color table is an error naming the file, and so is a
 top-level entry asbuilt does not read (`[rsut]`, `[[external]]` for
 `[[externals]]`, or a key such as `title` outside `[docs]`).
@@ -56,6 +56,18 @@ viewer = true
 component = { light = "#ffffff", dark = "#3d2c22" }
 container = { light = "#ce422b", dark = "#8f2d19" }
 process = "#e9d4c8"
+
+[likec4]
+# A LikeC4 to run in place of the release asbuilt pins, for validate,
+# export, render, and docs, such as a build of a LikeC4 change not yet
+# released: what `npx -p` installs (a tarball's URL or path, or
+# likec4@version), a package named `likec4`. A path starting with `.` is
+# relative to this file's directory. npx can reuse an install for a spec
+# it has seen, so give each build its own file name. Every run that uses
+# it says so on stderr. Absent, the pin runs.
+package = "https://github.com/you/likec4/releases/download/v1.61.1-fork.1/likec4-1.61.1-fork.1.tgz"
+# Required: the version that package reports, which the layout run looks for.
+version = "1.61.1-fork.1"
 
 [rust]
 # Crates inside the repo but outside the workspace, each with its own

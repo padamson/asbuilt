@@ -20,8 +20,9 @@ pub mod diff;
 pub mod git;
 pub mod likec4;
 
-/// The LikeC4 release every `npx likec4` call is pinned to. The emitter
-/// facts in `asbuilt-core` were verified against this version.
+/// The LikeC4 release every `npx likec4` call is pinned to, unless
+/// `[likec4]` in `asbuilt.toml` names another. The emitter facts in
+/// `asbuilt-core` were verified against this version.
 pub const LIKEC4_VERSION: &str = "1.61.1";
 
 /// An element as the JSON reports of `check` and `conform` name one: its
@@ -34,8 +35,8 @@ pub(crate) fn element_json(
     serde_json::json!({"id": id, "kind": kind, "noun": noun(kind)})
 }
 
-/// The package spec handed to `npx --yes`, so every call resolves the
-/// same release.
+/// The pinned release's package spec, handed to `npx --yes -p`, so every
+/// call resolves the same release.
 ///
 /// ```
 /// assert_eq!(

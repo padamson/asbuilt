@@ -639,11 +639,39 @@ fn summary(label: &str, changes: Option<&[Change]>, noun: &dyn Fn(&str) -> Strin
         .collect()
 }
 
-/// The directory holding the committed model and any curated `.c4`
-/// files beside it: the configured output path's parent.
-fn model_dir(root: &Path, config_path: Option<&Path>) -> Result<(String, PathBuf), CliError> {
+/// The LikeC4 `config`, read under `root`, runs. One other than the
+/// pinned release is named on `err`, with the file that asks for it.
+fn likec4_for(root: &Path, config: &Config, err: &mut dyn Write) -> likec4::Package {
+    let base = config
+        .path
+        .as_deref()
+        .and_then(Path::parent)
+        .unwrap_or(root);
+    let package = likec4::Package::from_config(config.likec4.as_ref(), base);
+    if package != likec4::Package::pinned() {
+        let _ = writeln!(
+            err,
+            "asbuilt: running LikeC4 {:?} ({:?}) in place of the pinned {}, as [likec4] in {} asks",
+            package.spec,
+            package.version,
+            crate::likec4_package(),
+            config.file_path().display()
+        );
+    }
+    package
+}
+
+/// The model directory's label and path under `root`: the configured
+/// output path's parent, which holds the committed model and any curated
+/// `.c4` files beside it. And the LikeC4 to run over it.
+fn model_dir(
+    root: &Path,
+    config_path: Option<&Path>,
+    err: &mut dyn Write,
+) -> Result<(String, PathBuf, likec4::Package), CliError> {
     let config = load_config(root, config_path)?;
     let target = output_target(root, &config, None)?;
+    let package = likec4_for(root, &config, err);
     let dir = target
         .path
         .parent()
@@ -654,7 +682,7 @@ fn model_dir(root: &Path, config_path: Option<&Path>) -> Result<(String, PathBuf
         .map(slashes)
         .filter(|s| !s.is_empty())
         .unwrap_or_else(|| ".".to_string());
-    Ok((label, dir))
+    Ok((label, dir, package))
 }
 
 /// A path for a LikeC4 output: the override (relative to the root, or
@@ -678,8 +706,8 @@ pub fn validate(
     config_path: Option<&Path>,
     err: &mut dyn Write,
 ) -> Result<i32, CliError> {
-    let (label, dir) = model_dir(root, config_path)?;
-    match likec4::validate(&dir) {
+    let (label, dir, package) = model_dir(root, config_path, err)?;
+    match likec4::validate(&package, &dir) {
         Ok(()) => {
             let _ = writeln!(err, "{label}: valid");
             Ok(EXIT_OK)
@@ -701,7 +729,7 @@ pub fn export_json(
     override_path: Option<&Path>,
     err: &mut dyn Write,
 ) -> Result<i32, CliError> {
-    let (_, dir) = model_dir(root, config_path)?;
+    let (_, dir, package) = model_dir(root, config_path, err)?;
     let out = under_model_dir(root, &dir, override_path, "model.json");
     if let Some(parent) = out.parent() {
         std::fs::create_dir_all(parent).map_err(|source| CliError::Write {
@@ -709,7 +737,7 @@ pub fn export_json(
             source,
         })?;
     }
-    likec4::export_json(&dir, &out)?;
+    likec4::export_json(&package, &dir, &out)?;
     let _ = writeln!(err, "wrote {}", out.display());
     Ok(EXIT_OK)
 }
@@ -721,9 +749,9 @@ pub fn render(
     override_path: Option<&Path>,
     err: &mut dyn Write,
 ) -> Result<i32, CliError> {
-    let (_, dir) = model_dir(root, config_path)?;
+    let (_, dir, package) = model_dir(root, config_path, err)?;
     let out_dir = under_model_dir(root, &dir, override_path, "views");
-    for svg in likec4::render(&dir, &out_dir)? {
+    for svg in likec4::render(&package, &dir, &out_dir)? {
         let _ = writeln!(err, "wrote {}", svg.display());
     }
     Ok(EXIT_OK)
@@ -929,7 +957,7 @@ pub fn docs(root: &Path, args: &DocsArgs<'_>, err: &mut dyn Write) -> Result<i32
     // previous tree.
     check_output(&out, force, views_are_renders)?;
     if !no_render {
-        likec4::render(&model_dir, &svg_dir)?;
+        likec4::render(&likec4_for(root, &config, err), &model_dir, &svg_dir)?;
     }
     let root_name = root_name(root)?;
     let flag_or_config = |flag: Option<&str>, configured: &Option<String>| {
@@ -1008,6 +1036,51 @@ pub fn docs(root: &Path, args: &DocsArgs<'_>, err: &mut dyn Write) -> Result<i32
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_pinned_likec4_runs_without_a_word() {
+        let mut err = Vec::new();
+
+        let package = likec4_for(Path::new("."), &Config::default(), &mut err);
+
+        assert_eq!((package, err), (likec4::Package::pinned(), Vec::new()));
+    }
+
+    #[test]
+    fn another_likec4_is_named_with_the_file_that_asks_for_it() {
+        let config: Config = "[likec4]\npackage = \"likec4@1.62.0\"\nversion = \"1.62.0\"\n"
+            .parse()
+            .unwrap();
+        let mut err = Vec::new();
+
+        likec4_for(Path::new("."), &config, &mut err);
+
+        let said = String::from_utf8(err).unwrap();
+        assert!(
+            said.contains("likec4@1.62.0") && said.contains("asbuilt.toml"),
+            "{said}"
+        );
+    }
+
+    #[test]
+    fn another_likec4_s_name_is_said_with_its_control_characters_escaped() {
+        // A newline or an escape sequence in the config could blank the
+        // notice in a terminal or forge a line in a CI log.
+        let config: Config =
+            "[likec4]\npackage = \"likec4@1.62.0\"\nversion = \"1\\u001b[2K\\n::warning::x\"\n"
+                .parse()
+                .unwrap();
+        let mut err = Vec::new();
+
+        likec4_for(Path::new("."), &config, &mut err);
+
+        let said = String::from_utf8(err).unwrap();
+        assert_eq!(
+            (said.lines().count(), said.contains('\u{1b}')),
+            (1, false),
+            "{said:?}"
+        );
+    }
 
     fn root() -> tempfile::TempDir {
         tempfile::tempdir().unwrap()
@@ -1120,9 +1193,25 @@ mod tests {
     }
 
     #[test]
+    fn a_likec4_package_path_is_taken_from_the_config_file_s_directory() {
+        let dir = root();
+        let config = dir.path().join("cfg/asbuilt.toml");
+        std::fs::create_dir_all(config.parent().unwrap()).unwrap();
+        std::fs::write(
+            &config,
+            "[likec4]\npackage = \"./fork.tgz\"\nversion = \"0.0.0-fork\"\n",
+        )
+        .unwrap();
+
+        let (_, _, package) = model_dir(dir.path(), Some(&config), &mut Vec::new()).unwrap();
+
+        assert_eq!(Path::new(&package.spec), dir.path().join("cfg/fork.tgz"));
+    }
+
+    #[test]
     fn the_model_directory_is_the_output_path_parent_with_a_relative_label() {
         let dir = root();
-        let (label, path) = model_dir(dir.path(), None).unwrap();
+        let (label, path, _) = model_dir(dir.path(), None, &mut Vec::new()).unwrap();
         assert_eq!(label, "docs/architecture");
         assert!(path.ends_with("docs/architecture"), "{path:?}");
     }
@@ -1135,7 +1224,7 @@ mod tests {
             "[output]\npath = \"model.c4\"\n",
         )
         .unwrap();
-        let (label, path) = model_dir(dir.path(), None).unwrap();
+        let (label, path, _) = model_dir(dir.path(), None, &mut Vec::new()).unwrap();
         assert_eq!(label, ".");
         assert_eq!(path, canonical_root(dir.path()).unwrap());
     }
