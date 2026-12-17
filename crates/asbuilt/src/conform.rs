@@ -10,7 +10,7 @@ use asbuilt_core::conform::{
 };
 use asbuilt_core::model::{DependencyTable, Relation, RelationKind, sanitize_id};
 
-use crate::element_json;
+use crate::{Text, element_json};
 
 /// The line the paste-ready `[[conform.allow]]` entries follow. An entry
 /// matches by prefix, so it covers the edges under its two ids as well.
@@ -20,13 +20,6 @@ pub const PASTE_HEADER: &str =
 /// The line the paste-ready `[[conform.cycle_allow]]` entries follow.
 pub const CYCLE_PASTE_HEADER: &str =
     "# To accept a cycle, paste and give it a reason (an entry names exactly the cycle's members):";
-
-/// The text form: what goes to stdout and what goes to stderr.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Text {
-    pub out: String,
-    pub err: String,
-}
 
 /// The report as text. On stdout: a block per violation (an external
 /// package off its group's list among them), a line per mapping problem

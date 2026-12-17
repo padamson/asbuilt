@@ -1221,8 +1221,13 @@ fn survey_and_commit(repo: &GitRepo, root: &Path, message: &str) -> String {
 }
 
 fn diff(root: &Path, range: &str) -> Output {
+    diff_with(root, range, &[])
+}
+
+fn diff_with(root: &Path, range: &str, extra: &[&str]) -> Output {
     isolated_from_git(&mut asbuilt())
         .args(["diff", range, root.to_str().unwrap()])
+        .args(extra)
         .output()
         .unwrap()
 }
@@ -1249,6 +1254,17 @@ fn drop_the_e2e_call(ws: &Workspace) {
     ws.write("e2e/tests/it.rs", "#[test]\nfn t() {}\n");
 }
 
+/// Add a module, drop a relation, and give another relation an item.
+fn change_the_architecture(ws: &Workspace) {
+    add_a_store_module(ws, "");
+    drop_the_e2e_call(ws);
+    ws.append("app/src/server.rs", "\npub const PORT: u16 = 0;\n");
+    ws.append(
+        "app/src/client.rs",
+        "\npub fn port() -> u16 {\n    crate::server::PORT\n}\n",
+    );
+}
+
 /// The fixture on `main`, then a branch `feature` that adds `app.store`
 /// while `main` drops the e2e call; with the SHAs of the branch point and
 /// of `feature`.
@@ -1267,14 +1283,7 @@ fn diverged_repo() -> (GitRepo, [String; 2]) {
 #[test]
 fn diff_names_what_changed_between_two_revisions() {
     let repo = fixture_repo();
-    let ws = repo.workspace();
-    add_a_store_module(ws, "");
-    drop_the_e2e_call(ws);
-    ws.append("app/src/server.rs", "\npub const PORT: u16 = 0;\n");
-    ws.append(
-        "app/src/client.rs",
-        "\npub fn port() -> u16 {\n    crate::server::PORT\n}\n",
-    );
+    change_the_architecture(repo.workspace());
     survey_and_commit(&repo, repo.root(), "change the architecture");
 
     let out = diff(repo.root(), "HEAD~1..HEAD");
@@ -1468,6 +1477,97 @@ fn diff_fails_on_an_argument_that_is_not_a_range() {
 
 #[test]
 fn diff_of_a_model_this_release_did_not_write_prints_the_patch() {
+    let repo = hand_edited_repo();
+
+    let out = diff(repo.root(), "HEAD~1..HEAD");
+
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    assert_eq!(
+        text(&out.stdout).lines().next(),
+        Some("--- a/docs/architecture/model.c4")
+    );
+}
+
+fn diff_json(root: &Path, range: &str) -> Output {
+    diff_with(root, range, &["--format", "json"])
+}
+
+#[test]
+fn diff_of_a_model_this_release_did_not_write_says_so_on_stderr() {
+    let repo = hand_edited_repo();
+
+    let out = diff(repo.root(), "HEAD~1..HEAD");
+
+    assert_eq!(
+        text(&out.stderr).lines().collect::<Vec<_>>(),
+        [
+            "docs/architecture/model.c4: not a model this release wrote in HEAD~1..HEAD; see the diff"
+        ]
+    );
+}
+
+#[test]
+fn diff_json_names_changes_as_check_json_does() {
+    let repo = fixture_repo();
+    change_the_architecture(repo.workspace());
+    let check = run(&["check", repo.root().to_str().unwrap(), "--format", "json"]);
+    survey_and_commit(&repo, repo.root(), "change the architecture");
+
+    let out = diff_json(repo.root(), "HEAD~1..HEAD");
+
+    let checked = json(&check.stdout)["changes"].clone();
+    // An element, a relation, and a changed relation, so the two cannot
+    // agree by both being empty.
+    assert_eq!(checked.as_array().map(Vec::len), Some(3), "{checked:#}");
+    assert_eq!(
+        (out.status.code(), json(&out.stdout)["changes"].clone()),
+        (Some(0), checked)
+    );
+}
+
+#[test]
+fn diff_json_between_revisions_with_one_architecture_is_unchanged() {
+    let repo = fixture_repo();
+    let from = repo.git(&["rev-parse", "HEAD"]);
+    repo.workspace()
+        .append("app/src/server.rs", "\n// Nothing the model records.\n");
+    let to = repo.commit_all("touch a source file");
+
+    let out = diff_json(repo.root(), "HEAD~1..HEAD");
+
+    assert_eq!(
+        json(&out.stdout),
+        serde_json::json!({
+            "model": "docs/architecture/model.c4",
+            "from": {"rev": "HEAD~1", "commit": from},
+            "to": {"rev": "HEAD", "commit": to},
+            "changed": false,
+            "readable": true,
+            "changes": [],
+            "diff": null,
+        })
+    );
+}
+
+#[test]
+fn diff_json_with_three_dots_names_the_merge_base_as_the_earlier_commit() {
+    let (repo, [base, feature]) = diverged_repo();
+
+    let out = diff_json(repo.root(), "main...feature");
+
+    let report = json(&out.stdout);
+    assert_eq!(
+        (&report["from"], &report["to"]),
+        (
+            &serde_json::json!({"rev": "main", "commit": base}),
+            &serde_json::json!({"rev": "feature", "commit": feature})
+        )
+    );
+}
+
+/// The fixture's model hand-edited in a second commit, so asbuilt cannot
+/// read it back at `HEAD`.
+fn hand_edited_repo() -> GitRepo {
     let repo = fixture_repo();
     let model = repo.root().join("docs/architecture/model.c4");
     let written = std::fs::read_to_string(&model).unwrap();
@@ -1477,12 +1577,41 @@ fn diff_of_a_model_this_release_did_not_write_prints_the_patch() {
     )
     .unwrap();
     repo.commit_all("hand-edit the model");
+    repo
+}
 
-    let out = diff(repo.root(), "HEAD~1..HEAD");
+#[test]
+fn diff_json_reports_an_unreadable_model_with_the_diff() {
+    let repo = hand_edited_repo();
 
-    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let out = diff_json(repo.root(), "HEAD~1..HEAD");
+
+    let report = json(&out.stdout);
+    let first_line = report["diff"]
+        .as_str()
+        .and_then(|patch| patch.lines().next());
     assert_eq!(
-        text(&out.stdout).lines().next(),
-        Some("--- a/docs/architecture/model.c4")
+        (
+            out.status.code(),
+            &report["readable"],
+            &report["changes"],
+            first_line
+        ),
+        (
+            Some(0),
+            &serde_json::json!(false),
+            &serde_json::Value::Null,
+            Some("--- a/docs/architecture/model.c4")
+        ),
+        "{report:#}"
     );
+}
+
+#[test]
+fn diff_json_of_an_unreadable_model_writes_nothing_to_stderr() {
+    let repo = hand_edited_repo();
+
+    let out = diff_json(repo.root(), "HEAD~1..HEAD");
+
+    assert_eq!(text(&out.stderr), "");
 }

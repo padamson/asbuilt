@@ -66,6 +66,11 @@ enum Command {
         range: String,
         /// The repository root; the current directory by default.
         root: Option<PathBuf>,
+        /// `text`: a heading naming the range and the commits compared,
+        /// then a line per change, on stdout. `json`: one object on stdout
+        /// with the commits, what changed, and the diff.
+        #[arg(long, value_enum, default_value_t = FormatArg::Text)]
+        format: FormatArg,
     },
     /// Run `likec4 validate` over the model directory (needs Node).
     Validate {
@@ -138,7 +143,7 @@ enum ExportFormat {
     },
 }
 
-/// `check --format` and `conform --format`, kept here so the library's `Format` carries no clap.
+/// `check --format`, `conform --format`, and `diff --format`, kept here so the library's `Format` carries no clap.
 #[derive(Clone, Copy, clap::ValueEnum)]
 enum FormatArg {
     Text,
@@ -177,10 +182,15 @@ fn main() {
             &mut std::io::stdout().lock(),
             &mut std::io::stderr().lock(),
         ),
-        Command::Diff { range, root } => commands::diff(
+        Command::Diff {
+            range,
+            root,
+            format,
+        } => commands::diff(
             root.as_deref().unwrap_or(".".as_ref()),
             config,
             range,
+            (*format).into(),
             &mut std::io::stdout().lock(),
             &mut std::io::stderr().lock(),
         ),

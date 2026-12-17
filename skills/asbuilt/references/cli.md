@@ -9,7 +9,7 @@ config from somewhere other than `<root>/asbuilt.toml`.
 | `asbuilt survey [root] [-o PATH]` | writes the model at the configured path, or at `-o` (relative to the root); creates parent directories; prints nothing on success | cargo |
 | `asbuilt check [root] [--format text\|json]` | surveys in memory and compares with the committed model; when current, prints `<model> is current`; on drift, prints the unified diff on stdout and on stderr what changed (`+ module app.store`, `- app.client -[calls]-> app.server`, `~ crate app: description`) then the verdict; `--format json` (the default is `text`) puts all of it in one object on stdout (see "check's JSON") | cargo |
 | `asbuilt conform [root] [--format text\|json]` (0.5.0 and later) | surveys in memory and checks the code against each architecture under `[conform]` in `asbuilt.toml`, and looks for cycles among sibling modules (see "What `conform` reports"); reads no committed model, so a stale one is `check`'s to report | cargo |
-| `asbuilt diff <range> [root]` (0.5.0 and later) | names each element and relation added, removed, or changed in the committed model between two revisions, reading the model from Git at the path the working tree's config names: `<a>..<b>` compares the two commits, `<a>...<b>` the merge base of the two with `<b>`, and an empty side is `HEAD`; prints `<model>: N changes in <range> (<from>..<to>)`, with the short SHAs it compared, then a line per change as `check` writes them (in place of the count, `no change` for the same model at both, and `no element or relation changed` with `; only the specification or views did` after the SHAs when only those did); a revision with no model reads as one with nothing in it; for a model asbuilt did not write, prints the unified diff on stdout and says so on stderr; exits 0 whatever changed | git |
+| `asbuilt diff <range> [root] [--format text\|json]` (0.5.0 and later) | names each element and relation added, removed, or changed in the committed model between two revisions, reading the model from Git at the path the working tree's config names: `<a>..<b>` compares the two commits, `<a>...<b>` the merge base of the two with `<b>`, and an empty side is `HEAD`; prints `<model>: N changes in <range> (<from>..<to>)`, with the short SHAs it compared, then a line per change as `check` writes them (in place of the count, `no change` for the same model at both, and `no element or relation changed` with `; only the specification or views did` after the SHAs when only those did); a revision with no model reads as one with nothing in it; for a model asbuilt did not write, prints the unified diff on stdout and says so on stderr; `--format json` puts all of it in one object on stdout (see "diff's JSON"); exits 0 whatever changed | git |
 | `asbuilt validate [root]` | `likec4 validate` over the model directory, which also checks curated `.c4` files beside the model | Node |
 | `asbuilt export json [root] [-o PATH]` | `likec4 export json`, normalized (the machine-specific `links[].relative` removed), to `<model dir>/model.json` by default | Node |
 | `asbuilt render [root] [-o DIR]` | `likec4 gen dot`, then every view laid out in one Node process by the WebAssembly Graphviz LikeC4 ships (before 0.5.0, `dot -Tsvg`), one SVG per view with its `.dot` beside it, and `.asbuilt-edges.json` (the relations each view's edges draw, from `likec4 export json`), into `<model dir>/views` by default; a view Graphviz cannot lay out fails the run, naming it; see "What `render` replaces" | Node (and Graphviz before 0.5.0) |
@@ -56,6 +56,38 @@ changed (an element's `kind`, `title`, `description`, `technology`,
 changed relation's `names` are those its label `gained` and `lost`;
 both are empty when it was only reordered or a name repeated. Ids are as
 the `.c4` file writes them.
+
+## diff's JSON
+
+`asbuilt diff <range> --format json` (0.5.0 and later) writes one object
+on stdout and nothing on stderr unless it fails (exit 2, the error as
+text). It exits 0 whatever changed, as without the flag.
+
+```json
+{
+  "model": "docs/architecture/model.c4",
+  "from": {"rev": "main", "commit": "4e8009d6c1f0b2a3e5d7c9b8a6f4e2d0c1b3a5f7"},
+  "to": {"rev": "HEAD", "commit": "9a1c3e5b7d0f2a4c6e8b1d3f5a7c9e0b2d4f6a8c"},
+  "changed": true,
+  "readable": true,
+  "changes": [
+    {"change": "added", "element": {"id": "app.store", "kind": "component", "noun": "module"}}
+  ],
+  "diff": "--- a/docs/architecture/model.c4\n+++ b/docs/architecture/model.c4\n…"
+}
+```
+
+`rev` is each end of the range as typed (`HEAD` for an empty side), and
+`commit` the full SHA it resolved to; for `<a>...<b>`, `from.commit` is
+the merge base, not `<a>`. `changed` says whether the model's text
+differs between the two: `false` gives `diff: null`, and a change to the
+specification or views alone gives `true` with `changes: []`.
+`readable`, `changes`, and `diff` are `check`'s (see "check's JSON"),
+with the model at `from` in place of the committed one and the model at
+`to` in place of the fresh survey. Unlike `check`'s, `readable` can be
+false with `changed` false: the same model at both, not one this release
+wrote, gives `changes: null`, and one it did write gives `changes: []`.
+A revision with no model reads as one with nothing in it.
 
 ## What `conform` reports
 

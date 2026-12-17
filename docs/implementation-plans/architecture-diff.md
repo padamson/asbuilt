@@ -20,7 +20,7 @@ slices below.
 
 **Approach:** Vertical slicing with outside-in TDD.
 
-**Status:** Accepted. Slice 1 is done; slice 2 is next.
+**Status:** Accepted. Slices 1 and 2 are done; slice 3 is next.
 
 ---
 
@@ -115,7 +115,7 @@ Each has the recommended answer first, which the slices assume.
    two texts differ (the verdict, as `current` is for `check`; a change
    to the specification or views alone gives `"changed": true` with an
    empty `changes`), `readable` and `diff` mean what they mean in
-   `check`, and each entry in `changes` is what `change_json` writes.
+   `check`, and each entry in `changes` is what `changes::json` writes.
    `commit` is the full SHA, `rev` what the user typed.
 8. **The action posts one comment and keeps it current.** The Markdown
    starts with a hidden marker (`<!-- asbuilt-diff -->`); a new action
@@ -178,9 +178,9 @@ Each has the recommended answer first, which the slices assume.
   string match on Git's stderr.
 - `crates/asbuilt/src/diff.rs`: the range parse (a pure function over the
   argument, unit tested), and the text, JSON, and Markdown renderings of
-  one `Vec<Change>` with the two revisions, pure over owned values.
-  `describe` and `change_json` move out of `commands.rs` to where both
-  commands can use them.
+  one comparison with the two revisions, pure over owned values. The line
+  and the JSON object for one change (`describe` and `json`) are in
+  `changes.rs`, where both commands use them.
 - `commands::diff` is the shell: load the config, resolve the range, read
   both texts, `summarize`, render. Text goes on stdout (it is the whole
   output, unlike `check`'s, whose stdout is the patch); an unreadable
@@ -255,6 +255,8 @@ Docs: the JSON shape in `cli.md` beside `check`'s, and the skill version.
   the rest sit in a `<details>` block, and past 60,000 characters the
   list is cut with a line saying how many changes are not shown (GitHub
   caps a comment at 65,536).
+- `diff --format` takes its own enum (`text`, `json`, `markdown`), so
+  `check` and `conform` do not accept a `markdown` they cannot write.
 - The action's `comment` input, and a `pull_request` job in `test.yml`
   that runs the action from the checkout on this repo's own pull requests
   with `comment: true`, `fetch-depth: 0`, and `command: diff

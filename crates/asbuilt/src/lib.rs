@@ -25,8 +25,16 @@ pub mod likec4;
 /// `asbuilt-core` were verified against this version.
 pub const LIKEC4_VERSION: &str = "1.61.1";
 
-/// An element as the JSON reports of `check` and `conform` name one: its
-/// `id`, its `kind`, and the surveyed language's `noun` for that kind.
+/// A report as text: what goes to stdout and what goes to stderr.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Text {
+    pub out: String,
+    pub err: String,
+}
+
+/// An element as the JSON reports of `check`, `conform`, and `diff` name
+/// one: its `id`, its `kind`, and the surveyed language's `noun` for that
+/// kind.
 pub(crate) fn element_json(
     id: &str,
     kind: &str,
