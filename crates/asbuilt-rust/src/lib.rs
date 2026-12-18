@@ -340,6 +340,7 @@ pub fn analyze(root: &Path, config: &RustConfig) -> Result<Model, RustFrontendEr
                 for (module, collected) in visit::collect(&file.ast, &file.module) {
                     let node = tree.module_mut(&key, &module);
                     node.defines.extend(collected.defines.iter().cloned());
+                    node.values.extend(collected.values.iter().cloned());
                     for u in &collected.uses {
                         if u.glob {
                             node.globs.push((u.path.clone(), u.reexport));

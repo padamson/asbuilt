@@ -551,6 +551,101 @@ fn the_dependencies_snapshot_is_current() {
     assert_snapshot("dependencies", &text);
 }
 
+// module_and_fn_share_a_name
+
+#[test]
+fn a_call_of_an_imported_name_that_is_also_a_module_lands_on_the_function() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    let r = relation(&model, "app.calls_fn", "dep.inner");
+    assert_eq!(r.kind, RelationKind::Calls);
+    assert_eq!(r.items, ["x"]);
+}
+
+#[test]
+fn importing_and_calling_a_function_named_like_a_module_draws_nothing_to_the_module() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    no_relation(&model, "app.calls_fn", "dep.x");
+}
+
+#[test]
+fn a_path_through_an_imported_name_that_is_also_a_function_lands_on_the_module() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    let r = relation(&model, "app.calls_module", "dep.x");
+    assert_eq!(r.kind, RelationKind::Calls);
+    assert_eq!(r.items, ["thing"]);
+}
+
+#[test]
+fn importing_a_module_named_like_a_function_and_calling_into_it_draws_nothing_to_the_function() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    no_relation(&model, "app.calls_module", "dep.inner");
+}
+
+#[test]
+fn names_reexported_from_a_module_that_shares_a_name_with_one_of_them_land_on_that_module() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    assert_eq!(
+        relation(&model, "app.calls_emit", "dep.emit").items,
+        ["Options", "emit"]
+    );
+}
+
+/// The targets of every relation from `source`, sorted.
+fn targets_of(model: &Model, source: &str) -> Vec<String> {
+    let mut targets: Vec<String> = model
+        .relations
+        .iter()
+        .filter(|r| r.source == id(source))
+        .map(|r| r.target.join("."))
+        .collect();
+    targets.sort();
+    targets
+}
+
+#[test]
+fn a_reexport_of_a_name_that_is_a_module_and_a_function_relates_to_both() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    assert_eq!(targets_of(&model, "app.facade"), ["dep.inner", "dep.x"]);
+}
+
+#[test]
+fn a_self_import_of_a_name_that_is_also_a_function_relates_to_the_module_alone() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    assert_eq!(targets_of(&model, "app.imports_self"), ["dep.x"]);
+}
+
+#[test]
+fn a_use_of_a_module_beside_a_macro_or_a_function_local_item_relates_to_the_module() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    assert_eq!(
+        targets_of(&model, "app.reexports_shadowed"),
+        ["dep.config", "dep.error"]
+    );
+}
+
+#[test]
+fn a_use_of_a_module_beside_a_function_from_outside_the_model_relates_to_the_module() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    assert_eq!(
+        targets_of(&model, "app.reexports_beside_std"),
+        ["dep.spawn"]
+    );
+}
+
+#[test]
+fn a_call_through_an_alias_beside_a_cfg_switched_module_of_the_same_name_lands_on_the_alias() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    let r = relation(&model, "app.switch", "app.fallback");
+    assert_eq!(r.kind, RelationKind::Calls);
+    assert_eq!(r.items, ["fallback", "go"]);
+}
+
+#[test]
+fn the_module_and_fn_share_a_name_snapshot_is_current() {
+    let (_, text) = survey("module_and_fn_share_a_name");
+    assert_snapshot("module_and_fn_share_a_name", &text);
+}
+
 #[test]
 fn the_front_end_trait_surveys_the_same_model_as_analyze() {
     let root = fixture_root("targets");

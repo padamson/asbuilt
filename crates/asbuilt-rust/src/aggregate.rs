@@ -7,8 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use asbuilt_core::model::{Id, Relation, RelationKind, is_lineal};
 
-use crate::resolve::{Location, ResolveTree, TargetRole, resolve};
-use crate::visit::ModuleFacts;
+use crate::resolve::{Imported, Location, ResolveTree, Resolved, TargetRole, resolve, resolve_use};
+use crate::visit::{Anchor, ModuleFacts, RawRef, UseEntry};
 use crate::walk::ModulePath;
 
 /// The tag on a crate's `tests` element.
@@ -40,6 +40,32 @@ fn module_label(loc: &Location) -> String {
         .unwrap_or_else(|| loc.target.crate_name.clone())
 }
 
+/// What a non-glob `use` in a module relates it to. One whose name is a
+/// module and an item in another module relates to both, unless it is
+/// private and a path in the module goes through it, which says which it
+/// means; `x::{self}` names the module alone.
+fn use_targets(
+    tree: &ResolveTree,
+    from: &Location,
+    u: &UseEntry,
+    refs: &[RawRef],
+) -> Vec<Resolved> {
+    match resolve_use(tree, from, &u.path) {
+        None => vec![],
+        Some(Imported::One(resolved)) => vec![resolved],
+        Some(Imported::Both { module, .. }) if u.module_only => vec![module],
+        Some(Imported::Both { .. }) if !u.reexport && named_through(refs, &u.alias) => vec![],
+        Some(Imported::Both { module, item }) => vec![module, item],
+    }
+}
+
+/// Whether a path among `refs` starts with the bare name `alias`.
+fn named_through(refs: &[RawRef], alias: &str) -> bool {
+    refs.iter().any(|r| {
+        r.path.anchor == Anchor::Bare && r.path.segments.first().is_some_and(|s| s == alias)
+    })
+}
+
 /// Relations from every module's facts, sorted by (source, target).
 pub fn relations(tree: &ResolveTree, facts: &BTreeMap<Location, ModuleFacts>) -> Vec<Relation> {
     let mut acc: BTreeMap<(Id, Id), (RelationKind, BTreeSet<String>)> = BTreeMap::new();
@@ -48,16 +74,17 @@ pub fn relations(tree: &ResolveTree, facts: &BTreeMap<Location, ModuleFacts>) ->
         // Every non-glob `use`, then every other path; resolution
         // decides what a bare name means in this module (an import
         // alias, a glob import, a child, a local, or nothing).
-        let candidates = module_facts
+        let uses = module_facts
             .uses
             .iter()
             .filter(|u| !u.glob)
-            .map(|u| (&u.path, RelationKind::Uses))
-            .chain(module_facts.refs.iter().map(|r| (&r.path, r.kind)));
-        for (path, kind) in candidates {
-            let Some(resolved) = resolve(tree, from, path) else {
-                continue;
-            };
+            .flat_map(|u| use_targets(tree, from, u, &module_facts.refs))
+            .map(|resolved| (resolved, RelationKind::Uses));
+        let refs = module_facts
+            .refs
+            .iter()
+            .filter_map(|r| Some((resolve(tree, from, &r.path)?, r.kind)));
+        for (resolved, kind) in uses.chain(refs) {
             let target = element_id(&resolved.module);
             if is_lineal(&source, &target) {
                 continue;
@@ -117,6 +144,7 @@ mod tests {
             path,
             glob: false,
             reexport: false,
+            module_only: false,
         }
     }
 
@@ -212,6 +240,30 @@ mod tests {
                 vec!["Thing".to_string(), "make".to_string()]
             )]
         );
+    }
+
+    #[test]
+    fn a_private_use_of_a_module_and_function_name_no_path_goes_through_relates_to_both() {
+        let mut t = ResolveTree::default();
+        let app = TargetKey::main("app");
+        t.add_target(app.clone());
+        let root = t.module_mut(&app, &[]);
+        root.imports.insert("x".into(), p("inner::x"));
+        root.reexports.insert("x".into());
+        t.module_mut(&app, &m("inner")).defines.insert("x".into());
+        t.module_mut(&app, &m("x"));
+        t.module_mut(&app, &m("b"));
+        let mut facts = BTreeMap::new();
+        facts.insert(
+            location(&app, &m("b")),
+            ModuleFacts {
+                uses: vec![use_of("crate::x")],
+                refs: vec![r("y::z", RelationKind::Calls)],
+                ..Default::default()
+            },
+        );
+        let targets: Vec<String> = rel(&t, &facts).into_iter().map(|r| r.1).collect();
+        assert_eq!(targets, ["app.inner", "app.x"]);
     }
 
     #[test]

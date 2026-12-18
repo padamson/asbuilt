@@ -43,6 +43,9 @@ impl TargetKey {
 pub struct ResolveModule {
     pub children: BTreeSet<String>,
     pub defines: BTreeSet<String>,
+    /// The functions, constants, and statics among `defines` that a path
+    /// can name beside a child module of the same name.
+    pub values: BTreeSet<String>,
     /// Every non-glob `use`, by local name.
     pub imports: BTreeMap<String, RawPath>,
     /// The subset of `imports` that is `pub` in some form.
@@ -153,7 +156,15 @@ fn anchor_at(
         Anchor::Bare => {
             let first = segs.first()?;
             let module = tree.module(from)?;
-            if let Some(target_path) = module.imports.get(first) {
+            // A child module wins over an import of the same name, which
+            // is a value (a function, a constant, or a static) or a macro;
+            // the walk decides which of the two a last segment means. An
+            // import that names a module can stand beside the child only
+            // when `#[cfg]` switches between the two, and then it wins.
+            if let Some(target_path) = module.imports.get(first)
+                && (!module.children.contains(first)
+                    || names_a_module(tree, from, target_path, alias_depth + 1, glob_depth))
+            {
                 if alias_depth >= MAX_ALIAS_DEPTH {
                     return None;
                 }
@@ -176,6 +187,31 @@ fn anchor_at(
     }
 }
 
+/// Whether `import`, written in `from`, names a module by its child
+/// modules alone.
+fn names_a_module(
+    tree: &ResolveTree,
+    from: &Location,
+    import: &RawPath,
+    alias_depth: usize,
+    glob_depth: usize,
+) -> bool {
+    if alias_depth >= MAX_ALIAS_DEPTH {
+        return false;
+    }
+    let Some((target, segs)) = anchor_at(tree, from, import, alias_depth, glob_depth) else {
+        return false;
+    };
+    let Some(modules) = tree.targets.get(&target) else {
+        return false;
+    };
+    (0..segs.len()).all(|k| {
+        modules
+            .get(&segs[..k])
+            .is_some_and(|node| node.children.contains(&segs[k]))
+    })
+}
+
 /// Which module reachable through `at`'s globs provides `name`, if any.
 fn via_globs(
     tree: &ResolveTree,
@@ -193,7 +229,7 @@ fn via_globs(
         if !(*is_pub || own) {
             continue;
         }
-        let Some(target) = resolve_at(tree, at, glob, depth + 1) else {
+        let Some(target) = resolve_at(tree, at, glob, Prefer::Module, depth + 1) else {
             continue;
         };
         if target.item.is_some() {
@@ -213,15 +249,66 @@ fn via_globs(
     None
 }
 
+/// What a path's last segment means where a child module and an item
+/// share its name, as a module and a function can: they live in
+/// different namespaces.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Prefer {
+    /// A glob's path, which names a module, and the module reading of a
+    /// `use`.
+    Module,
+    /// Any other path. One in an expression, a type, or a pattern never
+    /// ends on a module.
+    Item,
+}
+
 /// The module and item a path written in `from` names.
 pub fn resolve(tree: &ResolveTree, from: &Location, path: &RawPath) -> Option<Resolved> {
-    resolve_at(tree, from, path, 0)
+    resolve_at(tree, from, path, Prefer::Item, 0)
+}
+
+/// What a `use` brings in.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Imported {
+    One(Resolved),
+    /// Its last segment names a module and an item in another module.
+    Both {
+        module: Resolved,
+        item: Resolved,
+    },
+}
+
+/// What a `use` written in `from` brings in.
+pub fn resolve_use(tree: &ResolveTree, from: &Location, path: &RawPath) -> Option<Imported> {
+    let module = resolve_at(tree, from, path, Prefer::Module, 0)?;
+    match resolve_at(tree, from, path, Prefer::Item, 0) {
+        Some(item) if item.module != module.module => Some(Imported::Both { module, item }),
+        _ => Some(Imported::One(module)),
+    }
+}
+
+/// The import `node`, the module at `here` in `target`, makes under
+/// `name`, if a path written in `from` may follow it: a re-export, or a
+/// private import seen from inside the module that made it (`super::Y`
+/// from a child).
+fn followable_import<'a>(
+    node: &'a ResolveModule,
+    name: &str,
+    target: &TargetKey,
+    here: &ModulePath,
+    from: &Location,
+) -> Option<&'a RawPath> {
+    let visible_privately = *target == from.target && from.module.starts_with(here);
+    node.imports
+        .get(name)
+        .filter(|_| node.reexports.contains(name) || visible_privately)
 }
 
 fn resolve_at(
     tree: &ResolveTree,
     from: &Location,
     path: &RawPath,
+    prefer: Prefer,
     glob_depth: usize,
 ) -> Option<Resolved> {
     let (mut target, mut segs) = anchor_at(tree, from, path, 0, glob_depth)?;
@@ -230,8 +317,20 @@ fn resolve_at(
         let modules = tree.targets.get(&target)?;
         let mut here: ModulePath = Vec::new();
         let mut k = 0;
-        while k < segs.len() && modules.get(&here)?.children.contains(&segs[k]) {
-            here.push(segs[k].clone());
+        while k < segs.len() {
+            let node = modules.get(&here)?;
+            let name = &segs[k];
+            if !node.children.contains(name) {
+                break;
+            }
+            let item_wins = prefer == Prefer::Item
+                && k + 1 == segs.len()
+                && (node.values.contains(name)
+                    || followable_import(node, name, &target, &here, from).is_some());
+            if item_wins {
+                break;
+            }
+            here.push(name.clone());
             k += 1;
         }
         let location = Location {
@@ -248,12 +347,7 @@ fn resolve_at(
         let name = segs[k].clone();
         let rest = segs[k + 1..].to_vec();
 
-        // A re-export, or a private import seen from inside the module
-        // that made it (`super::Y` from a child).
-        let visible_privately = target == from.target && from.module.starts_with(&here);
-        if let Some(import) = node.imports.get(&name)
-            && (node.reexports.contains(&name) || visible_privately)
-        {
+        if let Some(import) = followable_import(node, &name, &target, &here, from) {
             let (t, mut s) = anchor_at(tree, &location, import, 0, glob_depth)?;
             s.extend(rest);
             target = t;
@@ -871,6 +965,237 @@ mod tests {
         assert_eq!(
             resolved(&base_declared_by_app(), &at("tool", ""), "base::X"),
             None
+        );
+    }
+
+    /// `app` with a module `x` (defining `thing`) beside `pub use
+    /// inner::x`, a function, and a module `emit` (defining the function
+    /// `emit`) beside `pub use emit::emit`; and `other` importing `app`.
+    fn module_and_fn_share_a_name() -> ResolveTree {
+        let mut t = ResolveTree::default();
+        let app = TargetKey::main("app");
+        let other = TargetKey::main("other");
+        t.add_target(app.clone());
+        t.add_target(other.clone());
+        t.add_extern(&other, "app", app.clone());
+        let root = t.module_mut(&app, &[]);
+        root.imports.insert("x".into(), p("inner::x"));
+        root.reexports.insert("x".into());
+        root.imports.insert("emit".into(), p("emit::emit"));
+        root.reexports.insert("emit".into());
+        t.module_mut(&app, &m("inner")).defines.insert("x".into());
+        t.module_mut(&app, &m("x")).defines.insert("thing".into());
+        t.module_mut(&app, &m("emit")).defines.insert("emit".into());
+        t
+    }
+
+    /// `app` with `a` importing `crate::f::x` privately beside its child
+    /// module `a.x`, and `f` defining `x`.
+    fn private_import_beside_a_child_module() -> ResolveTree {
+        let mut t = ResolveTree::default();
+        let app = TargetKey::main("app");
+        t.add_target(app.clone());
+        t.module_mut(&app, &m("a"))
+            .imports
+            .insert("x".into(), p("crate::f::x"));
+        t.module_mut(&app, &m("a.x"));
+        t.module_mut(&app, &m("f")).defines.insert("x".into());
+        t
+    }
+
+    #[test]
+    fn a_last_segment_naming_a_module_and_a_reexported_item_is_the_item() {
+        assert_eq!(
+            resolved(&module_and_fn_share_a_name(), &at("other", ""), "app::x"),
+            Some(("app".into(), "inner".into(), Some("x".into())))
+        );
+    }
+
+    #[test]
+    fn a_segment_before_the_last_naming_a_module_and_an_item_is_the_module() {
+        assert_eq!(
+            resolved(
+                &module_and_fn_share_a_name(),
+                &at("other", ""),
+                "app::x::thing"
+            ),
+            Some(("app".into(), "x".into(), Some("thing".into())))
+        );
+    }
+
+    #[test]
+    fn a_last_segment_naming_a_module_and_a_defined_value_is_the_value() {
+        let mut t = ResolveTree::default();
+        let app = TargetKey::main("app");
+        t.add_target(app.clone());
+        let root = t.module_mut(&app, &[]);
+        root.defines.insert("x".into());
+        root.values.insert("x".into());
+        t.module_mut(&app, &m("x"));
+        assert_eq!(
+            resolved(&t, &at("app", ""), "crate::x"),
+            Some(("app".into(), "".into(), Some("x".into())))
+        );
+    }
+
+    #[test]
+    fn a_last_segment_naming_a_module_and_a_defined_item_that_is_no_value_is_the_module() {
+        // A macro, or an item inside a function body: `defines` holds it,
+        // `values` does not.
+        let mut t = ResolveTree::default();
+        let app = TargetKey::main("app");
+        t.add_target(app.clone());
+        t.module_mut(&app, &[]).defines.insert("x".into());
+        t.module_mut(&app, &m("x"));
+        assert_eq!(
+            resolved(&t, &at("app", ""), "crate::x"),
+            Some(("app".into(), "x".into(), None))
+        );
+    }
+
+    #[test]
+    fn a_last_segment_naming_a_module_and_a_private_import_is_the_module_from_outside() {
+        assert_eq!(
+            resolved(
+                &private_import_beside_a_child_module(),
+                &at("app", ""),
+                "crate::a::x"
+            ),
+            Some(("app".into(), "a.x".into(), None))
+        );
+    }
+
+    #[test]
+    fn a_reexport_of_a_function_from_the_module_of_the_same_name_is_followed_into_the_module() {
+        assert_eq!(
+            resolved(&module_and_fn_share_a_name(), &at("other", ""), "app::emit"),
+            Some(("app".into(), "emit".into(), Some("emit".into())))
+        );
+    }
+
+    #[test]
+    fn a_bare_name_naming_a_child_module_and_an_import_is_the_import_from_inside() {
+        assert_eq!(
+            resolved(
+                &private_import_beside_a_child_module(),
+                &at("app", "a"),
+                "x"
+            ),
+            Some(("app".into(), "f".into(), Some("x".into())))
+        );
+    }
+
+    #[test]
+    fn a_use_whose_last_segment_names_a_module_and_an_item_elsewhere_brings_in_both() {
+        let t = module_and_fn_share_a_name();
+        assert_eq!(
+            resolve_use(&t, &at("other", ""), &p("app::x")),
+            Some(Imported::Both {
+                module: Resolved {
+                    module: at("app", "x"),
+                    item: None
+                },
+                item: Resolved {
+                    module: at("app", "inner"),
+                    item: Some("x".into())
+                },
+            })
+        );
+    }
+
+    #[test]
+    fn a_use_whose_item_reading_leaves_the_model_is_the_module() {
+        let mut t = module_and_fn_share_a_name();
+        let app = TargetKey::main("app");
+        let root = t.module_mut(&app, &[]);
+        root.imports.insert("spawn".into(), p("std::mem::drop"));
+        root.reexports.insert("spawn".into());
+        t.module_mut(&app, &m("spawn"));
+        assert_eq!(
+            resolve_use(&t, &at("other", ""), &p("app::spawn")),
+            Some(Imported::One(Resolved {
+                module: at("app", "spawn"),
+                item: None
+            }))
+        );
+    }
+
+    #[test]
+    fn a_use_whose_module_and_item_readings_land_in_one_module_is_that_module() {
+        let t = module_and_fn_share_a_name();
+        assert_eq!(
+            resolve_use(&t, &at("other", ""), &p("app::emit")),
+            Some(Imported::One(Resolved {
+                module: at("app", "emit"),
+                item: None
+            }))
+        );
+    }
+
+    #[test]
+    fn a_use_of_a_module_is_the_module() {
+        let t = module_and_fn_share_a_name();
+        assert_eq!(
+            resolve_use(&t, &at("other", ""), &p("app::inner")),
+            Some(Imported::One(Resolved {
+                module: at("app", "inner"),
+                item: None
+            }))
+        );
+    }
+
+    #[test]
+    fn a_glob_whose_path_names_a_module_and_an_item_is_followed_into_the_module() {
+        let mut t = ResolveTree::default();
+        let app = TargetKey::main("app");
+        t.add_target(app.clone());
+        let root = t.module_mut(&app, &[]);
+        root.defines.insert("inner".into());
+        root.globs.push((p("inner"), true));
+        t.module_mut(&app, &m("inner"))
+            .defines
+            .insert("Thing".into());
+        assert_eq!(
+            resolved(&t, &at("app", ""), "crate::Thing"),
+            Some(("app".into(), "inner".into(), Some("Thing".into())))
+        );
+    }
+
+    #[test]
+    fn a_glob_of_a_name_that_is_a_module_and_an_imported_function_is_followed_into_the_module() {
+        let mut t = ResolveTree::default();
+        let app = TargetKey::main("app");
+        t.add_target(app.clone());
+        let root = t.module_mut(&app, &[]);
+        root.imports.insert("inner".into(), p("crate::f::inner"));
+        root.globs.push((p("inner"), true));
+        t.module_mut(&app, &m("f")).defines.insert("inner".into());
+        t.module_mut(&app, &m("inner"))
+            .defines
+            .insert("Thing".into());
+        assert_eq!(
+            resolved(&t, &at("app", ""), "crate::Thing"),
+            Some(("app".into(), "inner".into(), Some("Thing".into())))
+        );
+    }
+
+    #[test]
+    fn an_import_that_names_a_module_wins_over_a_child_module_of_the_same_name() {
+        // `#[cfg(feature = "a")] mod backend;` beside
+        // `#[cfg(not(feature = "a"))] use crate::fallback as backend;`.
+        let mut t = ResolveTree::default();
+        let app = TargetKey::main("app");
+        t.add_target(app.clone());
+        t.module_mut(&app, &m("switch"))
+            .imports
+            .insert("backend".into(), p("crate::fallback"));
+        t.module_mut(&app, &m("switch.backend"));
+        t.module_mut(&app, &m("fallback"))
+            .defines
+            .insert("go".into());
+        assert_eq!(
+            resolved(&t, &at("app", "switch"), "backend::go"),
+            Some(("app".into(), "fallback".into(), Some("go".into())))
         );
     }
 

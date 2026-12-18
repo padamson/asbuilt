@@ -107,6 +107,8 @@ pub struct UseEntry {
     pub glob: bool,
     /// Any visibility but the default: this module re-exports the name.
     pub reexport: bool,
+    /// `x::{self}`: the module `x` alone, not an item of the same name.
+    pub module_only: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -119,6 +121,10 @@ pub struct RawRef {
 pub struct ModuleFacts {
     /// Items this module defines, by name.
     pub defines: BTreeSet<String>,
+    /// The functions, constants, and statics among `defines` outside any
+    /// function body: the items a path can name beside a module of the
+    /// same name.
+    pub values: BTreeSet<String>,
     pub uses: Vec<UseEntry>,
     pub refs: Vec<RawRef>,
 }
@@ -149,6 +155,9 @@ fn call_kind(path: &syn::Path) -> RelationKind {
 struct Collector {
     module: ModulePath,
     facts: BTreeMap<ModulePath, ModuleFacts>,
+    /// How many blocks (function bodies and the like) enclose the item
+    /// being visited.
+    block_depth: usize,
 }
 
 impl Collector {
@@ -165,6 +174,21 @@ impl Collector {
     fn define(&mut self, ident: &syn::Ident) {
         self.here().defines.insert(ident.to_string());
     }
+
+    fn define_value(&mut self, ident: &syn::Ident) {
+        self.define(ident);
+        if self.block_depth == 0 {
+            self.here().values.insert(ident.to_string());
+        }
+    }
+}
+
+/// One name a use tree brings in.
+struct Expanded {
+    segments: Vec<String>,
+    alias: String,
+    glob: bool,
+    module_only: bool,
 }
 
 fn item_attrs(item: &Item) -> &[syn::Attribute] {
@@ -188,8 +212,8 @@ fn item_attrs(item: &Item) -> &[syn::Attribute] {
     }
 }
 
-/// Expand a use tree into `(segments, alias, glob)` triples.
-fn expand_use(tree: &UseTree, prefix: Vec<String>, out: &mut Vec<(Vec<String>, String, bool)>) {
+/// Expand a use tree into the names it brings in.
+fn expand_use(tree: &UseTree, prefix: Vec<String>, out: &mut Vec<Expanded>) {
     match tree {
         UseTree::Path(p) => {
             let mut prefix = prefix;
@@ -200,24 +224,45 @@ fn expand_use(tree: &UseTree, prefix: Vec<String>, out: &mut Vec<(Vec<String>, S
             let ident = n.ident.to_string();
             if ident == "self" {
                 let alias = prefix.last().cloned().unwrap_or_default();
-                out.push((prefix, alias, false));
+                out.push(Expanded {
+                    segments: prefix,
+                    alias,
+                    glob: false,
+                    module_only: true,
+                });
             } else {
-                let mut path = prefix;
-                path.push(ident.clone());
-                out.push((path, ident, false));
+                let mut segments = prefix;
+                segments.push(ident.clone());
+                out.push(Expanded {
+                    segments,
+                    alias: ident,
+                    glob: false,
+                    module_only: false,
+                });
             }
         }
         UseTree::Rename(r) => {
             let ident = r.ident.to_string();
-            let mut path = prefix;
-            if ident != "self" {
-                path.push(ident);
+            let module_only = ident == "self";
+            let mut segments = prefix;
+            if !module_only {
+                segments.push(ident);
             }
-            out.push((path, r.rename.to_string(), false));
+            out.push(Expanded {
+                segments,
+                alias: r.rename.to_string(),
+                glob: false,
+                module_only,
+            });
         }
         UseTree::Glob(_) => {
             let alias = prefix.last().cloned().unwrap_or_default();
-            out.push((prefix, alias, true));
+            out.push(Expanded {
+                segments: prefix,
+                alias,
+                glob: true,
+                module_only: false,
+            });
         }
         UseTree::Group(g) => {
             for item in &g.items {
@@ -239,9 +284,9 @@ impl<'ast> Visit<'ast> for Collector {
             Item::Trait(i) => self.define(&i.ident),
             Item::TraitAlias(i) => self.define(&i.ident),
             Item::Type(i) => self.define(&i.ident),
-            Item::Fn(i) => self.define(&i.sig.ident),
-            Item::Const(i) => self.define(&i.ident),
-            Item::Static(i) => self.define(&i.ident),
+            Item::Fn(i) => self.define_value(&i.sig.ident),
+            Item::Const(i) => self.define_value(&i.ident),
+            Item::Static(i) => self.define_value(&i.ident),
             Item::Macro(i) => {
                 if let Some(ident) = &i.ident {
                     self.define(ident);
@@ -267,13 +312,14 @@ impl<'ast> Visit<'ast> for Collector {
         let reexport = !matches!(u.vis, Visibility::Inherited);
         let mut entries = Vec::new();
         expand_use(&u.tree, Vec::new(), &mut entries);
-        for (segments, alias, glob) in entries {
-            if let Some(path) = RawPath::from_segments(u.leading_colon.is_some(), segments) {
+        for e in entries {
+            if let Some(path) = RawPath::from_segments(u.leading_colon.is_some(), e.segments) {
                 self.here().uses.push(UseEntry {
                     path,
-                    alias,
-                    glob,
+                    alias: e.alias,
+                    glob: e.glob,
                     reexport,
+                    module_only: e.module_only,
                 });
             }
         }
@@ -298,6 +344,7 @@ impl<'ast> Visit<'ast> for Collector {
             alias,
             glob: false,
             reexport: !matches!(e.vis, Visibility::Inherited),
+            module_only: false,
         });
     }
 
@@ -339,6 +386,12 @@ impl<'ast> Visit<'ast> for Collector {
             return;
         }
         visit::visit_expr_call(self, e);
+    }
+
+    fn visit_block(&mut self, b: &'ast syn::Block) {
+        self.block_depth += 1;
+        visit::visit_block(self, b);
+        self.block_depth -= 1;
     }
 
     fn visit_path(&mut self, p: &'ast syn::Path) {
@@ -398,6 +451,7 @@ pub fn collect(file: &syn::File, module: &ModulePath) -> BTreeMap<ModulePath, Mo
     let mut c = Collector {
         module: module.clone(),
         facts: BTreeMap::new(),
+        block_depth: 0,
     };
     c.here();
     for item in &file.items {
@@ -676,6 +730,39 @@ mod tests {
         );
         let names: Vec<&str> = f.defines.iter().map(String::as_str).collect();
         assert_eq!(names, ["A", "C", "E", "G", "S", "T", "TA", "U", "f", "m"]);
+    }
+
+    #[test]
+    fn a_function_a_constant_and_a_static_are_values_and_other_items_are_not() {
+        let f = facts(
+            "struct S; enum E {} trait T {} type A = u8; fn f() {} const C: u8 = 0; static G: u8 = 0; macro_rules! m { () => {} }",
+        );
+        let names: Vec<&str> = f.values.iter().map(String::as_str).collect();
+        assert_eq!(names, ["C", "G", "f"]);
+    }
+
+    #[test]
+    fn an_item_inside_a_function_body_is_no_value() {
+        let f = facts("fn outer() { fn inner() {} const C: u8 = 0; }");
+        let names: Vec<&str> = f.values.iter().map(String::as_str).collect();
+        assert_eq!(names, ["outer"]);
+    }
+
+    #[test]
+    fn a_self_import_names_the_module_alone() {
+        let only: Vec<(String, bool)> = facts("use a::x::{self}; use b::y::{self as z}; use c::w;")
+            .uses
+            .into_iter()
+            .map(|u| (u.alias, u.module_only))
+            .collect();
+        assert_eq!(
+            only,
+            [
+                ("x".to_string(), true),
+                ("z".to_string(), true),
+                ("w".to_string(), false)
+            ]
+        );
     }
 
     #[test]
