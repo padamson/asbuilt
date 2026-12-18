@@ -16,6 +16,7 @@
 )]
 
 pub mod check;
+pub mod combine;
 pub mod config;
 pub mod conform;
 pub mod docs;

@@ -106,6 +106,85 @@ impl ElementField {
     }
 }
 
+/// One change as a line: elements by the language's noun and id,
+/// relations in the model file's arrow form, with a backslash and any
+/// character [`one_line`] escapes written as its escape.
+pub fn line(change: &Change, noun: &dyn Fn(&str) -> String) -> String {
+    escape(&describe(change, noun), |c| {
+        c == '\\' || breaks_or_reorders(c)
+    })
+}
+
+/// `text` with each character that would break its line or reorder it
+/// written as its escape (`\n` for a newline).
+pub fn one_line(text: &str) -> String {
+    escape(text, breaks_or_reorders)
+}
+
+/// A control character, a line or paragraph separator, or a bidirectional
+/// embedding, override, or isolate.
+fn breaks_or_reorders(c: char) -> bool {
+    c.is_control()
+        || matches!(
+            c,
+            '\u{2028}' | '\u{2029}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}'
+        )
+}
+
+fn escape(text: &str, escaped: impl Fn(char) -> bool) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        if escaped(c) {
+            out.extend(c.escape_default());
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
+fn describe(change: &Change, noun: &dyn Fn(&str) -> String) -> String {
+    match change {
+        Change::ElementAdded { id, kind } => format!("+ {} {id}", noun(kind)),
+        Change::ElementRemoved { id, kind } => format!("- {} {id}", noun(kind)),
+        Change::ElementChanged {
+            id,
+            kind,
+            kind_was: _,
+            fields,
+        } => {
+            let fields: Vec<&str> = fields.iter().map(|f| f.name()).collect();
+            format!("~ {} {id}: {}", noun(kind), fields.join(", "))
+        }
+        Change::RelationAdded { from, to, kind } => format!("+ {from} -[{kind}]-> {to}"),
+        Change::RelationRemoved { from, to, kind } => format!("- {from} -[{kind}]-> {to}"),
+        Change::RelationChanged {
+            from,
+            to,
+            kind,
+            kind_was,
+            label,
+            gained,
+            lost,
+            technology,
+        } => {
+            let mut parts = Vec::new();
+            if let Some(was) = kind_was {
+                parts.push(format!("{was} to {kind}"));
+            }
+            parts.extend(gained.iter().map(|name| format!("+ {name}")));
+            parts.extend(lost.iter().map(|name| format!("- {name}")));
+            if *label && gained.is_empty() && lost.is_empty() {
+                parts.push("label".to_string());
+            }
+            if *technology {
+                parts.push("technology".to_string());
+            }
+            format!("~ {from} -> {to}: {}", parts.join(", "))
+        }
+    }
+}
+
 /// The changes from the committed text to the fresh one, or `None` when
 /// either is not a model asbuilt wrote (the diff is then all there is).
 pub fn summarize(committed: &str, fresh: &str) -> Option<Vec<Change>> {
@@ -216,14 +295,10 @@ fn relation_change(
     before: &WrittenRelation,
     after: &WrittenRelation,
 ) -> Option<Change> {
-    let names = |relation: &WrittenRelation| -> Vec<String> {
-        relation
-            .label
-            .as_deref()
-            .map(|label| label.split(", ").map(str::to_string).collect())
-            .unwrap_or_default()
-    };
-    let (old, new) = (names(before), names(after));
+    let (old, new) = (
+        items(before.label.as_deref()),
+        items(after.label.as_deref()),
+    );
     let gained: Vec<String> = new.iter().filter(|n| !old.contains(n)).cloned().collect();
     let lost: Vec<String> = old.iter().filter(|n| !new.contains(n)).cloned().collect();
     let kind_was = (before.kind != after.kind).then(|| before.kind.clone());
@@ -244,9 +319,235 @@ fn relation_change(
     })
 }
 
+/// A relation's label split into the items emit joined to write it.
+pub(crate) fn items(label: Option<&str>) -> Vec<String> {
+    label
+        .map(|label| label.split(", ").map(str::to_string).collect())
+        .unwrap_or_default()
+}
+
+/// Written models to compare, built by hand, for this module's tests and
+/// those of the modules that compare models.
+#[cfg(test)]
+pub(crate) mod fixtures {
+    use crate::read::{Written, WrittenElement, WrittenRelation};
+
+    /// Rust's nouns for the two kinds the tests name, as the CLI gets them
+    /// from its front-end; any other kind keeps its name.
+    pub(crate) fn noun(kind: &str) -> String {
+        match kind {
+            "container" => "crate",
+            "component" => "module",
+            other => other,
+        }
+        .to_string()
+    }
+
+    pub(crate) fn element(kind: &str, title: &str) -> WrittenElement {
+        WrittenElement {
+            kind: kind.into(),
+            title: title.into(),
+            ..Default::default()
+        }
+    }
+
+    pub(crate) fn relation(kind: &str, label: Option<&str>) -> WrittenRelation {
+        WrittenRelation {
+            kind: kind.into(),
+            label: label.map(str::to_string),
+            technology: None,
+        }
+    }
+
+    pub(crate) fn written(
+        elements: &[(&str, WrittenElement)],
+        relations: &[(&str, &str, WrittenRelation)],
+    ) -> Written {
+        Written {
+            elements: elements
+                .iter()
+                .map(|(id, e)| (id.to_string(), e.clone()))
+                .collect(),
+            relations: relations
+                .iter()
+                .map(|(from, to, r)| ((from.to_string(), to.to_string()), r.clone()))
+                .collect(),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    use super::fixtures::*;
     use super::*;
+
+    fn line(change: Change) -> String {
+        super::line(&change, &noun)
+    }
+
+    #[test]
+    fn an_added_element_is_named_by_the_language_s_noun() {
+        assert_eq!(
+            line(Change::ElementAdded {
+                id: "app.store".into(),
+                kind: "component".into()
+            }),
+            "+ module app.store"
+        );
+    }
+
+    #[test]
+    fn a_removed_element_of_a_kind_without_a_noun_keeps_the_kind() {
+        assert_eq!(
+            line(Change::ElementRemoved {
+                id: "node_driver".into(),
+                kind: "process".into()
+            }),
+            "- process node_driver"
+        );
+    }
+
+    #[test]
+    fn a_changed_element_lists_its_fields() {
+        assert_eq!(
+            line(Change::ElementChanged {
+                id: "app".into(),
+                kind: "container".into(),
+                kind_was: None,
+                fields: vec![ElementField::Description, ElementField::Tags]
+            }),
+            "~ crate app: description, tags"
+        );
+    }
+
+    #[test]
+    fn an_added_relation_is_written_in_the_model_s_arrow_form() {
+        assert_eq!(
+            line(Change::RelationAdded {
+                from: "app.client".into(),
+                to: "app.store".into(),
+                kind: "calls".into()
+            }),
+            "+ app.client -[calls]-> app.store"
+        );
+    }
+
+    #[test]
+    fn a_removed_relation_is_written_in_the_model_s_arrow_form() {
+        assert_eq!(
+            line(Change::RelationRemoved {
+                from: "app.client".into(),
+                to: "app.server".into(),
+                kind: "calls".into()
+            }),
+            "- app.client -[calls]-> app.server"
+        );
+    }
+
+    #[test]
+    fn a_changed_relation_lists_its_kind_names_and_technology() {
+        assert_eq!(
+            line(Change::RelationChanged {
+                from: "a".into(),
+                to: "b".into(),
+                kind: "constructs".into(),
+                kind_was: Some("calls".into()),
+                label: true,
+                gained: vec!["New".into()],
+                lost: vec!["old".into()],
+                technology: true
+            }),
+            "~ a -> b: calls to constructs, + New, - old, technology"
+        );
+    }
+
+    #[test]
+    fn a_relation_whose_technology_alone_changed_says_only_technology() {
+        assert_eq!(
+            line(Change::RelationChanged {
+                from: "a".into(),
+                to: "b".into(),
+                kind: "uses".into(),
+                kind_was: None,
+                label: false,
+                gained: vec![],
+                lost: vec![],
+                technology: true
+            }),
+            "~ a -> b: technology"
+        );
+    }
+
+    #[test]
+    fn a_relabeled_relation_with_no_name_gained_or_lost_says_label() {
+        assert_eq!(
+            line(Change::RelationChanged {
+                from: "a".into(),
+                to: "b".into(),
+                kind: "uses".into(),
+                kind_was: None,
+                label: true,
+                gained: vec![],
+                lost: vec![],
+                technology: false
+            }),
+            "~ a -> b: label"
+        );
+    }
+
+    fn gaining(name: &str) -> String {
+        line(Change::RelationChanged {
+            from: "a".into(),
+            to: "b".into(),
+            kind: "uses".into(),
+            kind_was: None,
+            label: true,
+            gained: vec![name.into()],
+            lost: vec![],
+            technology: false,
+        })
+    }
+
+    #[test]
+    fn a_name_s_other_characters_are_written_as_they_are() {
+        assert_eq!(gaining("café \"x\" 'y'"), "~ a -> b: + café \"x\" 'y'");
+    }
+
+    #[test]
+    fn a_backslash_in_a_name_is_told_apart_from_an_escape() {
+        assert_eq!(gaining("x\\ny"), "~ a -> b: + x\\\\ny");
+    }
+
+    #[test]
+    fn a_name_with_a_line_separator_or_a_direction_override_keeps_its_line_in_order() {
+        for c in [
+            '\u{2028}', '\u{2029}', '\u{202a}', '\u{202e}', '\u{2066}', '\u{2069}',
+        ] {
+            assert_eq!(
+                gaining(&format!("x{c}y")),
+                format!("~ a -> b: + x{}y", c.escape_default()),
+                "U+{:04X}",
+                u32::from(c)
+            );
+        }
+    }
+
+    #[test]
+    fn a_name_with_a_control_character_stays_on_its_change_s_line() {
+        assert_eq!(
+            line(Change::RelationChanged {
+                from: "a".into(),
+                to: "b".into(),
+                kind: "uses".into(),
+                kind_was: None,
+                label: true,
+                gained: vec!["x\n::error::y\u{1b}[31m".into()],
+                lost: vec![],
+                technology: false
+            }),
+            "~ a -> b: + x\\n::error::y\\u{1b}[31m"
+        );
+    }
 
     #[test]
     fn identical_text_is_current() {
@@ -276,38 +577,6 @@ mod tests {
     #[test]
     fn an_added_line_is_drift() {
         assert!(matches!(compare("a\n", "a\nb\n", "m"), Outcome::Drift(_)));
-    }
-
-    fn element(kind: &str, title: &str) -> WrittenElement {
-        WrittenElement {
-            kind: kind.into(),
-            title: title.into(),
-            ..Default::default()
-        }
-    }
-
-    fn relation(kind: &str, label: Option<&str>) -> WrittenRelation {
-        WrittenRelation {
-            kind: kind.into(),
-            label: label.map(str::to_string),
-            technology: None,
-        }
-    }
-
-    fn written(
-        elements: &[(&str, WrittenElement)],
-        relations: &[(&str, &str, WrittenRelation)],
-    ) -> Written {
-        Written {
-            elements: elements
-                .iter()
-                .map(|(id, e)| (id.to_string(), e.clone()))
-                .collect(),
-            relations: relations
-                .iter()
-                .map(|(from, to, r)| ((from.to_string(), to.to_string()), r.clone()))
-                .collect(),
-        }
     }
 
     fn base() -> Written {

@@ -9,12 +9,16 @@
 //! prefixed with the view's name, so several views share a page; and
 //! classes name what `theme.css` colors: each node's and group box's
 //! element kind (read from the `.dot` LikeC4 wrote beside it), a node's
-//! secondary text, and an edge label's backing. Only a LikeC4 render is
+//! secondary text, and an edge label's backing. A view drawn from two
+//! revisions also classes each node, group box, and edge by how it
+//! changed, and its tooltip says how. Only a LikeC4 render is
 //! inlined. Any other SVG is left for an `<img>`, where a script in it
 //! cannot run, and the rewrite drops scripts, `foreignObject` and event
 //! handlers besides. Pure string work over Graphviz's own output.
 
 use std::collections::{BTreeMap, BTreeSet};
+
+use crate::combine::{Mark, Marks};
 
 /// HTML-escape the five characters that matter in text and attributes.
 ///
@@ -46,11 +50,13 @@ pub type DrawnRelations = BTreeMap<Ends, BTreeSet<Ends>>;
 /// A rendered view as `render` left it: the SVG, the `.dot` beside it,
 /// and the relations its edges draw. An edge `drawn` does not name (every
 /// edge, when it is `None`) stands for every relation between its ends.
+/// A view drawn from a combined model carries its `marks`.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ViewSource {
     pub svg: String,
     pub dot: Option<String>,
     pub drawn: Option<DrawnRelations>,
+    pub marks: Option<Marks>,
 }
 
 /// What a page knows about an element a view may draw: its kind, the
@@ -340,6 +346,22 @@ fn is_active(key: &str, value: &str) -> bool {
                 .starts_with("javascript:"))
 }
 
+/// The class a mark gives what it marks.
+fn mark_class(mark: Mark) -> &'static str {
+    match mark {
+        Mark::Added => "asbuilt-added",
+        Mark::Removed => "asbuilt-removed",
+        Mark::Changed => "asbuilt-changed",
+        Mark::Unchanged => "asbuilt-unchanged",
+    }
+}
+
+/// A paragraph of a tooltip after the name, escaped; empty without one.
+fn about(text: Option<&str>) -> String {
+    text.map(|text| format!("\n\n{}", escape(text)))
+        .unwrap_or_default()
+}
+
 /// `source.svg` rewritten for a page, or `None` when it is not a LikeC4
 /// render (no `.dot` beside it, or one LikeC4 did not write) or not SVG
 /// in the shape Graphviz writes. `nodes` maps a LikeC4 id to what the
@@ -412,32 +434,71 @@ pub fn inline(
                             at + 1,
                             &format!(" data-from=\"{}\" data-to=\"{}\"", escape(from), escape(to)),
                         );
+                        let drawn = source
+                            .drawn
+                            .as_ref()
+                            .and_then(|drawn| drawn.get(&(from.clone(), to.clone())));
+                        let marked = source
+                            .marks
+                            .as_ref()
+                            .and_then(|marks| marks.edge(from, to, drawn));
+                        if let Some(marked) = &marked {
+                            out.insert_str(at, &format!(" {}", mark_class(marked.mark)));
+                        }
                         out.push_str(&format!(
-                            "<title>{} \u{2192} {}</title>",
+                            "<title>{} \u{2192} {}{}</title>",
                             escape(from),
-                            escape(to)
+                            escape(to),
+                            about(marked.as_ref().and_then(|m| m.line.as_deref()))
                         ));
                         edges.push((from.clone(), to.clone()));
                     }
-                } else if let Some(node) = ids.get(name).and_then(|id| nodes.get(id)) {
-                    out.insert_str(at, &format!(" c4-k-{}", node.kind));
-                    kinds.insert(node.kind.clone());
-                    if group.role == Some(Role::Node) {
-                        // The element names and describes itself on hover,
-                        // and its node is a link to where the page
-                        // documents it.
-                        let about = match &node.description {
-                            Some(description) => format!("\n\n{}", escape(description)),
-                            None => String::new(),
-                        };
-                        out.push_str(&format!("<title>{}{about}</title>", escape(&node.title)));
-                        if let Some(href) = &node.href {
-                            out.insert_str(
-                                group.open_at,
-                                &format!("<a href=\"{}\">", escape(href)),
-                            );
-                            group.linked = true;
+                } else if let Some(id) = ids.get(name) {
+                    // A removed element is marked though the page, which
+                    // documents the later model, knows nothing of it.
+                    let node = nodes.get(id);
+                    let marked = source
+                        .marks
+                        .as_ref()
+                        .and_then(|marks| marks.elements.get(id));
+                    let mut class = String::new();
+                    if let Some(node) = node {
+                        class.push_str(&format!(" c4-k-{}", node.kind));
+                        kinds.insert(node.kind.clone());
+                    }
+                    if let Some(marked) = marked {
+                        class.push(' ');
+                        class.push_str(mark_class(marked.mark));
+                    }
+                    out.insert_str(at, &class);
+                    let title = node.map_or(id.as_str(), |node| node.title.as_str());
+                    let line = marked.and_then(|marked| marked.line.as_deref());
+                    match group.role {
+                        Some(Role::Node) if node.is_some() || marked.is_some() => {
+                            out.push_str(&format!(
+                                "<title>{}{}{}</title>",
+                                escape(title),
+                                about(line),
+                                about(node.and_then(|node| node.description.as_deref()))
+                            ));
+                            // The node is a link to where the page
+                            // documents its element.
+                            if let Some(href) = node.and_then(|node| node.href.as_ref()) {
+                                out.insert_str(
+                                    group.open_at,
+                                    &format!("<a href=\"{}\">", escape(href)),
+                                );
+                                group.linked = true;
+                            }
                         }
+                        Some(Role::Cluster) if line.is_some() => {
+                            out.push_str(&format!(
+                                "<title>{}{}</title>",
+                                escape(title),
+                                about(line)
+                            ));
+                        }
+                        _ => {}
                     }
                 }
             }
@@ -526,6 +587,7 @@ pub fn inline(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::combine::Marked;
 
     #[test]
     fn escape_handles_the_five_characters() {
@@ -1019,5 +1081,239 @@ mod tests {
             edge_styles(dot),
             BTreeSet::from([("normal".to_string(), "solid".to_string())])
         );
+    }
+
+    fn marked(mark: Mark, line: Option<&str>) -> Marked {
+        Marked {
+            mark,
+            line: line.map(str::to_string),
+        }
+    }
+
+    /// The fixture with `app` unchanged and `app.server` retitled, with
+    /// what its one edge draws and how each of those changed, and with a
+    /// removed relation inside the edge's ends that the render says the
+    /// edge does not draw.
+    fn marked_source(drawn: &[(&str, Mark)]) -> ViewSource {
+        let drawn_ends = |from: &str| (from.to_string(), "node_driver".to_string());
+        let marks = Marks {
+            elements: BTreeMap::from([
+                ("app".to_string(), marked(Mark::Unchanged, None)),
+                (
+                    "app.server".to_string(),
+                    marked(Mark::Changed, Some("~ module app.server: title")),
+                ),
+            ]),
+            relations: drawn
+                .iter()
+                .chain(&[("app.server.cache", Mark::Removed)])
+                .map(|(from, mark)| {
+                    let line = match mark {
+                        Mark::Unchanged => None,
+                        _ => Some(format!("{mark:?} {from} -> node_driver")),
+                    };
+                    (drawn_ends(from), marked(*mark, line.as_deref()))
+                })
+                .collect(),
+        };
+        ViewSource {
+            drawn: Some(BTreeMap::from([(
+                ("app.server".to_string(), "node_driver".to_string()),
+                drawn.iter().map(|(from, _)| drawn_ends(from)).collect(),
+            )])),
+            marks: Some(marks),
+            ..source()
+        }
+    }
+
+    fn inline_marked(drawn: &[(&str, Mark)], nodes: &BTreeMap<String, Node>) -> String {
+        inline(&marked_source(drawn), "view_app", "app", nodes)
+            .expect("inlined")
+            .html
+    }
+
+    #[test]
+    fn an_edge_takes_its_mark_from_the_relations_it_draws() {
+        for (drawn, class) in [
+            (
+                [
+                    ("app.server", Mark::Added),
+                    ("app.server.io", Mark::Unchanged),
+                ],
+                "asbuilt-changed",
+            ),
+            (
+                [("app.server", Mark::Added), ("app.server.io", Mark::Added)],
+                "asbuilt-added",
+            ),
+        ] {
+            let out = inline_marked(&drawn, &nodes());
+
+            assert!(
+                out.contains(&format!(
+                    "<g id=\"view_app-edge1\" class=\"edge {class}\" data-from="
+                )),
+                "{drawn:?} should draw {class}: {out}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_marked_node_s_tooltip_names_what_changed() {
+        let out = inline_marked(&[("app.server", Mark::Unchanged)], &nodes());
+
+        assert!(
+            out.contains("<title>app.server\n\n~ module app.server: title</title>"),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn a_marked_node_names_its_change_before_its_description() {
+        let mut nodes = nodes();
+        nodes.get_mut("app.server").unwrap().description = Some("Where it runs".into());
+
+        let out = inline_marked(&[("app.server", Mark::Unchanged)], &nodes);
+
+        assert!(
+            out.contains(
+                "<title>app.server\n\n~ module app.server: title\n\nWhere it runs</title>"
+            ),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn a_node_is_classed_by_its_mark() {
+        let out = inline_marked(&[("app.server", Mark::Unchanged)], &nodes());
+
+        assert!(
+            out.contains("<g id=\"view_app-node1\" class=\"node c4-k-component asbuilt-changed\">"),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn a_group_box_is_classed_by_its_mark() {
+        let out = inline_marked(&[("app.server", Mark::Unchanged)], &nodes());
+
+        assert!(
+            out.contains(
+                "<g id=\"view_app-clust1\" class=\"cluster c4-k-container asbuilt-unchanged\">"
+            ),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn an_unmarked_node_in_a_marked_view_keeps_its_plain_class() {
+        let out = inline_marked(&[("app.server", Mark::Unchanged)], &nodes());
+
+        assert!(
+            out.contains("<g id=\"view_app-node2\" class=\"node c4-k-process\">"),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn a_marked_element_the_page_does_not_know_is_classed_and_titled_by_its_change() {
+        // A removed element is in the combined model's drawing and not in
+        // the documented model the page's nodes come from.
+        let mut source = marked_source(&[("app.server", Mark::Unchanged)]);
+        if let Some(marks) = &mut source.marks {
+            marks.elements.insert(
+                "app.server".into(),
+                marked(Mark::Removed, Some("- module app.server")),
+            );
+        }
+        let mut nodes = nodes();
+        nodes.remove("app.server");
+
+        let out = inline(&source, "view_app", "app", &nodes)
+            .expect("inlined")
+            .html;
+
+        assert!(
+            out.contains("<g id=\"view_app-node1\" class=\"node asbuilt-removed\">\n<title>app.server\n\n- module app.server</title>"),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn a_marked_group_box_s_tooltip_names_what_changed() {
+        let mut source = marked_source(&[("app.server", Mark::Unchanged)]);
+        if let Some(marks) = &mut source.marks {
+            marks.elements.insert(
+                "app".into(),
+                marked(Mark::Changed, Some("~ crate app: description")),
+            );
+        }
+
+        let out = inline(&source, "view_app", "app", &nodes())
+            .expect("inlined")
+            .html;
+
+        assert!(
+            out.contains("class=\"cluster c4-k-container asbuilt-changed\">\n<title>app\n\n~ crate app: description</title>"),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn a_marked_edge_s_tooltip_lists_the_changes_behind_it() {
+        let out = inline_marked(
+            &[
+                ("app.server", Mark::Added),
+                ("app.server.io", Mark::Unchanged),
+                ("app.server.net", Mark::Removed),
+            ],
+            &nodes(),
+        );
+
+        assert!(
+            out.contains("<title>app.server \u{2192} node_driver\n\nAdded app.server -&gt; node_driver\nRemoved app.server.net -&gt; node_driver</title>"),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn an_edge_drawing_no_marked_relation_keeps_its_plain_class_and_title() {
+        // The render says the edge draws only `unknown`, which carries no
+        // mark; the removed `cache` inside its ends must not lend it one.
+        let mut source = marked_source(&[("app.server.unknown", Mark::Added)]);
+        if let Some(marks) = &mut source.marks {
+            marks
+                .relations
+                .remove(&("app.server.unknown".to_string(), "node_driver".to_string()));
+        }
+
+        let out = inline(&source, "view_app", "app", &nodes())
+            .expect("inlined")
+            .html;
+
+        assert!(
+            out.contains("<g id=\"view_app-edge1\" class=\"edge\" data-from=\"app.server\" data-to=\"node_driver\">\n<title>app.server \u{2192} node_driver</title>"),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn a_node_the_page_does_not_know_is_left_untitled() {
+        let mut nodes = nodes();
+        nodes.remove("app.server");
+
+        let out = inline(&source(), "view_app", "app", &nodes)
+            .expect("inlined")
+            .html;
+
+        assert!(
+            out.contains("<g id=\"view_app-node1\" class=\"node\">\n\n<polygon"),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn a_view_without_marks_draws_none() {
+        assert!(!inlined().contains("asbuilt-"), "{}", inlined());
     }
 }

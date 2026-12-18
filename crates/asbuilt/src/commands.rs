@@ -747,7 +747,15 @@ fn view_sources(
             .remove(&stem)
             .zip(dot.as_deref())
             .and_then(|(drawn, dot)| drawn.for_dot(dot));
-        views.insert(stem, ViewSource { svg, dot, drawn });
+        views.insert(
+            stem,
+            ViewSource {
+                svg,
+                dot,
+                drawn,
+                marks: None,
+            },
+        );
     }
     Ok(views)
 }

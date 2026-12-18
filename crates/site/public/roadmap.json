@@ -36,10 +36,11 @@
       "title": "A curated view of what changed",
       "blurb": "A curated view drawn as a diff from an earlier revision you name in asbuilt.toml: both revisions laid out once, with a toggle between the earlier one, the later one, and the changes marked, on the docs tree's Curated views page. The pull request comment ends with the command that draws it.",
       "horizon": "now",
+      "status": "in-progress",
       "acceptance": [
         {
           "criterion": "Every element and relation in either revision is in the combined model once, marked added, removed, changed, or unchanged",
-          "test": "crates/asbuilt-core/src/compare.rs::each_element_and_relation_is_drawn_once_with_its_change"
+          "test": "crates/asbuilt-core/src/combine.rs::each_element_and_relation_is_drawn_once_with_its_change"
         },
         {
           "criterion": "An edge takes its mark from the relations it draws",

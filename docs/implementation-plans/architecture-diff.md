@@ -20,8 +20,8 @@ slices below.
 
 **Approach:** Vertical slicing with outside-in TDD.
 
-**Status:** Accepted. Slices 1 to 3 are done, the comment proven on
-#36 (posted, then updated by a second push); slice 4 is next.
+**Status:** Accepted. Slices 1 to 4 are done, the comment proven on
+#36 (posted, then updated by a second push); slice 5 is next.
 
 ---
 
@@ -184,9 +184,10 @@ Each has the recommended answer first, which the slices assume.
   string match on Git's stderr.
 - `crates/asbuilt/src/diff.rs`: the range parse (a pure function over the
   argument, unit tested), and the text, JSON, and Markdown renderings of
-  one comparison with the two revisions, pure over owned values. The line
-  and the JSON object for one change (`line` and `json`) are in
-  `changes.rs`, where both commands use them.
+  one comparison with the two revisions, pure over owned values. The JSON
+  object for one change (`json`) is in `changes.rs`, where both commands
+  use it, and its line (`line`) in `asbuilt_core::check`, where the docs
+  tree's tooltips use it too.
 - `commands::diff` is the shell: load the config, resolve the range, read
   both texts, `summarize`, render. Text goes on stdout (it is the whole
   output, unlike `check`'s, whose stdout is the patch); an unreadable
@@ -197,15 +198,15 @@ Each has the recommended answer first, which the slices assume.
   `model.c4`, signing and hooks off, the author from the environment), a
   new helper in `tests/common/mod.rs`. Fixture texts are written by
   `emit`, so `read` accepts them.
-- `crates/asbuilt-core/src/compare.rs`, for the drawing, pure like the
+- `crates/asbuilt-core/src/combine.rs`, for the drawing, pure like the
   rest of the core: the combined `Model` from two `Written` models, and
   the mark of each element by id and of each drawn edge from the
   relations it stands for. It joins a group under `[conform]` in
   `asbuilt.toml` in the same change.
-- `svg::inline` takes the marks and adds each node's and edge's class and
-  tooltip; `viewer.css` gains the three states, and `viewer.js` the toggle
-  on a frame whose view carries marks. A view without marks is drawn as
-  the docs tree draws it today.
+- A view's `svg::ViewSource` carries the marks, and `svg::inline` adds
+  each node's and edge's class and tooltip; `viewer.css` gains the three
+  states, and `viewer.js` the toggle on a frame whose view carries marks.
+  A view without marks is drawn as the docs tree draws it today.
 - `asbuilt_core::config` reads `[[docs.diff]]`, and `docs::generate` takes
   the diff views' SVGs and marks and puts each in its section on the
   Curated views page.
@@ -288,7 +289,7 @@ skill.
 All pure, in the core, with unit tests against two `Written` fixtures.
 
 - `each_element_and_relation_is_drawn_once_with_its_change` (roadmap,
-  `compare.rs`): an element only in the earlier model, one only in the
+  `combine.rs`): an element only in the earlier model, one only in the
   later, one changed, and one unchanged are each in the combined model
   once, with that mark, and so are the relations.
 - `an_edge_takes_its_mark_from_the_relations_it_draws` (roadmap,

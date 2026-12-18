@@ -111,17 +111,18 @@ core = ["asbuilt_core"]
 [conform.architecture.externals]
 core = ["pulldown-cmark", "serde", "similar", "thiserror", "toml"]
 
-# Then asbuilt-core's modules: what reads or checks a model at the top,
-# the emitter and what it styles below that, the model and the config
-# under them, and the error type at the bottom.
+# Then asbuilt-core's modules: what surveys, checks, or documents a model
+# at the top, what reads one back and compares two below that, the
+# emitter and what it styles under them, then the model and the config,
+# and the error type at the bottom.
 [[conform.architecture]]
 name = "core"
 within = "asbuilt_core"
-layers = [["front", "drift", "rules", "docs"], "derive", "data", "base"]
+layers = [["front", "rules", "docs"], "drift", "derive", "data", "base"]
 
 [conform.architecture.groups]
 front = ["asbuilt_core.frontend"]
-drift = ["asbuilt_core.check", "asbuilt_core.read"]
+drift = ["asbuilt_core.check", "asbuilt_core.combine", "asbuilt_core.read"]
 rules = ["asbuilt_core.conform"]
 docs = ["asbuilt_core.docs", "asbuilt_core.svg"]
 derive = ["asbuilt_core.emit", "asbuilt_core.externals", "asbuilt_core.theme"]

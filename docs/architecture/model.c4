@@ -82,7 +82,8 @@ model to the pinned LikeC4.'
     }
     changes = component 'changes' {
       description 'How `check` and `diff` name what changed in a model: the count, one
-line per change, and one JSON object per change.'
+line per change (the core\'s [`line`], which the docs tree\'s tooltips
+share), and one JSON object per change.'
       metadata {
         path 'crates/asbuilt/src/changes.rs'
       }
@@ -163,6 +164,16 @@ asbuilt wrote. Line endings are normalized first so a consumer with
         path 'crates/asbuilt-core/src/check.rs'
       }
       link ../../crates/asbuilt-core/src/check.rs
+    }
+    combine = component 'combine' {
+      description 'Two models drawn as one: every element and relation either has,
+rebuilt as a model the emitter writes, each marked by how it changed
+from the earlier to the later, so a view laid out once shows both
+revisions and what changed between them.'
+      metadata {
+        path 'crates/asbuilt-core/src/combine.rs'
+      }
+      link ../../crates/asbuilt-core/src/combine.rs
     }
     config = component 'config' {
       description '`asbuilt.toml`: the release it is written for, the output path, the
@@ -561,7 +572,7 @@ to know that: every other asset path is relative.'
   asbuilt.asbuilt -[constructs]-> asbuilt.commands 'DocsArgs, EXIT_ERROR, Format, check, commands, conform, diff, docs, export_json, render, survey, validate'
   asbuilt.asbuilt -[names]-> asbuilt.diff 'Format'
   asbuilt.asbuilt -[names]-> asbuilt_core.config 'ColorScheme'
-  asbuilt.changes -[names]-> asbuilt_core.check 'Change'
+  asbuilt.changes -[calls]-> asbuilt_core.check 'Change, line'
   asbuilt.commands -[calls]-> asbuilt.changes 'changes, count, lines, report_fields'
   asbuilt.commands -[calls]-> asbuilt.conform 'json, text'
   asbuilt.commands -[calls]-> asbuilt.diff 'Format, compare_models, diff, json, markdown, parse_range, text'
@@ -579,8 +590,8 @@ to know that: every other asset path is relative.'
   asbuilt.commands -[names]-> asbuilt_rust 'RustFrontend'
   asbuilt.conform -[names]-> asbuilt_core.conform 'ArchitectureReport, Breach, Cycle, CycleReport, Evidence, Exception, ExternalViolation, MappingProblem, Report, Rule, Severity, Violation'
   asbuilt.conform -[calls]-> asbuilt_core.model 'DependencyTable, Relation, RelationKind, sanitize_id'
-  asbuilt.diff -[calls]-> asbuilt.changes 'changes, count, line, lines, one_line, report_fields'
-  asbuilt.diff -[calls]-> asbuilt_core.check 'Change, Outcome, changes, check, compare'
+  asbuilt.diff -[calls]-> asbuilt.changes 'changes, count, lines, report_fields'
+  asbuilt.diff -[calls]-> asbuilt_core.check 'Change, Outcome, changes, check, compare, line, one_line'
   asbuilt.diff -[names]-> asbuilt_core.read 'read'
   asbuilt.git -[uses]-> git 'runs'
   asbuilt.likec4 -[names]-> asbuilt_core.config 'LikeC4Config'
@@ -594,6 +605,9 @@ to know that: every other asset path is relative.'
   asbuilt.tests -[calls]-> asbuilt_core.emit 'emit'
   asbuilt.tests -[constructs]-> asbuilt_core.model 'Element, ElementKind, Id, Model, Relation, RelationKind'
   asbuilt_core.check -[calls]-> asbuilt_core.read 'Written, WrittenElement, WrittenRelation, normalize, read'
+  asbuilt_core.combine -[calls]-> asbuilt_core.check 'Change, changes, items, line'
+  asbuilt_core.combine -[constructs]-> asbuilt_core.model 'Element, ElementKind, Model, Relation, RelationKind, SURVEY_KINDS, sanitize_id'
+  asbuilt_core.combine -[constructs]-> asbuilt_core.read 'Written, WrittenElement, WrittenRelation'
   asbuilt_core.config -[constructs]-> asbuilt_core.error 'Error, Result'
   asbuilt_core.conform -[names]-> asbuilt_core.config 'Allow, Architecture, ConformConfig, CycleAllow, Cycles'
   asbuilt_core.conform -[constructs]-> asbuilt_core.error 'Error, LayerProblem, Result'
@@ -613,6 +627,7 @@ to know that: every other asset path is relative.'
   asbuilt_core.frontend -[constructs]-> asbuilt_core.model 'Model'
   asbuilt_core.model -[constructs]-> asbuilt_core.error 'Error, Result'
   asbuilt_core.read -[names]-> asbuilt_core.emit 'HEADER'
+  asbuilt_core.svg -[names]-> asbuilt_core.combine 'Mark, Marks'
   asbuilt_core.tests -[constructs]-> asbuilt_core.config 'Config'
   asbuilt_core.tests -[names]-> asbuilt_core.error 'Error'
   asbuilt_core.theme -[names]-> asbuilt_core.config 'ThemeColor'

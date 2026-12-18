@@ -125,7 +125,7 @@ pub fn markdown(
     }
     let lines: Vec<String> = by_change(changes)
         .into_iter()
-        .map(|change| changes::line(change, noun))
+        .map(|change| check::line(change, noun))
         .collect();
     let budget = LIST_BYTES.min(COMMENT_BYTES.saturating_sub(out.len() + WRAPPING_BYTES));
     let shown = fitting(&lines, budget);
@@ -219,7 +219,7 @@ fn fitting(lines: &[String], budget: usize) -> Vec<&str> {
 
 /// `text` as inline code that no backtick in it can close.
 fn code_span(text: &str) -> String {
-    let text = changes::one_line(text);
+    let text = check::one_line(text);
     let delimiter = "`".repeat(longest_backtick_run(&text) + 1);
     let pad = if text.starts_with('`') || text.ends_with('`') {
         " "
