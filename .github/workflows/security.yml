@@ -25,15 +25,18 @@ jobs:
   # cargo deny (bans, licenses, sources), cargo-lockpatrol's advisory check
   # over every tracked Cargo.lock against deny.toml's one ignore list, and
   # cargo vet. The two site crates are outside the workspace and keep their
-  # own lockfiles, so deny checks each separately (unlocked; the lockfile
-  # hook and `Excluded crates compile` hold those locks to their manifests).
-  # vet covers the workspace only. `advisory-monitor.yml` runs the same
-  # advisory check daily, to catch advisories published between pushes.
+  # own lockfiles, so deny checks each separately. `locked: all` fails a
+  # site lockfile behind its manifest in the advisory check rather than
+  # re-resolving it, as the lockfile hook and `Excluded crates compile` do;
+  # the deny runs after it stay unlocked. vet covers the workspace only.
+  # `advisory-monitor.yml` runs the same advisory check daily, to catch
+  # advisories published between pushes.
   # release.yml's gate and scripts/deny-all-manifests.sh (the hook) name the
   # same two crates; a new excluded tree goes in all three.
   supply-chain:
-    uses: padamson/rust-ci-workflows/.github/workflows/supply-chain.yml@07d9be408f21f565a66488d6931b1a39b3f872e0 # v0.2.0
+    uses: padamson/rust-ci-workflows/.github/workflows/supply-chain.yml@24a2aca927ababce852738a1264d41c685d1e876 # v0.3.0
     with:
+      locked: all
       deny-manifests: |
         crates/site
         crates/site-e2e
@@ -43,7 +46,7 @@ jobs:
   # the last released version, so on 0.x a deliberate break turns it red
   # until the release that bumps the version.
   semver-preview:
-    uses: padamson/rust-ci-workflows/.github/workflows/semver-preview.yml@07d9be408f21f565a66488d6931b1a39b3f872e0 # v0.2.0
+    uses: padamson/rust-ci-workflows/.github/workflows/semver-preview.yml@24a2aca927ababce852738a1264d41c685d1e876 # v0.3.0
 
   # The per-diff run on push and pull request, the full sweep on dispatch.
   # The full sweep outgrows a job's timeout, so the schedule skips it. CI
@@ -52,4 +55,4 @@ jobs:
   # `semver-preview`'s, which builds the crates too.
   mutation:
     if: github.event_name != 'schedule'
-    uses: padamson/rust-ci-workflows/.github/workflows/mutation.yml@07d9be408f21f565a66488d6931b1a39b3f872e0 # v0.2.0
+    uses: padamson/rust-ci-workflows/.github/workflows/mutation.yml@24a2aca927ababce852738a1264d41c685d1e876 # v0.3.0

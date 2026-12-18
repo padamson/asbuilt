@@ -79,14 +79,15 @@ updates:
         exclude-patterns:
           - "actions/create-github-app-token"
 
-  # cargo-lockpatrol's hook rev in .pre-commit-config.yaml. Its action pin
-  # moves in the actions PR above and its hook rev in this one, so the
-  # commit hook and the CI gate can sit a release apart until both have
-  # merged. CI runs on these PRs but never runs the hooks, so a bad bump
-  # shows up at the next local commit. `allow` keeps the other hook repos
-  # (pre-commit-hooks) to hand bumps: their new code would auto-merge
-  # unreviewed and run outside the sandbox at the next commit. Only
-  # default-days, as for github-actions.
+  # cargo-lockpatrol's hook rev in .pre-commit-config.yaml. The monitor's
+  # action pin moves in the actions PR above and the hook rev in this one,
+  # so the two can sit a release apart until both have merged. The CI gate
+  # runs the lockpatrol pinned inside rust-ci-workflows' supply-chain.yml,
+  # which moves only when that workflow's pin does. CI runs on these PRs
+  # but never runs the hooks, so a bad bump shows up at the next local
+  # commit. `allow` keeps the other hook repos (pre-commit-hooks) to hand
+  # bumps: their new code would auto-merge unreviewed and run outside the
+  # sandbox at the next commit. Only default-days, as for github-actions.
   - package-ecosystem: "pre-commit"
     directory: "/"
     schedule:

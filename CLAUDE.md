@@ -63,11 +63,11 @@ them. What covers them instead:
   with that file, telling a finding from a broken tool. The hooks run
   both with `--locked`, so a lock behind its manifest fails rather than
   being rewritten. CI's `supply-chain` job (the shared `supply-chain.yml`,
-  its `deny-manifests` naming both crates) holds only the root lock to its
-  manifest: it re-resolves a site lock that has fallen behind, for the
-  advisory check and the site crates' deny checks alike. The lockfile hook
-  and the `--locked` compile check in `Excluded crates compile`, a
-  required check, fail that lock first. The advisory monitor runs
+  its `deny-manifests` naming both crates) runs the advisory check with
+  `locked: all`, so a site lock behind its manifest fails it, as it fails
+  the lockfile hook and the `--locked` compile check in `Excluded crates
+  compile`, a required check. Its deny checks of the site crates run
+  after it, unlocked. The advisory monitor runs
   cargo-lockpatrol's action, which keeps the tracking issue; triage goes
   in the issue's comments, since each run rewrites its body. The three
   unmaintained-crate advisories the site's wasm and build-script tree
@@ -96,7 +96,7 @@ cargo test --doc --workspace
 cargo clippy --all-targets --all-features -- -D warnings
 cargo fmt --all
 cargo deny check bans licenses sources  # advisories belong to cargo-lockpatrol (next line); a plain `check` fails on the site-only ignores
-prek run cargo-lockpatrol --all-files  # advisories in every tracked Cargo.lock, each locked, as the monitor checks them
+prek run cargo-lockpatrol --all-files  # advisories in every tracked Cargo.lock, each locked, as CI and the monitor check them
 cargo vet                # supply chain review
 ```
 
