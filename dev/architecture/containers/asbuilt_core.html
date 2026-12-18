@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="asbuilt docs 0.4.0 (ab25dd1)">
+<meta name="generator" content="asbuilt docs 0.4.0 (6f72363)">
 <title>asbuilt · Architecture · asbuilt-core</title>
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="../theme.css">
@@ -18,32 +18,15 @@
 <h1>asbuilt-core</h1>
 <p class="meta">library crate · <a href="https://github.com/padamson/asbuilt/blob/main/crates/asbuilt-core"><code>crates/asbuilt-core</code></a></p>
 <p>The language-agnostic core of asbuilt.</p>
-<figure class="view" data-viewer><div class="viewer-bar" hidden><span class="viewer-scale"></span><button type="button" data-viewer-zoom="out" aria-label="Zoom out" title="Zoom out (−)">−</button><button type="button" data-viewer-zoom="in" aria-label="Zoom in" title="Zoom in (+)">+</button><button type="button" data-viewer-mode="fit" aria-pressed="false">Fit</button><button type="button" data-viewer-mode="one" aria-pressed="false">1:1</button><button type="button" data-viewer-wide aria-pressed="false">Wide</button><button type="button" data-viewer-legend aria-pressed="true">Legend</button><button type="button" data-viewer-full>Fullscreen</button><span class="viewer-hint"></span></div><script type="application/json" class="viewer-edges">{"asbuilt_core.check->asbuilt_core.read":[{"source":"asbuilt_core.check","source_href":"../containers/asbuilt_core.html#asbuilt_core.check","target":"asbuilt_core.read","target_href":"../containers/asbuilt_core.html#asbuilt_core.read","kind":"calls","items":["Written","WrittenElement","WrittenRelation","normalize","read"],"technology":null}],"asbuilt_core.conform->asbuilt_core.config":[{"source":"asbuilt_core.conform","source_href":"../containers/asbuilt_core.html#asbuilt_core.conform","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["Allow","Architecture","ConformConfig","CycleAllow","Cycles"],"technology":null}],"asbuilt_core.conform->asbuilt_core.model":[{"source":"asbuilt_core.conform","source_href":"../containers/asbuilt_core.html#asbuilt_core.conform","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"calls","items":["Dependency","DependencyTable","Element","ElementKind","Id","Model","Relation","RelationKind","is_lineal","sanitize_segment"],"technology":null}],"asbuilt_core.conform->asbuilt_core.error":[{"source":"asbuilt_core.conform","source_href":"../containers/asbuilt_core.html#asbuilt_core.conform","target":"asbuilt_core.error","target_href":"../containers/asbuilt_core.html#asbuilt_core.error","kind":"constructs","items":["Error","LayerProblem","Result"],"technology":null}],"asbuilt_core.docs->asbuilt_core.svg":[{"source":"asbuilt_core.docs","source_href":"../containers/asbuilt_core.html#asbuilt_core.docs","target":"asbuilt_core.svg","target_href":"../containers/asbuilt_core.html#asbuilt_core.svg","kind":"constructs","items":["Inlined","Node","ViewSource","escape","inline","svg"],"technology":null}],"asbuilt_core.docs->asbuilt_core.theme":[{"source":"asbuilt_core.docs","source_href":"../containers/asbuilt_core.html#asbuilt_core.docs","target":"asbuilt_core.theme","target_href":"../containers/asbuilt_core.html#asbuilt_core.theme","kind":"calls","items":["stylesheet","theme"],"technology":null}],"asbuilt_core.docs->asbuilt_core.emit":[{"source":"asbuilt_core.docs","source_href":"../containers/asbuilt_core.html#asbuilt_core.docs","target":"asbuilt_core.emit","target_href":"../containers/asbuilt_core.html#asbuilt_core.emit","kind":"calls","items":["children_of","link_encode","view_ids"],"technology":null}],"asbuilt_core.docs->asbuilt_core.config":[{"source":"asbuilt_core.docs","source_href":"../containers/asbuilt_core.html#asbuilt_core.docs","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["ColorScheme","ThemeColor"],"technology":null}],"asbuilt_core.docs->asbuilt_core.model":[{"source":"asbuilt_core.docs","source_href":"../containers/asbuilt_core.html#asbuilt_core.docs","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"calls","items":["Element","ElementKind","Id","Model","Relation","RelationKind","SURVEY_KINDS","dotted","sanitize_id"],"technology":null}],"asbuilt_core.frontend->asbuilt_core.externals":[{"source":"asbuilt_core.frontend","source_href":"../containers/asbuilt_core.html#asbuilt_core.frontend","target":"asbuilt_core.externals","target_href":"../containers/asbuilt_core.html#asbuilt_core.externals","kind":"calls","items":["apply","externals"],"technology":null}],"asbuilt_core.frontend->asbuilt_core.config":[{"source":"asbuilt_core.frontend","source_href":"../containers/asbuilt_core.html#asbuilt_core.frontend","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["Config"],"technology":null}],"asbuilt_core.frontend->asbuilt_core.model":[{"source":"asbuilt_core.frontend","source_href":"../containers/asbuilt_core.html#asbuilt_core.frontend","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"constructs","items":["Model"],"technology":null}],"asbuilt_core.frontend->asbuilt_core.error":[{"source":"asbuilt_core.frontend","source_href":"../containers/asbuilt_core.html#asbuilt_core.frontend","target":"asbuilt_core.error","target_href":"../containers/asbuilt_core.html#asbuilt_core.error","kind":"constructs","items":["Error","Result"],"technology":null}],"asbuilt_core.tests->asbuilt_core.config":[{"source":"asbuilt_core.tests","source_href":"../containers/asbuilt_core.html#asbuilt_core.tests","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"constructs","items":["Config"],"technology":null}],"asbuilt_core.tests->asbuilt_core.error":[{"source":"asbuilt_core.tests","source_href":"../containers/asbuilt_core.html#asbuilt_core.tests","target":"asbuilt_core.error","target_href":"../containers/asbuilt_core.html#asbuilt_core.error","kind":"names","items":["Error"],"technology":null}],"asbuilt_core.read->asbuilt_core.emit":[{"source":"asbuilt_core.read","source_href":"../containers/asbuilt_core.html#asbuilt_core.read","target":"asbuilt_core.emit","target_href":"../containers/asbuilt_core.html#asbuilt_core.emit","kind":"names","items":["HEADER"],"technology":null}],"asbuilt_core.theme->asbuilt_core.config":[{"source":"asbuilt_core.theme","source_href":"../containers/asbuilt_core.html#asbuilt_core.theme","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["ThemeColor"],"technology":null}],"asbuilt_core.externals->asbuilt_core.config":[{"source":"asbuilt_core.externals","source_href":"../containers/asbuilt_core.html#asbuilt_core.externals","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["Config"],"technology":null}],"asbuilt_core.externals->asbuilt_core.model":[{"source":"asbuilt_core.externals","source_href":"../containers/asbuilt_core.html#asbuilt_core.externals","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"constructs","items":["Element","ElementKind","Id","Model","Relation","RelationKind","SURVEY_KINDS","dotted","sanitize_id","sanitize_segment"],"technology":null}],"asbuilt_core.externals->asbuilt_core.error":[{"source":"asbuilt_core.externals","source_href":"../containers/asbuilt_core.html#asbuilt_core.externals","target":"asbuilt_core.error","target_href":"../containers/asbuilt_core.html#asbuilt_core.error","kind":"constructs","items":["Error","Result"],"technology":null}],"asbuilt_core.emit->asbuilt_core.model":[{"source":"asbuilt_core.emit","source_href":"../containers/asbuilt_core.html#asbuilt_core.emit","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"calls","items":["Element","Id","Model","RelationKind","sanitize_id","sanitize_segment"],"technology":null}],"asbuilt_core.config->asbuilt_core.error":[{"source":"asbuilt_core.config","source_href":"../containers/asbuilt_core.html#asbuilt_core.config","target":"asbuilt_core.error","target_href":"../containers/asbuilt_core.html#asbuilt_core.error","kind":"constructs","items":["Error","Result"],"technology":null}],"asbuilt_core.model->asbuilt_core.error":[{"source":"asbuilt_core.model","source_href":"../containers/asbuilt_core.html#asbuilt_core.model","target":"asbuilt_core.error","target_href":"../containers/asbuilt_core.html#asbuilt_core.error","kind":"constructs","items":["Error","Result"],"technology":null}],"asbuilt->asbuilt_core.check":[{"source":"asbuilt.changes","source_href":"../containers/asbuilt.html#asbuilt.changes","target":"asbuilt_core.check","target_href":"../containers/asbuilt_core.html#asbuilt_core.check","kind":"names","items":["Change"],"technology":null},{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.check","target_href":"../containers/asbuilt_core.html#asbuilt_core.check","kind":"calls","items":["Change","Outcome","compare","summarize"],"technology":null},{"source":"asbuilt.diff","source_href":"../containers/asbuilt.html#asbuilt.diff","target":"asbuilt_core.check","target_href":"../containers/asbuilt_core.html#asbuilt_core.check","kind":"calls","items":["Change","Outcome","changes","check","compare"],"technology":null}],"asbuilt->asbuilt_core.conform":[{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.conform","target_href":"../containers/asbuilt_core.html#asbuilt_core.conform","kind":"calls","items":["conform"],"technology":null},{"source":"asbuilt.conform","source_href":"../containers/asbuilt.html#asbuilt.conform","target":"asbuilt_core.conform","target_href":"../containers/asbuilt_core.html#asbuilt_core.conform","kind":"names","items":["ArchitectureReport","Breach","Cycle","CycleReport","Evidence","Exception","ExternalViolation","MappingProblem","Report","Rule","Severity","Violation"],"technology":null}],"asbuilt->asbuilt_core.docs":[{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.docs","target_href":"../containers/asbuilt_core.html#asbuilt_core.docs","kind":"constructs","items":["DocsOptions","GENERATOR_META_PREFIX","generate"],"technology":null}],"asbuilt->asbuilt_core.frontend":[{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.frontend","target_href":"../containers/asbuilt_core.html#asbuilt_core.frontend","kind":"calls","items":["Frontend","survey"],"technology":null}],"asbuilt->asbuilt_core.read":[{"source":"asbuilt.diff","source_href":"../containers/asbuilt.html#asbuilt.diff","target":"asbuilt_core.read","target_href":"../containers/asbuilt_core.html#asbuilt_core.read","kind":"names","items":["read"],"technology":null}],"asbuilt->asbuilt_core.svg":[{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.svg","target_href":"../containers/asbuilt_core.html#asbuilt_core.svg","kind":"constructs","items":["ViewSource"],"technology":null},{"source":"asbuilt.likec4","source_href":"../containers/asbuilt.html#asbuilt.likec4","target":"asbuilt_core.svg","target_href":"../containers/asbuilt_core.html#asbuilt_core.svg","kind":"names","items":["DrawnRelations","Ends"],"technology":null}],"asbuilt->asbuilt_core.emit":[{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.emit","target_href":"../containers/asbuilt_core.html#asbuilt_core.emit","kind":"calls","items":["emit"],"technology":null},{"source":"asbuilt.tests","source_href":"../containers/asbuilt.html#asbuilt.tests","target":"asbuilt_core.emit","target_href":"../containers/asbuilt_core.html#asbuilt_core.emit","kind":"calls","items":["emit"],"technology":null}],"asbuilt->asbuilt_core.config":[{"source":"asbuilt.asbuilt","source_href":"../containers/asbuilt.html#asbuilt.asbuilt","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["ColorScheme"],"technology":null},{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"calls","items":["ColorScheme","Config","Cycles","FILE_NAME"],"technology":null},{"source":"asbuilt.likec4","source_href":"../containers/asbuilt.html#asbuilt.likec4","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["LikeC4Config"],"technology":null},{"source":"asbuilt.tests","source_href":"../containers/asbuilt.html#asbuilt.tests","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"calls","items":["Config"],"technology":null}],"asbuilt->asbuilt_core.model":[{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"names","items":["Model","SURVEY_KINDS"],"technology":null},{"source":"asbuilt.conform","source_href":"../containers/asbuilt.html#asbuilt.conform","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"calls","items":["DependencyTable","Relation","RelationKind","sanitize_id"],"technology":null},{"source":"asbuilt.tests","source_href":"../containers/asbuilt.html#asbuilt.tests","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"constructs","items":["Element","ElementKind","Id","Model","Relation","RelationKind"],"technology":null}],"asbuilt->asbuilt_core.error":[{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.error","target_href":"../containers/asbuilt_core.html#asbuilt_core.error","kind":"names","items":["Error"],"technology":null}],"asbuilt_rust->asbuilt_core.frontend":[{"source":"asbuilt_rust","source_href":"../containers/asbuilt_rust.html","target":"asbuilt_core.frontend","target_href":"../containers/asbuilt_core.html#asbuilt_core.frontend","kind":"implements","items":["Frontend"],"technology":null},{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_core.frontend","target_href":"../containers/asbuilt_core.html#asbuilt_core.frontend","kind":"calls","items":["survey"],"technology":null}],"asbuilt_rust->asbuilt_core.read":[{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_core.read","target_href":"../containers/asbuilt_core.html#asbuilt_core.read","kind":"calls","items":["read"],"technology":null}],"asbuilt_rust->asbuilt_core.emit":[{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_core.emit","target_href":"../containers/asbuilt_core.html#asbuilt_core.emit","kind":"calls","items":["emit"],"technology":null}],"asbuilt_rust->asbuilt_core.config":[{"source":"asbuilt_rust","source_href":"../containers/asbuilt_rust.html","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["Config"],"technology":null},{"source":"asbuilt_rust.config","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.config","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["Config"],"technology":null},{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"calls","items":["Config"],"technology":null}],"asbuilt_rust->asbuilt_core.model":[{"source":"asbuilt_rust","source_href":"../containers/asbuilt_rust.html","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"constructs","items":["Dependency","DependencyTable","Element","ElementKind","Id","Model"],"technology":null},{"source":"asbuilt_rust.aggregate","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.aggregate","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"constructs","items":["Id","Relation","RelationKind","is_lineal"],"technology":null},{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"calls","items":["Dependency","DependencyTable","Element","ElementKind","Model","Relation","RelationKind","sanitize_id"],"technology":null},{"source":"asbuilt_rust.visit","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.visit","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"names","items":["RelationKind"],"technology":null}],"asbuilt_rust->asbuilt_core.error":[{"source":"asbuilt_rust","source_href":"../containers/asbuilt_rust.html","target":"asbuilt_core.error","target_href":"../containers/asbuilt_core.html#asbuilt_core.error","kind":"constructs","items":["Error","Result"],"technology":null},{"source":"asbuilt_rust.config","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.config","target":"asbuilt_core.error","target_href":"../containers/asbuilt_core.html#asbuilt_core.error","kind":"names","items":["Result"],"technology":null}]}</script><div class="viewer-frame" role="group" aria-label="asbuilt-core: diagram"><svg viewBox="0.00 0.00 5636.00 2045.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="c4" data-view="view_asbuilt_core" role="img" aria-label="asbuilt-core">
-<g id="view_asbuilt_core-graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.05 2030.25)">
+<figure class="view" data-viewer><div class="viewer-bar" hidden><span class="viewer-scale"></span><button type="button" data-viewer-zoom="out" aria-label="Zoom out" title="Zoom out (−)">−</button><button type="button" data-viewer-zoom="in" aria-label="Zoom in" title="Zoom in (+)">+</button><button type="button" data-viewer-mode="fit" aria-pressed="false">Fit</button><button type="button" data-viewer-mode="one" aria-pressed="false">1:1</button><button type="button" data-viewer-wide aria-pressed="false">Wide</button><button type="button" data-viewer-legend aria-pressed="true">Legend</button><button type="button" data-viewer-full>Fullscreen</button><span class="viewer-hint"></span></div><script type="application/json" class="viewer-edges">{"asbuilt_core.conform->asbuilt_core.config":[{"source":"asbuilt_core.conform","source_href":"../containers/asbuilt_core.html#asbuilt_core.conform","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["Allow","Architecture","ConformConfig","CycleAllow","Cycles"],"technology":null}],"asbuilt_core.conform->asbuilt_core.model":[{"source":"asbuilt_core.conform","source_href":"../containers/asbuilt_core.html#asbuilt_core.conform","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"calls","items":["Dependency","DependencyTable","Element","ElementKind","Id","Model","Relation","RelationKind","is_lineal","sanitize_segment"],"technology":null}],"asbuilt_core.conform->asbuilt_core.error":[{"source":"asbuilt_core.conform","source_href":"../containers/asbuilt_core.html#asbuilt_core.conform","target":"asbuilt_core.error","target_href":"../containers/asbuilt_core.html#asbuilt_core.error","kind":"constructs","items":["Error","LayerProblem","Result"],"technology":null}],"asbuilt_core.docs->asbuilt_core.svg":[{"source":"asbuilt_core.docs","source_href":"../containers/asbuilt_core.html#asbuilt_core.docs","target":"asbuilt_core.svg","target_href":"../containers/asbuilt_core.html#asbuilt_core.svg","kind":"constructs","items":["Inlined","Node","ViewSource","escape","inline","svg"],"technology":null}],"asbuilt_core.docs->asbuilt_core.theme":[{"source":"asbuilt_core.docs","source_href":"../containers/asbuilt_core.html#asbuilt_core.docs","target":"asbuilt_core.theme","target_href":"../containers/asbuilt_core.html#asbuilt_core.theme","kind":"calls","items":["stylesheet","theme"],"technology":null}],"asbuilt_core.docs->asbuilt_core.config":[{"source":"asbuilt_core.docs","source_href":"../containers/asbuilt_core.html#asbuilt_core.docs","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["ColorScheme","ThemeColor"],"technology":null}],"asbuilt_core.docs->asbuilt_core.emit":[{"source":"asbuilt_core.docs","source_href":"../containers/asbuilt_core.html#asbuilt_core.docs","target":"asbuilt_core.emit","target_href":"../containers/asbuilt_core.html#asbuilt_core.emit","kind":"calls","items":["children_of","link_encode","view_ids"],"technology":null}],"asbuilt_core.docs->asbuilt_core.model":[{"source":"asbuilt_core.docs","source_href":"../containers/asbuilt_core.html#asbuilt_core.docs","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"calls","items":["Element","ElementKind","Id","Model","Relation","RelationKind","SURVEY_KINDS","dotted","sanitize_id"],"technology":null}],"asbuilt_core.frontend->asbuilt_core.externals":[{"source":"asbuilt_core.frontend","source_href":"../containers/asbuilt_core.html#asbuilt_core.frontend","target":"asbuilt_core.externals","target_href":"../containers/asbuilt_core.html#asbuilt_core.externals","kind":"calls","items":["apply","externals"],"technology":null}],"asbuilt_core.frontend->asbuilt_core.config":[{"source":"asbuilt_core.frontend","source_href":"../containers/asbuilt_core.html#asbuilt_core.frontend","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["Config"],"technology":null}],"asbuilt_core.frontend->asbuilt_core.model":[{"source":"asbuilt_core.frontend","source_href":"../containers/asbuilt_core.html#asbuilt_core.frontend","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"constructs","items":["Model"],"technology":null}],"asbuilt_core.frontend->asbuilt_core.error":[{"source":"asbuilt_core.frontend","source_href":"../containers/asbuilt_core.html#asbuilt_core.frontend","target":"asbuilt_core.error","target_href":"../containers/asbuilt_core.html#asbuilt_core.error","kind":"constructs","items":["Error","Result"],"technology":null}],"asbuilt_core.tests->asbuilt_core.config":[{"source":"asbuilt_core.tests","source_href":"../containers/asbuilt_core.html#asbuilt_core.tests","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"constructs","items":["Config"],"technology":null}],"asbuilt_core.tests->asbuilt_core.error":[{"source":"asbuilt_core.tests","source_href":"../containers/asbuilt_core.html#asbuilt_core.tests","target":"asbuilt_core.error","target_href":"../containers/asbuilt_core.html#asbuilt_core.error","kind":"names","items":["Error"],"technology":null}],"asbuilt_core.svg->asbuilt_core.combine":[{"source":"asbuilt_core.svg","source_href":"../containers/asbuilt_core.html#asbuilt_core.svg","target":"asbuilt_core.combine","target_href":"../containers/asbuilt_core.html#asbuilt_core.combine","kind":"names","items":["Mark","Marks"],"technology":null}],"asbuilt_core.theme->asbuilt_core.config":[{"source":"asbuilt_core.theme","source_href":"../containers/asbuilt_core.html#asbuilt_core.theme","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["ThemeColor"],"technology":null}],"asbuilt_core.externals->asbuilt_core.config":[{"source":"asbuilt_core.externals","source_href":"../containers/asbuilt_core.html#asbuilt_core.externals","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["Config"],"technology":null}],"asbuilt_core.externals->asbuilt_core.model":[{"source":"asbuilt_core.externals","source_href":"../containers/asbuilt_core.html#asbuilt_core.externals","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"constructs","items":["Element","ElementKind","Id","Model","Relation","RelationKind","SURVEY_KINDS","dotted","sanitize_id","sanitize_segment"],"technology":null}],"asbuilt_core.externals->asbuilt_core.error":[{"source":"asbuilt_core.externals","source_href":"../containers/asbuilt_core.html#asbuilt_core.externals","target":"asbuilt_core.error","target_href":"../containers/asbuilt_core.html#asbuilt_core.error","kind":"constructs","items":["Error","Result"],"technology":null}],"asbuilt_core.combine->asbuilt_core.check":[{"source":"asbuilt_core.combine","source_href":"../containers/asbuilt_core.html#asbuilt_core.combine","target":"asbuilt_core.check","target_href":"../containers/asbuilt_core.html#asbuilt_core.check","kind":"calls","items":["Change","changes","items","line"],"technology":null}],"asbuilt_core.combine->asbuilt_core.read":[{"source":"asbuilt_core.combine","source_href":"../containers/asbuilt_core.html#asbuilt_core.combine","target":"asbuilt_core.read","target_href":"../containers/asbuilt_core.html#asbuilt_core.read","kind":"constructs","items":["Written","WrittenElement","WrittenRelation"],"technology":null}],"asbuilt_core.combine->asbuilt_core.model":[{"source":"asbuilt_core.combine","source_href":"../containers/asbuilt_core.html#asbuilt_core.combine","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"constructs","items":["Element","ElementKind","Model","Relation","RelationKind","SURVEY_KINDS","sanitize_id"],"technology":null}],"asbuilt_core.config->asbuilt_core.error":[{"source":"asbuilt_core.config","source_href":"../containers/asbuilt_core.html#asbuilt_core.config","target":"asbuilt_core.error","target_href":"../containers/asbuilt_core.html#asbuilt_core.error","kind":"constructs","items":["Error","Result"],"technology":null}],"asbuilt_core.check->asbuilt_core.read":[{"source":"asbuilt_core.check","source_href":"../containers/asbuilt_core.html#asbuilt_core.check","target":"asbuilt_core.read","target_href":"../containers/asbuilt_core.html#asbuilt_core.read","kind":"calls","items":["Written","WrittenElement","WrittenRelation","normalize","read"],"technology":null}],"asbuilt_core.read->asbuilt_core.emit":[{"source":"asbuilt_core.read","source_href":"../containers/asbuilt_core.html#asbuilt_core.read","target":"asbuilt_core.emit","target_href":"../containers/asbuilt_core.html#asbuilt_core.emit","kind":"names","items":["HEADER"],"technology":null}],"asbuilt_core.emit->asbuilt_core.model":[{"source":"asbuilt_core.emit","source_href":"../containers/asbuilt_core.html#asbuilt_core.emit","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"calls","items":["Element","Id","Model","RelationKind","sanitize_id","sanitize_segment"],"technology":null}],"asbuilt_core.model->asbuilt_core.error":[{"source":"asbuilt_core.model","source_href":"../containers/asbuilt_core.html#asbuilt_core.model","target":"asbuilt_core.error","target_href":"../containers/asbuilt_core.html#asbuilt_core.error","kind":"constructs","items":["Error","Result"],"technology":null}],"asbuilt->asbuilt_core.conform":[{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.conform","target_href":"../containers/asbuilt_core.html#asbuilt_core.conform","kind":"calls","items":["conform"],"technology":null},{"source":"asbuilt.conform","source_href":"../containers/asbuilt.html#asbuilt.conform","target":"asbuilt_core.conform","target_href":"../containers/asbuilt_core.html#asbuilt_core.conform","kind":"names","items":["ArchitectureReport","Breach","Cycle","CycleReport","Evidence","Exception","ExternalViolation","MappingProblem","Report","Rule","Severity","Violation"],"technology":null}],"asbuilt->asbuilt_core.docs":[{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.docs","target_href":"../containers/asbuilt_core.html#asbuilt_core.docs","kind":"constructs","items":["DocsOptions","GENERATOR_META_PREFIX","generate"],"technology":null}],"asbuilt->asbuilt_core.frontend":[{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.frontend","target_href":"../containers/asbuilt_core.html#asbuilt_core.frontend","kind":"calls","items":["Frontend","survey"],"technology":null}],"asbuilt->asbuilt_core.svg":[{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.svg","target_href":"../containers/asbuilt_core.html#asbuilt_core.svg","kind":"constructs","items":["ViewSource"],"technology":null},{"source":"asbuilt.likec4","source_href":"../containers/asbuilt.html#asbuilt.likec4","target":"asbuilt_core.svg","target_href":"../containers/asbuilt_core.html#asbuilt_core.svg","kind":"names","items":["DrawnRelations","Ends"],"technology":null}],"asbuilt->asbuilt_core.config":[{"source":"asbuilt.asbuilt","source_href":"../containers/asbuilt.html#asbuilt.asbuilt","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["ColorScheme"],"technology":null},{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"calls","items":["ColorScheme","Config","Cycles","FILE_NAME"],"technology":null},{"source":"asbuilt.likec4","source_href":"../containers/asbuilt.html#asbuilt.likec4","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["LikeC4Config"],"technology":null},{"source":"asbuilt.tests","source_href":"../containers/asbuilt.html#asbuilt.tests","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"calls","items":["Config"],"technology":null}],"asbuilt->asbuilt_core.check":[{"source":"asbuilt.changes","source_href":"../containers/asbuilt.html#asbuilt.changes","target":"asbuilt_core.check","target_href":"../containers/asbuilt_core.html#asbuilt_core.check","kind":"calls","items":["Change","line"],"technology":null},{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.check","target_href":"../containers/asbuilt_core.html#asbuilt_core.check","kind":"calls","items":["Change","Outcome","compare","summarize"],"technology":null},{"source":"asbuilt.diff","source_href":"../containers/asbuilt.html#asbuilt.diff","target":"asbuilt_core.check","target_href":"../containers/asbuilt_core.html#asbuilt_core.check","kind":"calls","items":["Change","Outcome","changes","check","compare","line","one_line"],"technology":null}],"asbuilt->asbuilt_core.read":[{"source":"asbuilt.diff","source_href":"../containers/asbuilt.html#asbuilt.diff","target":"asbuilt_core.read","target_href":"../containers/asbuilt_core.html#asbuilt_core.read","kind":"names","items":["read"],"technology":null}],"asbuilt->asbuilt_core.emit":[{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.emit","target_href":"../containers/asbuilt_core.html#asbuilt_core.emit","kind":"calls","items":["emit"],"technology":null},{"source":"asbuilt.tests","source_href":"../containers/asbuilt.html#asbuilt.tests","target":"asbuilt_core.emit","target_href":"../containers/asbuilt_core.html#asbuilt_core.emit","kind":"calls","items":["emit"],"technology":null}],"asbuilt->asbuilt_core.model":[{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"names","items":["Model","SURVEY_KINDS"],"technology":null},{"source":"asbuilt.conform","source_href":"../containers/asbuilt.html#asbuilt.conform","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"calls","items":["DependencyTable","Relation","RelationKind","sanitize_id"],"technology":null},{"source":"asbuilt.tests","source_href":"../containers/asbuilt.html#asbuilt.tests","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"constructs","items":["Element","ElementKind","Id","Model","Relation","RelationKind"],"technology":null}],"asbuilt->asbuilt_core.error":[{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.error","target_href":"../containers/asbuilt_core.html#asbuilt_core.error","kind":"names","items":["Error"],"technology":null}],"asbuilt_rust->asbuilt_core.frontend":[{"source":"asbuilt_rust","source_href":"../containers/asbuilt_rust.html","target":"asbuilt_core.frontend","target_href":"../containers/asbuilt_core.html#asbuilt_core.frontend","kind":"implements","items":["Frontend"],"technology":null},{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_core.frontend","target_href":"../containers/asbuilt_core.html#asbuilt_core.frontend","kind":"calls","items":["survey"],"technology":null}],"asbuilt_rust->asbuilt_core.config":[{"source":"asbuilt_rust","source_href":"../containers/asbuilt_rust.html","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["Config"],"technology":null},{"source":"asbuilt_rust.config","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.config","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["Config"],"technology":null},{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"calls","items":["Config"],"technology":null}],"asbuilt_rust->asbuilt_core.read":[{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_core.read","target_href":"../containers/asbuilt_core.html#asbuilt_core.read","kind":"calls","items":["read"],"technology":null}],"asbuilt_rust->asbuilt_core.emit":[{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_core.emit","target_href":"../containers/asbuilt_core.html#asbuilt_core.emit","kind":"calls","items":["emit"],"technology":null}],"asbuilt_rust->asbuilt_core.model":[{"source":"asbuilt_rust","source_href":"../containers/asbuilt_rust.html","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"constructs","items":["Dependency","DependencyTable","Element","ElementKind","Id","Model"],"technology":null},{"source":"asbuilt_rust.aggregate","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.aggregate","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"constructs","items":["Id","Relation","RelationKind","is_lineal"],"technology":null},{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"calls","items":["Dependency","DependencyTable","Element","ElementKind","Model","Relation","RelationKind","sanitize_id"],"technology":null},{"source":"asbuilt_rust.visit","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.visit","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"names","items":["RelationKind"],"technology":null}],"asbuilt_rust->asbuilt_core.error":[{"source":"asbuilt_rust","source_href":"../containers/asbuilt_rust.html","target":"asbuilt_core.error","target_href":"../containers/asbuilt_core.html#asbuilt_core.error","kind":"constructs","items":["Error","Result"],"technology":null},{"source":"asbuilt_rust.config","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.config","target":"asbuilt_core.error","target_href":"../containers/asbuilt_core.html#asbuilt_core.error","kind":"names","items":["Result"],"technology":null}]}</script><div class="viewer-frame" role="group" aria-label="asbuilt-core: diagram"><svg viewBox="0.00 0.00 6767.00 3003.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="c4" data-view="view_asbuilt_core" role="img" aria-label="asbuilt-core">
+<g id="view_asbuilt_core-graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.05 2988.25)">
 <g id="view_asbuilt_core-clust1" class="cluster c4-k-container">
 
-<polygon fill="#722f24" stroke="#57130f" points="713,-8 713,-1708.2 4044,-1708.2 4044,-8 713,-8"/>
-<text xml:space="preserve" text-anchor="start" x="721" y="-1695.3" font-family="Arial" font-weight="bold" font-size="11.00" fill="#ffffe5" fill-opacity="0.701961">ASBUILT&#45;CORE</text>
+<polygon fill="#722f24" stroke="#57130f" points="1017,-8 1017,-2666.2 5110,-2666.2 5110,-8 1017,-8"/>
+<text xml:space="preserve" text-anchor="start" x="1025" y="-2653.3" font-family="Arial" font-weight="bold" font-size="11.00" fill="#ffffe5" fill-opacity="0.701961">ASBUILT&#45;CORE</text>
 </g>
 
-<a href="../containers/asbuilt_core.html#asbuilt_core.check"><g id="view_asbuilt_core-node1" class="node c4-k-component">
-<title>asbuilt_core.check
-
-The drift check: the committed model against a fresh survey, as a
-unified diff when they differ, and as the changes behind it (an
-element added, a relation&#39;s items) when the committed model is one
-asbuilt wrote. Line endings are normalized first so a consumer with
-`autocrlf` gets a clean check.</title>
-<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="3711.02,-1647 3390.98,-1647 3390.98,-1467 3711.02,-1467 3711.02,-1647"/>
-<text xml:space="preserve" text-anchor="start" x="3524.88" y="-1596" font-family="Arial" font-size="20.00" fill="#5b5b5b">check</text>
-<text xml:space="preserve" text-anchor="start" x="3428.03" y="-1573" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The drift check: the committed model</text>
-<text xml:space="preserve" text-anchor="start" x="3459.29" y="-1555" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">against a fresh survey, as a</text>
-<text xml:space="preserve" text-anchor="start" x="3422.58" y="-1537" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">unified diff when they differ, and as the</text>
-<text xml:space="preserve" text-anchor="start" x="3479.28" y="-1519" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">changes behind it (an</text>
-<text xml:space="preserve" text-anchor="start" x="3412.41" y="-1501" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">element added, a relation&#39;s items) when…</text>
-</g></a>
-
-<a href="../containers/asbuilt_core.html#asbuilt_core.conform"><g id="view_asbuilt_core-node2" class="node c4-k-component">
+<a href="../containers/asbuilt_core.html#asbuilt_core.conform"><g id="view_asbuilt_core-node1" class="node c4-k-component">
 <title>asbuilt_core.conform
 
 The architecture check behind `asbuilt conform`: the groups and
@@ -54,16 +37,16 @@ declare. A rule is checked on each relation on its own (a path through
 another element is not followed). Beside the rules it finds each cycle
 among sibling modules, which does follow paths. The result is a
 [`Report`] of values the CLI formats.</title>
-<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="3281.02,-1647 2960.98,-1647 2960.98,-1467 3281.02,-1467 3281.02,-1647"/>
-<text xml:space="preserve" text-anchor="start" x="3084.88" y="-1596" font-family="Arial" font-size="20.00" fill="#5b5b5b">conform</text>
-<text xml:space="preserve" text-anchor="start" x="2994.27" y="-1573" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The architecture check behind `asbuilt</text>
-<text xml:space="preserve" text-anchor="start" x="3037.2" y="-1555" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">conform`: the groups and</text>
-<text xml:space="preserve" text-anchor="start" x="2992.19" y="-1537" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">layers declared under `[conform]`, held</text>
-<text xml:space="preserve" text-anchor="start" x="3023.45" y="-1519" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">against the relations a survey</text>
-<text xml:space="preserve" text-anchor="start" x="3001.74" y="-1501" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">found and the dependencies each…</text>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="1889.02,-2605 1568.98,-2605 1568.98,-2425 1889.02,-2425 1889.02,-2605"/>
+<text xml:space="preserve" text-anchor="start" x="1692.88" y="-2554" font-family="Arial" font-size="20.00" fill="#5b5b5b">conform</text>
+<text xml:space="preserve" text-anchor="start" x="1602.27" y="-2531" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The architecture check behind `asbuilt</text>
+<text xml:space="preserve" text-anchor="start" x="1645.2" y="-2513" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">conform`: the groups and</text>
+<text xml:space="preserve" text-anchor="start" x="1600.19" y="-2495" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">layers declared under `[conform]`, held</text>
+<text xml:space="preserve" text-anchor="start" x="1631.45" y="-2477" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">against the relations a survey</text>
+<text xml:space="preserve" text-anchor="start" x="1609.74" y="-2459" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">found and the dependencies each…</text>
 </g></a>
 
-<a href="../containers/asbuilt_core.html#asbuilt_core.docs"><g id="view_asbuilt_core-node3" class="node c4-k-component">
+<a href="../containers/asbuilt_core.html#asbuilt_core.docs"><g id="view_asbuilt_core-node2" class="node c4-k-component">
 <title>asbuilt_core.docs
 
 The documentation generator: a [`Model`] and the SVGs `asbuilt render`
@@ -72,63 +55,45 @@ drew is inlined into its page ([`crate::svg`]) and colored by
 `theme.css` ([`crate::theme`]) for the system&#39;s light or dark scheme or
 a visitor&#39;s choice; `theme.js`, the tree&#39;s one script, carries that
 choice and is left out when `scheme_toggle` is off.</title>
-<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="2029.02,-1647 1708.98,-1647 1708.98,-1467 2029.02,-1467 2029.02,-1647"/>
-<text xml:space="preserve" text-anchor="start" x="1847.88" y="-1596" font-family="Arial" font-size="20.00" fill="#5b5b5b">docs</text>
-<text xml:space="preserve" text-anchor="start" x="1762.26" y="-1573" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The documentation generator: a</text>
-<text xml:space="preserve" text-anchor="start" x="1738.11" y="-1555" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">[`Model`] and the SVGs `asbuilt render`</text>
-<text xml:space="preserve" text-anchor="start" x="1749.36" y="-1537" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">produced, to a static HTML tree that</text>
-<text xml:space="preserve" text-anchor="start" x="1758.11" y="-1519" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">mounts anywhere. A view LikeC4</text>
-<text xml:space="preserve" text-anchor="start" x="1772.7" y="-1501" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">drew is inlined into its page…</text>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="3205.02,-2605 2884.98,-2605 2884.98,-2425 3205.02,-2425 3205.02,-2605"/>
+<text xml:space="preserve" text-anchor="start" x="3023.88" y="-2554" font-family="Arial" font-size="20.00" fill="#5b5b5b">docs</text>
+<text xml:space="preserve" text-anchor="start" x="2938.26" y="-2531" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The documentation generator: a</text>
+<text xml:space="preserve" text-anchor="start" x="2914.11" y="-2513" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">[`Model`] and the SVGs `asbuilt render`</text>
+<text xml:space="preserve" text-anchor="start" x="2925.36" y="-2495" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">produced, to a static HTML tree that</text>
+<text xml:space="preserve" text-anchor="start" x="2934.11" y="-2477" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">mounts anywhere. A view LikeC4</text>
+<text xml:space="preserve" text-anchor="start" x="2948.7" y="-2459" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">drew is inlined into its page…</text>
 </g></a>
 
-<a href="../containers/asbuilt_core.html#asbuilt_core.frontend"><g id="view_asbuilt_core-node4" class="node c4-k-component">
+<a href="../containers/asbuilt_core.html#asbuilt_core.frontend"><g id="view_asbuilt_core-node3" class="node c4-k-component">
 <title>asbuilt_core.frontend
 
 The front-end contract and the survey that runs every front-end
 that recognizes a root, merges their models, and applies the config.</title>
-<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="2781.02,-1647 2460.98,-1647 2460.98,-1467 2781.02,-1467 2781.02,-1647"/>
-<text xml:space="preserve" text-anchor="start" x="2584.31" y="-1587" font-family="Arial" font-size="20.00" fill="#5b5b5b">frontend</text>
-<text xml:space="preserve" text-anchor="start" x="2481.34" y="-1564" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The front&#45;end contract and the survey that</text>
-<text xml:space="preserve" text-anchor="start" x="2553.88" y="-1546" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">runs every front&#45;end</text>
-<text xml:space="preserve" text-anchor="start" x="2503.03" y="-1528" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">that recognizes a root, merges their</text>
-<text xml:space="preserve" text-anchor="start" x="2517.6" y="-1510" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">models, and applies the config.</text>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="4909.02,-2605 4588.98,-2605 4588.98,-2425 4909.02,-2425 4909.02,-2605"/>
+<text xml:space="preserve" text-anchor="start" x="4712.31" y="-2545" font-family="Arial" font-size="20.00" fill="#5b5b5b">frontend</text>
+<text xml:space="preserve" text-anchor="start" x="4609.34" y="-2522" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The front&#45;end contract and the survey that</text>
+<text xml:space="preserve" text-anchor="start" x="4681.88" y="-2504" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">runs every front&#45;end</text>
+<text xml:space="preserve" text-anchor="start" x="4631.03" y="-2486" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">that recognizes a root, merges their</text>
+<text xml:space="preserve" text-anchor="start" x="4645.6" y="-2468" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">models, and applies the config.</text>
 </g></a>
 
-<a href="../containers/asbuilt_core.html#asbuilt_core.tests"><g id="view_asbuilt_core-node5" class="node c4-k-tests">
+<a href="../containers/asbuilt_core.html#asbuilt_core.tests"><g id="view_asbuilt_core-node4" class="node c4-k-tests">
 <title>asbuilt_core.tests</title>
-<polygon fill="#d9d4cf" stroke="#b1aca8" stroke-width="0" points="1222.02,-1647 901.98,-1647 901.98,-1467 1222.02,-1467 1222.02,-1647"/>
-<text xml:space="preserve" text-anchor="start" x="1040.88" y="-1549" font-family="Arial" font-size="20.00" fill="#3c3834">tests</text>
+<polygon fill="#d9d4cf" stroke="#b1aca8" stroke-width="0" points="1459.02,-2605 1138.98,-2605 1138.98,-2425 1459.02,-2425 1459.02,-2605"/>
+<text xml:space="preserve" text-anchor="start" x="1277.88" y="-2507" font-family="Arial" font-size="20.00" fill="#3c3834">tests</text>
 </g></a>
 
-<a href="../containers/asbuilt_core.html#asbuilt_core.read"><g id="view_asbuilt_core-node6" class="node c4-k-component">
-<title>asbuilt_core.read
-
-A model asbuilt wrote, read back: the elements and relations in the
-`model` block of a `.c4` file, as the file spells them. The inverse of
-[`emit`](crate::emit) for the model block it writes, so the drift
-check can say what changed rather than only which lines did. The
-specification and views are derived from the model block and are not
-read.</title>
-<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="3971.02,-1305 3650.98,-1305 3650.98,-1125 3971.02,-1125 3971.02,-1305"/>
-<text xml:space="preserve" text-anchor="start" x="3790.99" y="-1254" font-family="Arial" font-size="20.00" fill="#5b5b5b">read</text>
-<text xml:space="preserve" text-anchor="start" x="3687.6" y="-1231" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">A model asbuilt wrote, read back: the</text>
-<text xml:space="preserve" text-anchor="start" x="3715.11" y="-1213" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">elements and relations in the</text>
-<text xml:space="preserve" text-anchor="start" x="3686.37" y="-1195" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">`model` block of a `.c4` file, as the file</text>
-<text xml:space="preserve" text-anchor="start" x="3721.38" y="-1177" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">spells them. The inverse of</text>
-<text xml:space="preserve" text-anchor="start" x="3695.56" y="-1159" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">[`emit`](crate::emit) for the model…</text>
-</g></a>
-
-<a href="../containers/asbuilt_core.html#asbuilt_core.svg"><g id="view_asbuilt_core-node7" class="node c4-k-component">
+<a href="../containers/asbuilt_core.html#asbuilt_core.svg"><g id="view_asbuilt_core-node5" class="node c4-k-component">
 <title>asbuilt_core.svg
 
 A rendered view inlined into a page, so the page&#39;s colors reach it.</title>
-<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="1073.02,-929 752.98,-929 752.98,-749 1073.02,-749 1073.02,-929"/>
-<text xml:space="preserve" text-anchor="start" x="897.44" y="-851" font-family="Arial" font-size="20.00" fill="#5b5b5b">svg</text>
-<text xml:space="preserve" text-anchor="start" x="771.24" y="-828" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">A rendered view inlined into a page, so the</text>
-<text xml:space="preserve" text-anchor="start" x="840.28" y="-810" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">page&#39;s colors reach it.</text>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="3205.02,-2263 2884.98,-2263 2884.98,-2083 3205.02,-2083 3205.02,-2263"/>
+<text xml:space="preserve" text-anchor="start" x="3029.44" y="-2185" font-family="Arial" font-size="20.00" fill="#5b5b5b">svg</text>
+<text xml:space="preserve" text-anchor="start" x="2903.24" y="-2162" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">A rendered view inlined into a page, so the</text>
+<text xml:space="preserve" text-anchor="start" x="2972.28" y="-2144" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">page&#39;s colors reach it.</text>
 </g></a>
 
-<a href="../containers/asbuilt_core.html#asbuilt_core.theme"><g id="view_asbuilt_core-node8" class="node c4-k-component">
+<a href="../containers/asbuilt_core.html#asbuilt_core.theme"><g id="view_asbuilt_core-node6" class="node c4-k-component">
 <title>asbuilt_core.theme
 
 Diagram colors for the documentation pages. Per element kind, a light
@@ -140,439 +105,526 @@ choice (`data-theme` on the root), then applies them to the nodes of an
 inlined view. Group boxes, edges and edge labels take their colors
 from the page tokens (`--bg`, `--fg`, `--muted`), so a host stylesheet
 that restates those restyles the diagrams with the page.</title>
-<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="1758.02,-1305 1437.98,-1305 1437.98,-1125 1758.02,-1125 1758.02,-1305"/>
-<text xml:space="preserve" text-anchor="start" x="1570.21" y="-1254" font-family="Arial" font-size="20.00" fill="#5b5b5b">theme</text>
-<text xml:space="preserve" text-anchor="start" x="1472.94" y="-1231" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">Diagram colors for the documentation</text>
-<text xml:space="preserve" text-anchor="start" x="1492.94" y="-1213" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">pages. Per element kind, a light</text>
-<text xml:space="preserve" text-anchor="start" x="1483.79" y="-1195" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">and a dark fill come from `[theme]`</text>
-<text xml:space="preserve" text-anchor="start" x="1493.18" y="-1177" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">(LikeC4&#39;s default blue for a kind</text>
-<text xml:space="preserve" text-anchor="start" x="1491.51" y="-1159" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">with none), and each fill&#39;s text,…</text>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="2436.02,-2263 2115.98,-2263 2115.98,-2083 2436.02,-2083 2436.02,-2263"/>
+<text xml:space="preserve" text-anchor="start" x="2248.21" y="-2212" font-family="Arial" font-size="20.00" fill="#5b5b5b">theme</text>
+<text xml:space="preserve" text-anchor="start" x="2150.94" y="-2189" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">Diagram colors for the documentation</text>
+<text xml:space="preserve" text-anchor="start" x="2170.94" y="-2171" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">pages. Per element kind, a light</text>
+<text xml:space="preserve" text-anchor="start" x="2161.79" y="-2153" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">and a dark fill come from `[theme]`</text>
+<text xml:space="preserve" text-anchor="start" x="2171.18" y="-2135" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">(LikeC4&#39;s default blue for a kind</text>
+<text xml:space="preserve" text-anchor="start" x="2169.51" y="-2117" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">with none), and each fill&#39;s text,…</text>
 </g></a>
 
-<a href="../containers/asbuilt_core.html#asbuilt_core.externals"><g id="view_asbuilt_core-node9" class="node c4-k-component">
+<a href="../containers/asbuilt_core.html#asbuilt_core.externals"><g id="view_asbuilt_core-node7" class="node c4-k-component">
 <title>asbuilt_core.externals
 
 Externals from `asbuilt.toml`: elements outside the code (a spawned
 process, a browser) and the edges from surveyed modules to them.
 Nothing static in the code states these, so the config does, and a
 `from` that names no element is an error rather than a missing edge.</title>
-<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="2524.02,-929 2203.98,-929 2203.98,-749 2524.02,-749 2524.02,-929"/>
-<text xml:space="preserve" text-anchor="start" x="2323.42" y="-878" font-family="Arial" font-size="20.00" fill="#5b5b5b">externals</text>
-<text xml:space="preserve" text-anchor="start" x="2236.04" y="-855" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">Externals from `asbuilt.toml`: elements</text>
-<text xml:space="preserve" text-anchor="start" x="2268.1" y="-837" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">outside the code (a spawned</text>
-<text xml:space="preserve" text-anchor="start" x="2231.44" y="-819" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">process, a browser) and the edges from</text>
-<text xml:space="preserve" text-anchor="start" x="2273.96" y="-801" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">surveyed modules to them.</text>
-<text xml:space="preserve" text-anchor="start" x="2228.92" y="-783" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">Nothing static in the code states these,…</text>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="4753.02,-929 4432.98,-929 4432.98,-749 4753.02,-749 4753.02,-929"/>
+<text xml:space="preserve" text-anchor="start" x="4552.42" y="-878" font-family="Arial" font-size="20.00" fill="#5b5b5b">externals</text>
+<text xml:space="preserve" text-anchor="start" x="4465.04" y="-855" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">Externals from `asbuilt.toml`: elements</text>
+<text xml:space="preserve" text-anchor="start" x="4497.1" y="-837" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">outside the code (a spawned</text>
+<text xml:space="preserve" text-anchor="start" x="4460.44" y="-819" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">process, a browser) and the edges from</text>
+<text xml:space="preserve" text-anchor="start" x="4502.96" y="-801" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">surveyed modules to them.</text>
+<text xml:space="preserve" text-anchor="start" x="4457.92" y="-783" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">Nothing static in the code states these,…</text>
 </g></a>
 
-<a href="../containers/asbuilt_core.html#asbuilt_core.emit"><g id="view_asbuilt_core-node10" class="node c4-k-component">
-<title>asbuilt_core.emit
+<a href="../containers/asbuilt_core.html#asbuilt_core.combine"><g id="view_asbuilt_core-node8" class="node c4-k-component">
+<title>asbuilt_core.combine
 
-The LikeC4 emitter: a [`Model`] to the text of one `.c4` file.</title>
-<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="4004.02,-929 3683.98,-929 3683.98,-749 4004.02,-749 4004.02,-929"/>
-<text xml:space="preserve" text-anchor="start" x="3825.11" y="-851" font-family="Arial" font-size="20.00" fill="#5b5b5b">emit</text>
-<text xml:space="preserve" text-anchor="start" x="3719.78" y="-828" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The LikeC4 emitter: a [`Model`] to the</text>
-<text xml:space="preserve" text-anchor="start" x="3778.14" y="-810" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">text of one `.c4` file.</text>
+Two models drawn as one: every element and relation either has,
+rebuilt as a model the emitter writes, each marked by how it changed
+from the earlier to the later, so a view laid out once shows both
+revisions and what changed between them.</title>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="3589.02,-1938 3268.98,-1938 3268.98,-1758 3589.02,-1758 3589.02,-1938"/>
+<text xml:space="preserve" text-anchor="start" x="3391.2" y="-1887" font-family="Arial" font-size="20.00" fill="#5b5b5b">combine</text>
+<text xml:space="preserve" text-anchor="start" x="3290.18" y="-1864" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">Two models drawn as one: every element</text>
+<text xml:space="preserve" text-anchor="start" x="3352.7" y="-1846" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">and relation either has,</text>
+<text xml:space="preserve" text-anchor="start" x="3290.19" y="-1828" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">rebuilt as a model the emitter writes, each</text>
+<text xml:space="preserve" text-anchor="start" x="3341.45" y="-1810" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">marked by how it changed</text>
+<text xml:space="preserve" text-anchor="start" x="3299.36" y="-1792" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">from the earlier to the later, so a view…</text>
 </g></a>
 
-<a href="../containers/asbuilt_core.html#asbuilt_core.config"><g id="view_asbuilt_core-node11" class="node c4-k-component">
+<a href="../containers/asbuilt_core.html#asbuilt_core.config"><g id="view_asbuilt_core-node9" class="node c4-k-component">
 <title>asbuilt_core.config
 
 `asbuilt.toml`: the release it is written for, the output path, the
 externals a survey of the code cannot find, and every front-end&#39;s own
 table kept raw for it to parse.</title>
-<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="2170.02,-553 1849.98,-553 1849.98,-373 2170.02,-373 2170.02,-553"/>
-<text xml:space="preserve" text-anchor="start" x="1983.32" y="-502" font-family="Arial" font-size="20.00" fill="#5b5b5b">config</text>
-<text xml:space="preserve" text-anchor="start" x="1875.37" y="-479" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">`asbuilt.toml`: the release it is written for,</text>
-<text xml:space="preserve" text-anchor="start" x="1945.36" y="-461" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">the output path, the</text>
-<text xml:space="preserve" text-anchor="start" x="1869.08" y="-443" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">externals a survey of the code cannot find,</text>
-<text xml:space="preserve" text-anchor="start" x="1923.94" y="-425" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">and every front&#45;end&#39;s own</text>
-<text xml:space="preserve" text-anchor="start" x="1915.37" y="-407" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">table kept raw for it to parse.</text>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="2819.02,-553 2498.98,-553 2498.98,-373 2819.02,-373 2819.02,-553"/>
+<text xml:space="preserve" text-anchor="start" x="2632.32" y="-502" font-family="Arial" font-size="20.00" fill="#5b5b5b">config</text>
+<text xml:space="preserve" text-anchor="start" x="2524.37" y="-479" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">`asbuilt.toml`: the release it is written for,</text>
+<text xml:space="preserve" text-anchor="start" x="2594.36" y="-461" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">the output path, the</text>
+<text xml:space="preserve" text-anchor="start" x="2518.08" y="-443" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">externals a survey of the code cannot find,</text>
+<text xml:space="preserve" text-anchor="start" x="2572.94" y="-425" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">and every front&#45;end&#39;s own</text>
+<text xml:space="preserve" text-anchor="start" x="2564.37" y="-407" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">table kept raw for it to parse.</text>
 </g></a>
 
-<a href="../containers/asbuilt_core.html#asbuilt_core.model"><g id="view_asbuilt_core-node12" class="node c4-k-component">
+<a href="../containers/asbuilt_core.html#asbuilt_core.check"><g id="view_asbuilt_core-node10" class="node c4-k-component">
+<title>asbuilt_core.check
+
+The drift check: the committed model against a fresh survey, as a
+unified diff when they differ, and as the changes behind it (an
+element added, a relation&#39;s items) when the committed model is one
+asbuilt wrote. Line endings are normalized first so a consumer with
+`autocrlf` gets a clean check.</title>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="4041.02,-1596 3720.98,-1596 3720.98,-1416 4041.02,-1416 4041.02,-1596"/>
+<text xml:space="preserve" text-anchor="start" x="3854.88" y="-1545" font-family="Arial" font-size="20.00" fill="#5b5b5b">check</text>
+<text xml:space="preserve" text-anchor="start" x="3758.03" y="-1522" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The drift check: the committed model</text>
+<text xml:space="preserve" text-anchor="start" x="3789.29" y="-1504" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">against a fresh survey, as a</text>
+<text xml:space="preserve" text-anchor="start" x="3752.58" y="-1486" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">unified diff when they differ, and as the</text>
+<text xml:space="preserve" text-anchor="start" x="3809.28" y="-1468" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">changes behind it (an</text>
+<text xml:space="preserve" text-anchor="start" x="3742.41" y="-1450" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">element added, a relation&#39;s items) when…</text>
+</g></a>
+
+<a href="../containers/asbuilt_core.html#asbuilt_core.read"><g id="view_asbuilt_core-node11" class="node c4-k-component">
+<title>asbuilt_core.read
+
+A model asbuilt wrote, read back: the elements and relations in the
+`model` block of a `.c4` file, as the file spells them. The inverse of
+[`emit`](crate::emit) for the model block it writes, so the drift
+check can say what changed rather than only which lines did. The
+specification and views are derived from the model block and are not
+read.</title>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="4041.02,-1254 3720.98,-1254 3720.98,-1074 4041.02,-1074 4041.02,-1254"/>
+<text xml:space="preserve" text-anchor="start" x="3860.99" y="-1203" font-family="Arial" font-size="20.00" fill="#5b5b5b">read</text>
+<text xml:space="preserve" text-anchor="start" x="3757.6" y="-1180" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">A model asbuilt wrote, read back: the</text>
+<text xml:space="preserve" text-anchor="start" x="3785.11" y="-1162" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">elements and relations in the</text>
+<text xml:space="preserve" text-anchor="start" x="3756.37" y="-1144" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">`model` block of a `.c4` file, as the file</text>
+<text xml:space="preserve" text-anchor="start" x="3791.38" y="-1126" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">spells them. The inverse of</text>
+<text xml:space="preserve" text-anchor="start" x="3765.56" y="-1108" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">[`emit`](crate::emit) for the model…</text>
+</g></a>
+
+<a href="../containers/asbuilt_core.html#asbuilt_core.emit"><g id="view_asbuilt_core-node12" class="node c4-k-component">
+<title>asbuilt_core.emit
+
+The LikeC4 emitter: a [`Model`] to the text of one `.c4` file.</title>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="4211.02,-929 3890.98,-929 3890.98,-749 4211.02,-749 4211.02,-929"/>
+<text xml:space="preserve" text-anchor="start" x="4032.11" y="-851" font-family="Arial" font-size="20.00" fill="#5b5b5b">emit</text>
+<text xml:space="preserve" text-anchor="start" x="3926.78" y="-828" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The LikeC4 emitter: a [`Model`] to the</text>
+<text xml:space="preserve" text-anchor="start" x="3985.14" y="-810" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">text of one `.c4` file.</text>
+</g></a>
+
+<a href="../containers/asbuilt_core.html#asbuilt_core.model"><g id="view_asbuilt_core-node13" class="node c4-k-component">
 <title>asbuilt_core.model
 
 The architecture model every front-end produces and the emitter
 consumes.</title>
-<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="2910.02,-553 2589.98,-553 2589.98,-373 2910.02,-373 2910.02,-553"/>
-<text xml:space="preserve" text-anchor="start" x="2722.76" y="-484" font-family="Arial" font-size="20.00" fill="#5b5b5b">model</text>
-<text xml:space="preserve" text-anchor="start" x="2620.77" y="-461" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The architecture model every front&#45;end</text>
-<text xml:space="preserve" text-anchor="start" x="2667.03" y="-443" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">produces and the emitter</text>
-<text xml:space="preserve" text-anchor="start" x="2713.73" y="-425" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">consumes.</text>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="4319.02,-553 3998.98,-553 3998.98,-373 4319.02,-373 4319.02,-553"/>
+<text xml:space="preserve" text-anchor="start" x="4131.76" y="-484" font-family="Arial" font-size="20.00" fill="#5b5b5b">model</text>
+<text xml:space="preserve" text-anchor="start" x="4029.77" y="-461" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The architecture model every front&#45;end</text>
+<text xml:space="preserve" text-anchor="start" x="4076.03" y="-443" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">produces and the emitter</text>
+<text xml:space="preserve" text-anchor="start" x="4122.73" y="-425" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">consumes.</text>
 </g></a>
 
-<a href="../containers/asbuilt_core.html#asbuilt_core.error"><g id="view_asbuilt_core-node13" class="node c4-k-component">
+<a href="../containers/asbuilt_core.html#asbuilt_core.error"><g id="view_asbuilt_core-node14" class="node c4-k-component">
 <title>asbuilt_core.error
 
 Errors that name the offending input, so a message reads without a
 rerun.</title>
-<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="2910.02,-228 2589.98,-228 2589.98,-48 2910.02,-48 2910.02,-228"/>
-<text xml:space="preserve" text-anchor="start" x="2728.89" y="-159" font-family="Arial" font-size="20.00" fill="#5b5b5b">error</text>
-<text xml:space="preserve" text-anchor="start" x="2612" y="-136" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">Errors that name the offending input, so a</text>
-<text xml:space="preserve" text-anchor="start" x="2666.62" y="-118" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">message reads without a</text>
-<text xml:space="preserve" text-anchor="start" x="2730.41" y="-100" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">rerun.</text>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="3418.02,-228 3097.98,-228 3097.98,-48 3418.02,-48 3418.02,-228"/>
+<text xml:space="preserve" text-anchor="start" x="3236.89" y="-159" font-family="Arial" font-size="20.00" fill="#5b5b5b">error</text>
+<text xml:space="preserve" text-anchor="start" x="3120" y="-136" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">Errors that name the offending input, so a</text>
+<text xml:space="preserve" text-anchor="start" x="3174.62" y="-118" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">message reads without a</text>
+<text xml:space="preserve" text-anchor="start" x="3238.41" y="-100" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">rerun.</text>
 </g></a>
 
-<a href="../containers/asbuilt.html"><g id="view_asbuilt_core-node14" class="node c4-k-container">
+<a href="../containers/asbuilt.html"><g id="view_asbuilt_core-node15" class="node c4-k-container">
 <title>asbuilt
 
 The `asbuilt` CLI crate: `main.rs` parses arguments, and this
 library runs the subcommands (`commands`), renders what `conform`
 found (`conform`) and what `diff` compared (`diff`), and makes every
 call to Git (`git`) and to the pinned LikeC4 (`likec4`).</title>
-<polygon fill="#ce422b" stroke="#a11309" stroke-width="0" points="2358.02,-2015.2 2037.98,-2015.2 2037.98,-1835.2 2358.02,-1835.2 2358.02,-2015.2"/>
-<text xml:space="preserve" text-anchor="start" x="2169.09" y="-1974" font-family="Arial" font-size="20.00" fill="#fffffa">asbuilt</text>
-<text xml:space="preserve" text-anchor="start" x="2131.89" y="-1953" font-family="Arial" font-size="13.00" fill="#ffffe5" class="c4-muted">library and binary crate</text>
-<text xml:space="preserve" text-anchor="start" x="2065.46" y="-1931.4" font-family="Arial" font-size="15.00" fill="#ffffe5" class="c4-muted">The `asbuilt` CLI crate: `main.rs` parses</text>
-<text xml:space="preserve" text-anchor="start" x="2132.13" y="-1913.4" font-family="Arial" font-size="15.00" fill="#ffffe5" class="c4-muted">arguments, and this</text>
-<text xml:space="preserve" text-anchor="start" x="2097.54" y="-1895.4" font-family="Arial" font-size="15.00" fill="#ffffe5" class="c4-muted">library runs the subcommands</text>
-<text xml:space="preserve" text-anchor="start" x="2069.64" y="-1877.4" font-family="Arial" font-size="15.00" fill="#ffffe5" class="c4-muted">(`commands`), renders what `conform`</text>
-<text xml:space="preserve" text-anchor="start" x="2084.21" y="-1859.4" font-family="Arial" font-size="15.00" fill="#ffffe5" class="c4-muted">found (`conform`) and what `diff`…</text>
+<polygon fill="#ce422b" stroke="#a11309" stroke-width="0" points="1340.02,-2973.2 1019.98,-2973.2 1019.98,-2793.2 1340.02,-2793.2 1340.02,-2973.2"/>
+<text xml:space="preserve" text-anchor="start" x="1151.09" y="-2932" font-family="Arial" font-size="20.00" fill="#fffffa">asbuilt</text>
+<text xml:space="preserve" text-anchor="start" x="1113.89" y="-2911" font-family="Arial" font-size="13.00" fill="#ffffe5" class="c4-muted">library and binary crate</text>
+<text xml:space="preserve" text-anchor="start" x="1047.46" y="-2889.4" font-family="Arial" font-size="15.00" fill="#ffffe5" class="c4-muted">The `asbuilt` CLI crate: `main.rs` parses</text>
+<text xml:space="preserve" text-anchor="start" x="1114.13" y="-2871.4" font-family="Arial" font-size="15.00" fill="#ffffe5" class="c4-muted">arguments, and this</text>
+<text xml:space="preserve" text-anchor="start" x="1079.54" y="-2853.4" font-family="Arial" font-size="15.00" fill="#ffffe5" class="c4-muted">library runs the subcommands</text>
+<text xml:space="preserve" text-anchor="start" x="1051.64" y="-2835.4" font-family="Arial" font-size="15.00" fill="#ffffe5" class="c4-muted">(`commands`), renders what `conform`</text>
+<text xml:space="preserve" text-anchor="start" x="1066.21" y="-2817.4" font-family="Arial" font-size="15.00" fill="#ffffe5" class="c4-muted">found (`conform`) and what `diff`…</text>
 </g></a>
 
-<a href="../containers/asbuilt_rust.html"><g id="view_asbuilt_core-node15" class="node c4-k-container">
+<a href="../containers/asbuilt_rust.html"><g id="view_asbuilt_core-node16" class="node c4-k-container">
 <title>asbuilt_rust
 
 Rust front-end for asbuilt.</title>
-<polygon fill="#ce422b" stroke="#a11309" stroke-width="0" points="4880.02,-2015.2 4559.98,-2015.2 4559.98,-1835.2 4880.02,-1835.2 4880.02,-2015.2"/>
-<text xml:space="preserve" text-anchor="start" x="4671.09" y="-1938" font-family="Arial" font-size="20.00" fill="#fffffa">asbuilt&#45;rust</text>
-<text xml:space="preserve" text-anchor="start" x="4686.05" y="-1917" font-family="Arial" font-size="13.00" fill="#ffffe5" class="c4-muted">library crate</text>
-<text xml:space="preserve" text-anchor="start" x="4635.79" y="-1895.4" font-family="Arial" font-size="15.00" fill="#ffffe5" class="c4-muted">Rust front&#45;end for asbuilt.</text>
+<polygon fill="#ce422b" stroke="#a11309" stroke-width="0" points="6193.02,-2973.2 5872.98,-2973.2 5872.98,-2793.2 6193.02,-2793.2 6193.02,-2973.2"/>
+<text xml:space="preserve" text-anchor="start" x="5984.09" y="-2896" font-family="Arial" font-size="20.00" fill="#fffffa">asbuilt&#45;rust</text>
+<text xml:space="preserve" text-anchor="start" x="5999.05" y="-2875" font-family="Arial" font-size="13.00" fill="#ffffe5" class="c4-muted">library crate</text>
+<text xml:space="preserve" text-anchor="start" x="5948.79" y="-2853.4" font-family="Arial" font-size="15.00" fill="#ffffe5" class="c4-muted">Rust front&#45;end for asbuilt.</text>
 </g></a>
 
-<g id="view_asbuilt_core-edge17" class="edge" data-from="asbuilt_core.check" data-to="asbuilt_core.read">
-<title>asbuilt_core.check → asbuilt_core.read</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M3579.14,-1467.25C3592.35,-1433.35 3610.27,-1395.54 3633,-1365 3647.12,-1346.02 3664.13,-1327.91 3681.95,-1311.26"/><path class="c4-hit" d="M3579.14,-1467.25C3592.35,-1433.35 3610.27,-1395.54 3633,-1365 3647.12,-1346.02 3664.13,-1327.91 3681.95,-1311.26"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="3687.3,-1306.36 3684.05,-1313.92 3686.67,-1307.62 3682.11,-1311.8 3681.77,-1311.43 3681.43,-1311.07 3685.99,-1306.88 3679.49,-1308.95 3687.3,-1306.36"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3633,-1365 3633,-1407 3848,-1407 3848,-1365 3633,-1365" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="3633" y="-1393" font-family="Arial" font-size="14.00" fill="#c9c9c9">Written, WrittenElement,</text>
-<text xml:space="preserve" text-anchor="start" x="3633" y="-1376.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">WrittenRelation, normalize, read</text>
-</g>
-
-<g id="view_asbuilt_core-edge18" class="edge" data-from="asbuilt_core.conform" data-to="asbuilt_core.config">
+<g id="view_asbuilt_core-edge17" class="edge" data-from="asbuilt_core.conform" data-to="asbuilt_core.config">
 <title>asbuilt_core.conform → asbuilt_core.config</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M3134.08,-1467.27C3135.91,-1434.46 3134.33,-1397.39 3124,-1365 3061.72,-1169.73 2994.91,-1140.62 2857,-989 2747.17,-868.25 2718.57,-833.65 2579,-749 2517.25,-711.55 2492.91,-720.65 2428,-689 2367.84,-659.67 2356.63,-645.28 2298,-613 2259.07,-591.57 2216.77,-569.19 2176.88,-548.48"/><path class="c4-hit" d="M3134.08,-1467.27C3135.91,-1434.46 3134.33,-1397.39 3124,-1365 3061.72,-1169.73 2994.91,-1140.62 2857,-989 2747.17,-868.25 2718.57,-833.65 2579,-749 2517.25,-711.55 2492.91,-720.65 2428,-689 2367.84,-659.67 2356.63,-645.28 2298,-613 2259.07,-591.57 2216.77,-569.19 2176.88,-548.48"/>
-<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="2173.53" cy="-546.75" rx="3" ry="3"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2929.15,-1006 2929.15,-1048 3160.15,-1048 3160.15,-1006 2929.15,-1006" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="2929.15" y="-1034" font-family="Arial" font-size="14.00" fill="#c9c9c9">Allow, Architecture,</text>
-<text xml:space="preserve" text-anchor="start" x="2929.15" y="-1017.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">ConformConfig, CycleAllow, Cycles</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M1702.06,-2425.07C1683.81,-2357.01 1663,-2260.44 1663,-2174 1663,-2174 1663,-2174 1663,-838 1663,-663.1 2208.08,-542.29 2491.77,-491.27"/><path class="c4-hit" d="M1702.06,-2425.07C1683.81,-2357.01 1663,-2260.44 1663,-2174 1663,-2174 1663,-2174 1663,-838 1663,-663.1 2208.08,-542.29 2491.77,-491.27"/>
+<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="2495.31" cy="-490.63" rx="3" ry="3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1663,-1485 1663,-1527 1894,-1527 1894,-1485 1663,-1485" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="1663" y="-1513" font-family="Arial" font-size="14.00" fill="#c9c9c9">Allow, Architecture,</text>
+<text xml:space="preserve" text-anchor="start" x="1663" y="-1496.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">ConformConfig, CycleAllow, Cycles</text>
 </g>
 
-<g id="view_asbuilt_core-edge19" class="edge" data-from="asbuilt_core.conform" data-to="asbuilt_core.model">
+<g id="view_asbuilt_core-edge18" class="edge" data-from="asbuilt_core.conform" data-to="asbuilt_core.model">
 <title>asbuilt_core.conform → asbuilt_core.model</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M3204.08,-1467.39C3217.18,-1448.7 3228.78,-1428.19 3236,-1407 3296.12,-1230.71 3268.47,-1164.47 3206,-989 3165.93,-876.46 3158.85,-842.9 3085,-749 3028.3,-676.9 2951.05,-609.72 2885.02,-558.71"/><path class="c4-hit" d="M3204.08,-1467.39C3217.18,-1448.7 3228.78,-1428.19 3236,-1407 3296.12,-1230.71 3268.47,-1164.47 3206,-989 3165.93,-876.46 3158.85,-842.9 3085,-749 3028.3,-676.9 2951.05,-609.72 2885.02,-558.71"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2879.37,-554.37 2887.38,-556.26 2880.72,-554.77 2885.63,-558.54 2885.32,-558.93 2885.02,-559.33 2880.11,-555.56 2883.27,-561.61 2879.37,-554.37"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3232.17,-989 3232.17,-1065 3445.17,-1065 3445.17,-989 3232.17,-989" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="3232.17" y="-1051" font-family="Arial" font-size="14.00" fill="#c9c9c9">Dependency, DependencyTable,</text>
-<text xml:space="preserve" text-anchor="start" x="3232.17" y="-1034.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">Element, ElementKind, Id,</text>
-<text xml:space="preserve" text-anchor="start" x="3232.17" y="-1017.4" font-family="Arial" font-size="14.00" fill="#c9c9c9">Model, Relation, RelationKind,</text>
-<text xml:space="preserve" text-anchor="start" x="3232.17" y="-1000.6" font-family="Arial" font-size="14.00" fill="#c9c9c9">is_lineal, sanitize_segment</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1759.95,-2425.29C1851.77,-2174.93 2146.81,-1456.29 2631,-1074 2953.98,-818.99 3049.14,-758.71 3434,-613 3617.3,-543.6 3839.54,-504.01 3989.25,-483.34"/><path class="c4-hit" d="M1759.95,-2425.29C1851.77,-2174.93 2146.81,-1456.29 2631,-1074 2953.98,-818.99 3049.14,-758.71 3434,-613 3617.3,-543.6 3839.54,-504.01 3989.25,-483.34"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="3996.59,-482.33 3989.62,-486.69 3995.36,-483.01 3989.23,-483.84 3989.16,-483.35 3989.09,-482.85 3995.22,-482.02 3988.7,-480.01 3996.59,-482.33"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2298.17,-1468 2298.17,-1544 2511.17,-1544 2511.17,-1468 2298.17,-1468" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="2298.17" y="-1530" font-family="Arial" font-size="14.00" fill="#c9c9c9">Dependency, DependencyTable,</text>
+<text xml:space="preserve" text-anchor="start" x="2298.17" y="-1513.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">Element, ElementKind, Id,</text>
+<text xml:space="preserve" text-anchor="start" x="2298.17" y="-1496.4" font-family="Arial" font-size="14.00" fill="#c9c9c9">Model, Relation, RelationKind,</text>
+<text xml:space="preserve" text-anchor="start" x="2298.17" y="-1479.6" font-family="Arial" font-size="14.00" fill="#c9c9c9">is_lineal, sanitize_segment</text>
 </g>
 
-<g id="view_asbuilt_core-edge20" class="edge" data-from="asbuilt_core.conform" data-to="asbuilt_core.error">
+<g id="view_asbuilt_core-edge19" class="edge" data-from="asbuilt_core.conform" data-to="asbuilt_core.error">
 <title>asbuilt_core.conform → asbuilt_core.error</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M3236.35,-1467.06C3358.25,-1361.36 3526.01,-1175.7 3472,-989 3449.5,-911.24 3137.34,-433 3083,-373 3041.76,-327.46 3023.83,-323.93 2974,-288 2949.26,-270.16 2922.57,-251.73 2896.53,-234.17"/><path class="c4-hit" d="M3236.35,-1467.06C3358.25,-1361.36 3526.01,-1175.7 3472,-989 3449.5,-911.24 3137.34,-433 3083,-373 3041.76,-327.46 3023.83,-323.93 2974,-288 2949.26,-270.16 2922.57,-251.73 2896.53,-234.17"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2896.31,-234.02 2890.9,-234 2888.84,-229 2894.25,-229.02 2896.31,-234.02"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3443.31,-826.5 3443.31,-851.5 3627.31,-851.5 3627.31,-826.5 3443.31,-826.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="3443.31" y="-837.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Error, LayerProblem, Result</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1593.9,-2425.11C1519.46,-2364.49 1442,-2276.74 1442,-2174 1442,-2174 1442,-2174 1442,-1676 1442,-1180.11 1357.89,-871.62 1781,-613 2210.48,-350.49 2800.16,-218.63 3087.17,-166.58"/><path class="c4-hit" d="M1593.9,-2425.11C1519.46,-2364.49 1442,-2276.74 1442,-2174 1442,-2174 1442,-2174 1442,-1676 1442,-1180.11 1357.89,-871.62 1781,-613 2210.48,-350.49 2800.16,-218.63 3087.17,-166.58"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="3087.46,-166.53 3091.36,-162.78 3096.32,-164.93 3092.42,-168.68 3087.46,-166.53"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1435.7,-1322.5 1435.7,-1347.5 1619.7,-1347.5 1619.7,-1322.5 1435.7,-1322.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="1435.7" y="-1333.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Error, LayerProblem, Result</text>
 </g>
 
-<g id="view_asbuilt_core-edge21" class="edge" data-from="asbuilt_core.docs" data-to="asbuilt_core.svg">
+<g id="view_asbuilt_core-edge20" class="edge" data-from="asbuilt_core.docs" data-to="asbuilt_core.svg">
 <title>asbuilt_core.docs → asbuilt_core.svg</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1709.1,-1526.71C1563.64,-1493.43 1349.6,-1427.11 1201,-1305 1080.71,-1206.15 996.36,-1043.18 951.27,-938.77"/><path class="c4-hit" d="M1709.1,-1526.71C1563.64,-1493.43 1349.6,-1427.11 1201,-1305 1080.71,-1206.15 996.36,-1043.18 951.27,-938.77"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="951.27,-938.78 946.74,-935.82 947.73,-930.51 952.26,-933.47 951.27,-938.78"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1201,-1194 1201,-1236 1383,-1236 1383,-1194 1201,-1194" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="1201" y="-1222" font-family="Arial" font-size="14.00" fill="#c9c9c9">Inlined, Node, ViewSource,</text>
-<text xml:space="preserve" text-anchor="start" x="1201" y="-1205.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">escape, inline, svg</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M3045,-2425.11C3045,-2378.75 3045,-2321.87 3045,-2273.98"/><path class="c4-hit" d="M3045,-2425.11C3045,-2378.75 3045,-2321.87 3045,-2273.98"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="3045,-2273.76 3042,-2269.26 3045,-2264.76 3048,-2269.26 3045,-2273.76"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3045,-2323 3045,-2365 3227,-2365 3227,-2323 3045,-2323" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="3045" y="-2351" font-family="Arial" font-size="14.00" fill="#c9c9c9">Inlined, Node, ViewSource,</text>
+<text xml:space="preserve" text-anchor="start" x="3045" y="-2334.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">escape, inline, svg</text>
 </g>
 
-<g id="view_asbuilt_core-edge22" class="edge" data-from="asbuilt_core.docs" data-to="asbuilt_core.theme">
+<g id="view_asbuilt_core-edge21" class="edge" data-from="asbuilt_core.docs" data-to="asbuilt_core.theme">
 <title>asbuilt_core.docs → asbuilt_core.theme</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1770.58,-1467.2C1751.57,-1448.14 1732.47,-1427.54 1716,-1407 1692.72,-1377.97 1670.39,-1344.03 1651.54,-1312.88"/><path class="c4-hit" d="M1770.58,-1467.2C1751.57,-1448.14 1732.47,-1427.54 1716,-1407 1692.72,-1377.97 1670.39,-1344.03 1651.54,-1312.88"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="1647.83,-1306.69 1654.58,-1311.39 1648.93,-1307.56 1652.12,-1312.86 1651.69,-1313.12 1651.26,-1313.38 1648.07,-1308.07 1648.79,-1314.86 1647.83,-1306.69"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1716,-1373.5 1716,-1398.5 1841,-1398.5 1841,-1373.5 1716,-1373.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="1716" y="-1384.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">stylesheet, theme</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M2885.11,-2488.23C2774.24,-2466.04 2625.61,-2427.48 2506,-2365 2458.03,-2339.95 2410.99,-2303.62 2372.07,-2269.36"/><path class="c4-hit" d="M2885.11,-2488.23C2774.24,-2466.04 2625.61,-2427.48 2506,-2365 2458.03,-2339.95 2410.99,-2303.62 2372.07,-2269.36"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2366.72,-2264.6 2374.57,-2267.06 2368.03,-2265.1 2372.66,-2269.21 2372.33,-2269.58 2372,-2269.96 2367.37,-2265.85 2370.09,-2272.11 2366.72,-2264.6"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2506,-2331.5 2506,-2356.5 2631,-2356.5 2631,-2331.5 2506,-2331.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="2506" y="-2342.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">stylesheet, theme</text>
+</g>
+
+<g id="view_asbuilt_core-edge22" class="edge" data-from="asbuilt_core.docs" data-to="asbuilt_core.config">
+<title>asbuilt_core.docs → asbuilt_core.config</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M2885.21,-2448.1C2779.02,-2392.51 2659,-2301.48 2659,-2174 2659,-2174 2659,-2174 2659,-838 2659,-743.68 2659,-635.98 2659,-560.46"/><path class="c4-hit" d="M2885.21,-2448.1C2779.02,-2392.51 2659,-2301.48 2659,-2174 2659,-2174 2659,-2174 2659,-838 2659,-743.68 2659,-635.98 2659,-560.46"/>
+<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="2659" cy="-556.79" rx="3" ry="3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2659,-1493.5 2659,-1518.5 2839,-1518.5 2839,-1493.5 2659,-1493.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="2659" y="-1504.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">ColorScheme, ThemeColor</text>
 </g>
 
 <g id="view_asbuilt_core-edge23" class="edge" data-from="asbuilt_core.docs" data-to="asbuilt_core.emit">
 <title>asbuilt_core.docs → asbuilt_core.emit</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M2028.88,-1533.71C2177.4,-1505.07 2395.59,-1441.65 2532,-1305 2638.02,-1198.79 2530.35,-1078.24 2651,-989 2736.03,-926.1 3497.49,-950.75 3601,-929 3625.27,-923.9 3650.37,-916.86 3674.82,-908.96"/><path class="c4-hit" d="M2028.88,-1533.71C2177.4,-1505.07 2395.59,-1441.65 2532,-1305 2638.02,-1198.79 2530.35,-1078.24 2651,-989 2736.03,-926.1 3497.49,-950.75 3601,-929 3625.27,-923.9 3650.37,-916.86 3674.82,-908.96"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="3681.84,-906.65 3675.76,-912.2 3680.74,-907.54 3674.87,-909.47 3674.71,-908.99 3674.55,-908.52 3680.43,-906.59 3673.66,-905.79 3681.84,-906.65"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2586.47,-1202.5 2586.47,-1227.5 2813.47,-1227.5 2813.47,-1202.5 2586.47,-1202.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="2586.47" y="-1213.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">children_of, link_encode, view_ids</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M3205.01,-2428.14C3445.97,-2289.15 3895.09,-1990.2 4096,-1596 4204.99,-1382.15 4135.66,-1088.86 4086.9,-938.17"/><path class="c4-hit" d="M3205.01,-2428.14C3445.97,-2289.15 3895.09,-1990.2 4096,-1596 4204.99,-1382.15 4135.66,-1088.86 4086.9,-938.17"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="4084.63,-931.21 4090.16,-937.29 4085.51,-932.3 4087.43,-938.18 4086.96,-938.34 4086.48,-938.5 4084.56,-932.62 4083.75,-939.39 4084.63,-931.21"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="4061.76,-1664.5 4061.76,-1689.5 4288.76,-1689.5 4288.76,-1664.5 4061.76,-1664.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="4061.76" y="-1675.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">children_of, link_encode, view_ids</text>
 </g>
 
-<g id="view_asbuilt_core-edge24" class="edge" data-from="asbuilt_core.docs" data-to="asbuilt_core.config">
-<title>asbuilt_core.docs → asbuilt_core.config</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M1883.2,-1467.04C1893.2,-1371.36 1892.96,-1220.19 1813,-1125 1767.08,-1070.34 1703.95,-1124.16 1664,-1065 1645.1,-1037.01 1644.91,-1016.86 1664,-989 1705.75,-928.06 1766.24,-980.7 1819,-929 1921.78,-828.3 1971.4,-664.43 1993.69,-560.53"/><path class="c4-hit" d="M1883.2,-1467.04C1893.2,-1371.36 1892.96,-1220.19 1813,-1125 1767.08,-1070.34 1703.95,-1124.16 1664,-1065 1645.1,-1037.01 1644.91,-1016.86 1664,-989 1705.75,-928.06 1766.24,-980.7 1819,-929 1921.78,-828.3 1971.4,-664.43 1993.69,-560.53"/>
-<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="1994.49" cy="-556.76" rx="3" ry="3"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1664,-1014.5 1664,-1039.5 1844,-1039.5 1844,-1014.5 1664,-1014.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="1664" y="-1025.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">ColorScheme, ThemeColor</text>
-</g>
-
-<g id="view_asbuilt_core-edge25" class="edge" data-from="asbuilt_core.docs" data-to="asbuilt_core.model">
+<g id="view_asbuilt_core-edge24" class="edge" data-from="asbuilt_core.docs" data-to="asbuilt_core.model">
 <title>asbuilt_core.docs → asbuilt_core.model</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1900.34,-1467.38C1906.35,-1447.71 1912,-1426.81 1916,-1407 1988.31,-1048.98 1834.7,-830.68 2128,-613 2284.36,-496.95 2375.39,-608.64 2562,-553 2568.22,-551.15 2574.49,-549.11 2580.78,-546.94"/><path class="c4-hit" d="M1900.34,-1467.38C1906.35,-1447.71 1912,-1426.81 1916,-1407 1988.31,-1048.98 1834.7,-830.68 2128,-613 2284.36,-496.95 2375.39,-608.64 2562,-553 2568.22,-551.15 2574.49,-549.11 2580.78,-546.94"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2587.7,-544.47 2581.77,-550.16 2586.64,-545.38 2580.81,-547.46 2580.64,-546.99 2580.47,-546.52 2586.3,-544.44 2579.51,-543.81 2587.7,-544.47"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1937.75,-989 1937.75,-1065 2139.75,-1065 2139.75,-989 1937.75,-989" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="1937.75" y="-1051" font-family="Arial" font-size="14.00" fill="#c9c9c9">Element, ElementKind, Id,</text>
-<text xml:space="preserve" text-anchor="start" x="1937.75" y="-1034.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">Model, Relation, RelationKind,</text>
-<text xml:space="preserve" text-anchor="start" x="1937.75" y="-1017.4" font-family="Arial" font-size="14.00" fill="#c9c9c9">SURVEY_KINDS, dotted,</text>
-<text xml:space="preserve" text-anchor="start" x="1937.75" y="-1000.6" font-family="Arial" font-size="14.00" fill="#c9c9c9">sanitize_id</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M3204.81,-2470.82C3494.76,-2382.48 4097.66,-2150.2 4316,-1698 4342.21,-1643.72 4340.88,-668.35 4317,-613 4308.77,-593.94 4296.78,-576.18 4283.01,-560.05"/><path class="c4-hit" d="M3204.81,-2470.82C3494.76,-2382.48 4097.66,-2150.2 4316,-1698 4342.21,-1643.72 4340.88,-668.35 4317,-613 4308.77,-593.94 4296.78,-576.18 4283.01,-560.05"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="4278.18,-554.58 4285.68,-557.97 4279.43,-555.24 4283.52,-559.87 4283.15,-560.2 4282.77,-560.54 4278.68,-555.9 4280.62,-562.44 4278.18,-554.58"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="4332.97,-1468 4332.97,-1544 4534.97,-1544 4534.97,-1468 4332.97,-1468" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="4332.97" y="-1530" font-family="Arial" font-size="14.00" fill="#c9c9c9">Element, ElementKind, Id,</text>
+<text xml:space="preserve" text-anchor="start" x="4332.97" y="-1513.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">Model, Relation, RelationKind,</text>
+<text xml:space="preserve" text-anchor="start" x="4332.97" y="-1496.4" font-family="Arial" font-size="14.00" fill="#c9c9c9">SURVEY_KINDS, dotted,</text>
+<text xml:space="preserve" text-anchor="start" x="4332.97" y="-1479.6" font-family="Arial" font-size="14.00" fill="#c9c9c9">sanitize_id</text>
 </g>
 
-<g id="view_asbuilt_core-edge26" class="edge" data-from="asbuilt_core.frontend" data-to="asbuilt_core.externals">
+<g id="view_asbuilt_core-edge25" class="edge" data-from="asbuilt_core.frontend" data-to="asbuilt_core.externals">
 <title>asbuilt_core.frontend → asbuilt_core.externals</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M2515.2,-1467.18C2470.58,-1423.31 2423.03,-1366.6 2397,-1305 2370.04,-1241.19 2364.38,-1054.79 2363.59,-938.28"/><path class="c4-hit" d="M2515.2,-1467.18C2470.58,-1423.31 2423.03,-1366.6 2397,-1305 2370.04,-1241.19 2364.38,-1054.79 2363.59,-938.28"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2363.55,-931.07 2366.97,-938.55 2364.06,-932.38 2364.09,-938.56 2363.59,-938.57 2363.09,-938.57 2363.06,-932.38 2360.22,-938.58 2363.55,-931.07"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2397,-1202.5 2397,-1227.5 2509,-1227.5 2509,-1202.5 2397,-1202.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="2397" y="-1213.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">apply, externals</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M4723.38,-2425.35C4705.93,-2357.22 4686,-2260.45 4686,-2174 4686,-2174 4686,-2174 4686,-1163 4686,-1085.27 4660.82,-1000.99 4636.67,-938.01"/><path class="c4-hit" d="M4723.38,-2425.35C4705.93,-2357.22 4686,-2260.45 4686,-2174 4686,-2174 4686,-2174 4686,-1163 4686,-1085.27 4660.82,-1000.99 4636.67,-938.01"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="4634,-931.15 4639.86,-936.91 4634.94,-932.19 4637.18,-937.96 4636.72,-938.14 4636.25,-938.32 4634.01,-932.55 4633.57,-939.36 4634,-931.15"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="4686,-1664.5 4686,-1689.5 4798,-1689.5 4798,-1664.5 4686,-1664.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="4686" y="-1675.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">apply, externals</text>
 </g>
 
-<g id="view_asbuilt_core-edge27" class="edge" data-from="asbuilt_core.frontend" data-to="asbuilt_core.config">
+<g id="view_asbuilt_core-edge26" class="edge" data-from="asbuilt_core.frontend" data-to="asbuilt_core.config">
 <title>asbuilt_core.frontend → asbuilt_core.config</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M2472.82,-1467.1C2448.33,-1448.92 2424.34,-1428.65 2404,-1407 2367.84,-1368.5 2368.44,-1351.29 2343,-1305 2267.27,-1167.22 2258.98,-1127.19 2184,-989 2169.28,-961.86 2161.29,-957.32 2149,-929 2095.62,-805.95 2054.88,-656.13 2031.7,-560.41"/><path class="c4-hit" d="M2472.82,-1467.1C2448.33,-1448.92 2424.34,-1428.65 2404,-1407 2367.84,-1368.5 2368.44,-1351.29 2343,-1305 2267.27,-1167.22 2258.98,-1127.19 2184,-989 2169.28,-961.86 2161.29,-957.32 2149,-929 2095.62,-805.95 2054.88,-656.13 2031.7,-560.41"/>
-<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="2030.79" cy="-556.64" rx="3" ry="3"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2223.29,-1014.5 2223.29,-1039.5 2275.29,-1039.5 2275.29,-1014.5 2223.29,-1014.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="2223.29" y="-1025.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Config</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M4589.13,-2454.49C4197.31,-2308.59 3220.44,-1944.43 3214,-1938 3008.7,-1732.93 2762.33,-854.72 2684.11,-560.5"/><path class="c4-hit" d="M4589.13,-2454.49C4197.31,-2308.59 3220.44,-1944.43 3214,-1938 3008.7,-1732.93 2762.33,-854.72 2684.11,-560.5"/>
+<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="2683.09" cy="-556.67" rx="3" ry="3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3018.23,-1493.5 3018.23,-1518.5 3070.23,-1518.5 3070.23,-1493.5 3018.23,-1493.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="3018.23" y="-1504.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Config</text>
 </g>
 
-<g id="view_asbuilt_core-edge28" class="edge" data-from="asbuilt_core.frontend" data-to="asbuilt_core.model">
+<g id="view_asbuilt_core-edge27" class="edge" data-from="asbuilt_core.frontend" data-to="asbuilt_core.model">
 <title>asbuilt_core.frontend → asbuilt_core.model</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M2726.74,-1467.26C2770.69,-1423.51 2816.8,-1366.87 2840,-1305 2868.09,-1230.09 2870.92,-1198.78 2840,-1125 2825.3,-1089.93 2794.95,-1099.52 2779,-1065 2708.75,-912.9 2758.75,-856.41 2752,-689 2750.35,-648.15 2749.72,-603.09 2749.54,-564.09"/><path class="c4-hit" d="M2726.74,-1467.26C2770.69,-1423.51 2816.8,-1366.87 2840,-1305 2868.09,-1230.09 2870.92,-1198.78 2840,-1125 2825.3,-1089.93 2794.95,-1099.52 2779,-1065 2708.75,-912.9 2758.75,-856.41 2752,-689 2750.35,-648.15 2749.72,-603.09 2749.54,-564.09"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2749.54,-563.8 2746.53,-559.31 2749.51,-554.8 2752.53,-559.29 2749.54,-563.8"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2779,-1014.5 2779,-1039.5 2830,-1039.5 2830,-1014.5 2779,-1014.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="2779" y="-1025.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Model</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M4816.24,-2425.02C4859.24,-2359.27 4907,-2265.61 4907,-2174 4907,-2174 4907,-2174 4907,-1676 4907,-1532.78 4884.61,-1498.37 4869,-1356 4839.46,-1086.48 4935.08,-988.51 4808,-749 4703.65,-552.33 4558.31,-623.12 4347,-553 4341.07,-551.03 4335.09,-548.92 4329.08,-546.7"/><path class="c4-hit" d="M4816.24,-2425.02C4859.24,-2359.27 4907,-2265.61 4907,-2174 4907,-2174 4907,-2174 4907,-1676 4907,-1532.78 4884.61,-1498.37 4869,-1356 4839.46,-1086.48 4935.08,-988.51 4808,-749 4703.65,-552.33 4558.31,-623.12 4347,-553 4341.07,-551.03 4335.09,-548.92 4329.08,-546.7"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="4329.05,-546.7 4323.78,-547.91 4320.64,-543.51 4325.91,-542.3 4329.05,-546.7"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="4904.06,-1493.5 4904.06,-1518.5 4955.06,-1518.5 4955.06,-1493.5 4904.06,-1493.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="4904.06" y="-1504.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Model</text>
 </g>
 
-<g id="view_asbuilt_core-edge29" class="edge" data-from="asbuilt_core.frontend" data-to="asbuilt_core.error">
+<g id="view_asbuilt_core-edge28" class="edge" data-from="asbuilt_core.frontend" data-to="asbuilt_core.error">
 <title>asbuilt_core.frontend → asbuilt_core.error</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M2758.61,-1467.17C2781.64,-1448.88 2804.14,-1428.57 2823,-1407 2857.05,-1368.07 2866.15,-1355.1 2879,-1305 2898.87,-1227.51 2889.39,-1204.32 2879,-1125 2875.41,-1097.64 2866.59,-1092.36 2863,-1065 2858.61,-1031.51 2852.12,-1020.98 2863,-989 2917.23,-829.7 3039.77,-848.3 3094,-689 3153.2,-515.08 2997.28,-339.48 2876.35,-234.97"/><path class="c4-hit" d="M2758.61,-1467.17C2781.64,-1448.88 2804.14,-1428.57 2823,-1407 2857.05,-1368.07 2866.15,-1355.1 2879,-1305 2898.87,-1227.51 2889.39,-1204.32 2879,-1125 2875.41,-1097.64 2866.59,-1092.36 2863,-1065 2858.61,-1031.51 2852.12,-1020.98 2863,-989 2917.23,-829.7 3039.77,-848.3 3094,-689 3153.2,-515.08 2997.28,-339.48 2876.35,-234.97"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2876.28,-234.91 2870.91,-234.26 2869.44,-229.05 2874.81,-229.7 2876.28,-234.91"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3064.81,-826.5 3064.81,-851.5 3154.81,-851.5 3154.81,-826.5 3064.81,-826.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="3064.81" y="-837.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Error, Result</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M4843.34,-2425.25C4860.27,-2406.43 4876.73,-2385.9 4890,-2365 4916.1,-2323.89 4919.1,-2310.46 4930,-2263 5039.35,-1786.89 4980,-1653.51 4980,-1165 4980,-1165 4980,-1165 4980,-462 4980,-305.24 3863.35,-191.49 3428.46,-153.14"/><path class="c4-hit" d="M4843.34,-2425.25C4860.27,-2406.43 4876.73,-2385.9 4890,-2365 4916.1,-2323.89 4919.1,-2310.46 4930,-2263 5039.35,-1786.89 4980,-1653.51 4980,-1165 4980,-1165 4980,-1165 4980,-462 4980,-305.24 3863.35,-191.49 3428.46,-153.14"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="3428.45,-153.14 3423.7,-155.73 3419.48,-152.35 3424.23,-149.76 3428.45,-153.14"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="4982.91,-1322.5 4982.91,-1347.5 5072.91,-1347.5 5072.91,-1322.5 4982.91,-1322.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="4982.91" y="-1333.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Error, Result</text>
 </g>
 
-<g id="view_asbuilt_core-edge30" class="edge" data-from="asbuilt_core.tests" data-to="asbuilt_core.config">
+<g id="view_asbuilt_core-edge29" class="edge" data-from="asbuilt_core.tests" data-to="asbuilt_core.config">
 <title>asbuilt_core.tests → asbuilt_core.config</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1022.17,-1467.28C986.32,-1372.51 949.79,-1222.78 1025,-1125 1088.36,-1042.62 1160.66,-1116.36 1251,-1065 1425.59,-965.74 1425.62,-884.34 1574,-749 1642.95,-686.11 1656.96,-665.68 1734,-613 1767.32,-590.22 1804.48,-568.14 1840.47,-548.26"/><path class="c4-hit" d="M1022.17,-1467.28C986.32,-1372.51 949.79,-1222.78 1025,-1125 1088.36,-1042.62 1160.66,-1116.36 1251,-1065 1425.59,-965.74 1425.62,-884.34 1574,-749 1642.95,-686.11 1656.96,-665.68 1734,-613 1767.32,-590.22 1804.48,-568.14 1840.47,-548.26"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="1840.62,-548.18 1843.12,-543.39 1848.51,-543.85 1846.01,-548.65 1840.62,-548.18"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1357.94,-1014.5 1357.94,-1039.5 1409.94,-1039.5 1409.94,-1014.5 1357.94,-1014.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="1357.94" y="-1025.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Config</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1290.92,-2425.31C1285.37,-2356.75 1279,-2259.44 1279,-2174 1279,-2174 1279,-2174 1279,-1676 1279,-1153.52 1312.61,-844.5 1781,-613 1902.48,-552.96 2269.25,-505.28 2488.44,-481.19"/><path class="c4-hit" d="M1290.92,-2425.31C1285.37,-2356.75 1279,-2259.44 1279,-2174 1279,-2174 1279,-2174 1279,-1676 1279,-1153.52 1312.61,-844.5 1781,-613 1902.48,-552.96 2269.25,-505.28 2488.44,-481.19"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2488.68,-481.16 2492.82,-477.69 2497.62,-480.18 2493.48,-483.66 2488.68,-481.16"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1284.12,-1493.5 1284.12,-1518.5 1336.12,-1518.5 1336.12,-1493.5 1284.12,-1493.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="1284.12" y="-1504.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Config</text>
 </g>
 
-<g id="view_asbuilt_core-edge31" class="edge" data-from="asbuilt_core.tests" data-to="asbuilt_core.error">
+<g id="view_asbuilt_core-edge30" class="edge" data-from="asbuilt_core.tests" data-to="asbuilt_core.error">
 <title>asbuilt_core.tests → asbuilt_core.error</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M994.77,-1467.37C983.09,-1448.3 972.36,-1427.64 965,-1407 922.9,-1288.85 904.8,-1240.37 954,-1125 1003.17,-1009.69 1683.17,-429.63 1795,-373 2051.99,-242.87 2385.12,-182.62 2582.36,-156.67"/><path class="c4-hit" d="M994.77,-1467.37C983.09,-1448.3 972.36,-1427.64 965,-1407 922.9,-1288.85 904.8,-1240.37 954,-1125 1003.17,-1009.69 1683.17,-429.63 1795,-373 2051.99,-242.87 2385.12,-182.62 2582.36,-156.67"/>
-<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="2586.23" cy="-156.17" rx="3" ry="3"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1324.23,-826.5 1324.23,-851.5 1368.23,-851.5 1368.23,-826.5 1324.23,-826.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="1324.23" y="-837.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Error</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M1190.13,-2425.12C1126.27,-2362.54 1058,-2272.58 1058,-2174 1058,-2174 1058,-2174 1058,-1676 1058,-1443.78 1167,-1397.22 1167,-1165 1167,-1165 1167,-1165 1167,-462 1167,-267.79 2594,-174.03 3090.3,-147.29"/><path class="c4-hit" d="M1190.13,-2425.12C1126.27,-2362.54 1058,-2272.58 1058,-2174 1058,-2174 1058,-2174 1058,-1676 1058,-1443.78 1167,-1397.22 1167,-1165 1167,-1165 1167,-1165 1167,-462 1167,-267.79 2594,-174.03 3090.3,-147.29"/>
+<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="3094.26" cy="-147.07" rx="3" ry="3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1147.27,-1322.5 1147.27,-1347.5 1191.27,-1347.5 1191.27,-1322.5 1147.27,-1322.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="1147.27" y="-1333.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Error</text>
 </g>
 
-<g id="view_asbuilt_core-edge32" class="edge" data-from="asbuilt_core.read" data-to="asbuilt_core.emit">
-<title>asbuilt_core.read → asbuilt_core.emit</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M3818.82,-1125.37C3823.83,-1068.62 3830.33,-994.98 3835.47,-936.72"/><path class="c4-hit" d="M3818.82,-1125.37C3823.83,-1068.62 3830.33,-994.98 3835.47,-936.72"/>
-<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="3835.8" cy="-932.95" rx="3" ry="3"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3830.46,-1014.5 3830.46,-1039.5 3896.46,-1039.5 3896.46,-1014.5 3830.46,-1014.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="3830.46" y="-1025.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">HEADER</text>
+<g id="view_asbuilt_core-edge31" class="edge" data-from="asbuilt_core.svg" data-to="asbuilt_core.combine">
+<title>asbuilt_core.svg → asbuilt_core.combine</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M3150.69,-2083.1C3202.43,-2039.58 3264.72,-1987.19 3317.24,-1943.01"/><path class="c4-hit" d="M3150.69,-2083.1C3202.43,-2039.58 3264.72,-1987.19 3317.24,-1943.01"/>
+<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="3320.2" cy="-1940.51" rx="3" ry="3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3248.51,-1998 3248.51,-2023 3337.51,-2023 3337.51,-1998 3248.51,-1998" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="3248.51" y="-2009" font-family="Arial" font-size="14.00" fill="#c9c9c9">Mark, Marks</text>
 </g>
 
-<g id="view_asbuilt_core-edge33" class="edge" data-from="asbuilt_core.theme" data-to="asbuilt_core.config">
+<g id="view_asbuilt_core-edge32" class="edge" data-from="asbuilt_core.theme" data-to="asbuilt_core.config">
 <title>asbuilt_core.theme → asbuilt_core.config</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M1572.61,-1125.21C1564.66,-1083.11 1561.14,-1032.59 1575,-989 1631.6,-811 1783.71,-652.96 1892.07,-557.91"/><path class="c4-hit" d="M1572.61,-1125.21C1564.66,-1083.11 1561.14,-1032.59 1575,-989 1631.6,-811 1783.71,-652.96 1892.07,-557.91"/>
-<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="1894.83" cy="-555.5" rx="3" ry="3"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1703.18,-826.5 1703.18,-851.5 1792.18,-851.5 1792.18,-826.5 1703.18,-826.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="1703.18" y="-837.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">ThemeColor</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M2226.77,-2083.22C2148.64,-1933.78 2005,-1620.36 2005,-1336 2005,-1336 2005,-1336 2005,-838 2005,-614.06 2297.53,-522.37 2491.3,-486.21"/><path class="c4-hit" d="M2226.77,-2083.22C2148.64,-1933.78 2005,-1620.36 2005,-1336 2005,-1336 2005,-1336 2005,-838 2005,-614.06 2297.53,-522.37 2491.3,-486.21"/>
+<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="2495.08" cy="-485.51" rx="3" ry="3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2005.07,-1322.5 2005.07,-1347.5 2094.07,-1347.5 2094.07,-1322.5 2005.07,-1322.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="2005.07" y="-1333.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">ThemeColor</text>
 </g>
 
-<g id="view_asbuilt_core-edge34" class="edge" data-from="asbuilt_core.externals" data-to="asbuilt_core.config">
+<g id="view_asbuilt_core-edge33" class="edge" data-from="asbuilt_core.externals" data-to="asbuilt_core.config">
 <title>asbuilt_core.externals → asbuilt_core.config</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M2280.11,-749.37C2225.74,-691.93 2154.98,-617.17 2099.53,-558.59"/><path class="c4-hit" d="M2280.11,-749.37C2225.74,-691.93 2154.98,-617.17 2099.53,-558.59"/>
-<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="2096.96" cy="-555.87" rx="3" ry="3"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2218.71,-638.5 2218.71,-663.5 2270.71,-663.5 2270.71,-638.5 2218.71,-638.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="2218.71" y="-649.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Config</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M4433.22,-791.42C4380.25,-776.8 4320.83,-761.3 4266,-749 3992.23,-687.6 3180.34,-550.64 2826.73,-491.77"/><path class="c4-hit" d="M4433.22,-791.42C4380.25,-776.8 4320.83,-761.3 4266,-749 3992.23,-687.6 3180.34,-550.64 2826.73,-491.77"/>
+<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="2822.92" cy="-491.14" rx="3" ry="3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3962.98,-638.5 3962.98,-663.5 4014.98,-663.5 4014.98,-638.5 3962.98,-638.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="3962.98" y="-649.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Config</text>
 </g>
 
-<g id="view_asbuilt_core-edge35" class="edge" data-from="asbuilt_core.externals" data-to="asbuilt_core.model">
+<g id="view_asbuilt_core-edge34" class="edge" data-from="asbuilt_core.externals" data-to="asbuilt_core.model">
 <title>asbuilt_core.externals → asbuilt_core.model</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M2412.75,-749.25C2439.75,-705.07 2476.1,-652.76 2517,-613 2536.77,-593.78 2559.39,-575.69 2582.59,-559.19"/><path class="c4-hit" d="M2412.75,-749.25C2439.75,-705.07 2476.1,-652.76 2517,-613 2536.77,-593.78 2559.39,-575.69 2582.59,-559.19"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2582.65,-559.14 2584.62,-554.1 2590.03,-553.97 2588.06,-559.01 2582.65,-559.14"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2517,-613 2517,-689 2719,-689 2719,-613 2517,-613" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="2517" y="-675" font-family="Arial" font-size="14.00" fill="#c9c9c9">Element, ElementKind, Id,</text>
-<text xml:space="preserve" text-anchor="start" x="2517" y="-658.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">Model, Relation, RelationKind,</text>
-<text xml:space="preserve" text-anchor="start" x="2517" y="-641.4" font-family="Arial" font-size="14.00" fill="#c9c9c9">SURVEY_KINDS, dotted,</text>
-<text xml:space="preserve" text-anchor="start" x="2517" y="-624.6" font-family="Arial" font-size="14.00" fill="#c9c9c9">sanitize_id, sanitize_segment</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M4486.95,-749.3C4463.51,-729.54 4438.86,-708.62 4416,-689 4367.08,-647 4313.36,-600.09 4267.74,-560.02"/><path class="c4-hit" d="M4486.95,-749.3C4463.51,-729.54 4438.86,-708.62 4416,-689 4367.08,-647 4313.36,-600.09 4267.74,-560.02"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="4267.73,-560.01 4262.36,-559.3 4260.96,-554.07 4266.32,-554.79 4267.73,-560.01"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="4416,-613 4416,-689 4618,-689 4618,-613 4416,-613" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="4416" y="-675" font-family="Arial" font-size="14.00" fill="#c9c9c9">Element, ElementKind, Id,</text>
+<text xml:space="preserve" text-anchor="start" x="4416" y="-658.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">Model, Relation, RelationKind,</text>
+<text xml:space="preserve" text-anchor="start" x="4416" y="-641.4" font-family="Arial" font-size="14.00" fill="#c9c9c9">SURVEY_KINDS, dotted,</text>
+<text xml:space="preserve" text-anchor="start" x="4416" y="-624.6" font-family="Arial" font-size="14.00" fill="#c9c9c9">sanitize_id, sanitize_segment</text>
 </g>
 
-<g id="view_asbuilt_core-edge36" class="edge" data-from="asbuilt_core.externals" data-to="asbuilt_core.error">
+<g id="view_asbuilt_core-edge35" class="edge" data-from="asbuilt_core.externals" data-to="asbuilt_core.error">
 <title>asbuilt_core.externals → asbuilt_core.error</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M2360.87,-749.14C2361.41,-650.34 2374.55,-489.36 2445,-373 2478.41,-317.82 2530.07,-270.95 2581.44,-233.98"/><path class="c4-hit" d="M2360.87,-749.14C2361.41,-650.34 2374.55,-489.36 2445,-373 2478.41,-317.82 2530.07,-270.95 2581.44,-233.98"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2581.54,-233.91 2583.47,-228.86 2588.88,-228.7 2586.94,-233.75 2581.54,-233.91"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2445,-450.5 2445,-475.5 2535,-475.5 2535,-450.5 2445,-450.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="2445" y="-461.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Error, Result</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M4636.82,-749.06C4651.6,-706.57 4660.07,-655.77 4641,-613 4576.04,-467.26 4516.3,-445.18 4374,-373 4064.59,-216.05 3655.79,-164.33 3428.69,-147.31"/><path class="c4-hit" d="M4636.82,-749.06C4651.6,-706.57 4660.07,-655.77 4641,-613 4576.04,-467.26 4516.3,-445.18 4374,-373 4064.59,-216.05 3655.79,-164.33 3428.69,-147.31"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="3428.46,-147.29 3423.75,-149.96 3419.48,-146.63 3424.19,-143.97 3428.46,-147.29"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="4608.55,-450.5 4608.55,-475.5 4698.55,-475.5 4698.55,-450.5 4608.55,-450.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="4608.55" y="-461.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Error, Result</text>
 </g>
 
-<g id="view_asbuilt_core-edge37" class="edge" data-from="asbuilt_core.emit" data-to="asbuilt_core.model">
-<title>asbuilt_core.emit → asbuilt_core.model</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M3684.11,-778.72C3656.44,-768.67 3627.92,-758.44 3601,-749 3365.3,-666.39 3091.1,-575.49 2919.04,-519.07"/><path class="c4-hit" d="M3684.11,-778.72C3656.44,-768.67 3627.92,-758.44 3601,-749 3365.3,-666.39 3091.1,-575.49 2919.04,-519.07"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2911.96,-516.75 2920.14,-515.88 2913.37,-516.68 2919.25,-518.61 2919.09,-519.09 2918.94,-519.56 2913.06,-517.64 2918.04,-522.29 2911.96,-516.75"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3415.13,-630 3415.13,-672 3638.13,-672 3638.13,-630 3415.13,-630" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="3415.13" y="-658" font-family="Arial" font-size="14.00" fill="#c9c9c9">Element, Id, Model, RelationKind,</text>
-<text xml:space="preserve" text-anchor="start" x="3415.13" y="-641.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">sanitize_id, sanitize_segment</text>
+<g id="view_asbuilt_core-edge36" class="edge" data-from="asbuilt_core.combine" data-to="asbuilt_core.check">
+<title>asbuilt_core.combine → asbuilt_core.check</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M3547.17,-1758.11C3611.01,-1710.09 3689.85,-1650.79 3754.88,-1601.87"/><path class="c4-hit" d="M3547.17,-1758.11C3611.01,-1710.09 3689.85,-1650.79 3754.88,-1601.87"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="3760.79,-1597.42 3756.83,-1604.63 3760.04,-1598.61 3755.1,-1602.33 3754.8,-1601.93 3754.5,-1601.53 3759.44,-1597.81 3752.77,-1599.23 3760.79,-1597.42"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3682.06,-1664.5 3682.06,-1689.5 3873.06,-1689.5 3873.06,-1664.5 3682.06,-1664.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="3682.06" y="-1675.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Change, changes, items, line</text>
 </g>
 
-<g id="view_asbuilt_core-edge38" class="edge" data-from="asbuilt_core.config" data-to="asbuilt_core.error">
+<g id="view_asbuilt_core-edge37" class="edge" data-from="asbuilt_core.combine" data-to="asbuilt_core.read">
+<title>asbuilt_core.combine → asbuilt_core.read</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M3423.11,-1758.31C3421.27,-1665.61 3430.96,-1519.52 3498,-1416 3549.08,-1337.13 3634.63,-1277.58 3711.94,-1236.33"/><path class="c4-hit" d="M3423.11,-1758.31C3421.27,-1665.61 3430.96,-1519.52 3498,-1416 3549.08,-1337.13 3634.63,-1277.58 3711.94,-1236.33"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="3711.77,-1236.42 3714.35,-1231.67 3719.73,-1232.23 3717.15,-1236.98 3711.77,-1236.42"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3498,-1485 3498,-1527 3666,-1527 3666,-1485 3498,-1485" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="3498" y="-1513" font-family="Arial" font-size="14.00" fill="#c9c9c9">Written, WrittenElement,</text>
+<text xml:space="preserve" text-anchor="start" x="3498" y="-1496.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">WrittenRelation</text>
+</g>
+
+<g id="view_asbuilt_core-edge38" class="edge" data-from="asbuilt_core.combine" data-to="asbuilt_core.model">
+<title>asbuilt_core.combine → asbuilt_core.model</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M3403.01,-1758.28C3343.24,-1533.79 3222.81,-937.98 3520,-613 3582.2,-544.98 3821.09,-503.42 3988.44,-482.04"/><path class="c4-hit" d="M3403.01,-1758.28C3343.24,-1533.79 3222.81,-937.98 3520,-613 3582.2,-544.98 3821.09,-503.42 3988.44,-482.04"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="3988.64,-482.02 3992.73,-478.48 3997.57,-480.89 3993.48,-484.43 3988.64,-482.02"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3334.57,-1134.5 3334.57,-1193.5 3536.57,-1193.5 3536.57,-1134.5 3334.57,-1134.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="3334.57" y="-1179.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Element, ElementKind,</text>
+<text xml:space="preserve" text-anchor="start" x="3334.57" y="-1162.7" font-family="Arial" font-size="14.00" fill="#c9c9c9">Model, Relation, RelationKind,</text>
+<text xml:space="preserve" text-anchor="start" x="3334.57" y="-1145.9" font-family="Arial" font-size="14.00" fill="#c9c9c9">SURVEY_KINDS, sanitize_id</text>
+</g>
+
+<g id="view_asbuilt_core-edge39" class="edge" data-from="asbuilt_core.config" data-to="asbuilt_core.error">
 <title>asbuilt_core.config → asbuilt_core.error</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M2128.37,-373.05C2171.93,-343.15 2222.7,-311.47 2272,-288 2370.06,-241.33 2486.25,-204.73 2579.53,-179.48"/><path class="c4-hit" d="M2128.37,-373.05C2171.93,-343.15 2222.7,-311.47 2272,-288 2370.06,-241.33 2486.25,-204.73 2579.53,-179.48"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2579.77,-179.41 2583.34,-175.35 2588.47,-177.08 2584.9,-181.14 2579.77,-179.41"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2272,-288 2272,-313 2362,-313 2362,-288 2272,-288" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="2272" y="-299" font-family="Arial" font-size="14.00" fill="#c9c9c9">Error, Result</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M2818.73,-375.87C2902,-330.97 3003.83,-276.06 3088.48,-230.41"/><path class="c4-hit" d="M2818.73,-375.87C2902,-330.97 3003.83,-276.06 3088.48,-230.41"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="3088.68,-230.3 3091.22,-225.52 3096.6,-226.03 3094.07,-230.81 3088.68,-230.3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2976.46,-288 2976.46,-313 3066.46,-313 3066.46,-288 2976.46,-288" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="2976.46" y="-299" font-family="Arial" font-size="14.00" fill="#c9c9c9">Error, Result</text>
 </g>
 
-<g id="view_asbuilt_core-edge39" class="edge" data-from="asbuilt_core.model" data-to="asbuilt_core.error">
+<g id="view_asbuilt_core-edge40" class="edge" data-from="asbuilt_core.check" data-to="asbuilt_core.read">
+<title>asbuilt_core.check → asbuilt_core.read</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M3881,-1416.11C3881,-1369.36 3881,-1311.91 3881,-1263.77"/><path class="c4-hit" d="M3881,-1416.11C3881,-1369.36 3881,-1311.91 3881,-1263.77"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="3881,-1256.39 3884.38,-1263.89 3881.5,-1257.71 3881.5,-1263.89 3881,-1263.89 3880.5,-1263.89 3880.5,-1257.71 3877.63,-1263.89 3881,-1256.39"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3881,-1314 3881,-1356 4096,-1356 4096,-1314 3881,-1314" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="3881" y="-1342" font-family="Arial" font-size="14.00" fill="#c9c9c9">Written, WrittenElement,</text>
+<text xml:space="preserve" text-anchor="start" x="3881" y="-1325.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">WrittenRelation, normalize, read</text>
+</g>
+
+<g id="view_asbuilt_core-edge41" class="edge" data-from="asbuilt_core.read" data-to="asbuilt_core.emit">
+<title>asbuilt_core.read → asbuilt_core.emit</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M3927.68,-1074.31C3950.3,-1031.32 3977.51,-979.63 4000.61,-935.74"/><path class="c4-hit" d="M3927.68,-1074.31C3950.3,-1031.32 3977.51,-979.63 4000.61,-935.74"/>
+<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="4002.42" cy="-932.31" rx="3" ry="3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3971.1,-989 3971.1,-1014 4037.1,-1014 4037.1,-989 3971.1,-989" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="3971.1" y="-1000" font-family="Arial" font-size="14.00" fill="#c9c9c9">HEADER</text>
+</g>
+
+<g id="view_asbuilt_core-edge42" class="edge" data-from="asbuilt_core.emit" data-to="asbuilt_core.model">
+<title>asbuilt_core.emit → asbuilt_core.model</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M4049.89,-749.13C4051.62,-707 4057.02,-656.49 4071,-613 4076.6,-595.59 4084.51,-578.03 4093.32,-561.38"/><path class="c4-hit" d="M4049.89,-749.13C4051.62,-707 4057.02,-656.49 4071,-613 4076.6,-595.59 4084.51,-578.03 4093.32,-561.38"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="4096.84,-554.9 4096.23,-563.1 4096.65,-556.29 4093.7,-561.73 4093.26,-561.49 4092.82,-561.25 4095.77,-555.81 4090.3,-559.88 4096.84,-554.9"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="4071,-630 4071,-672 4294,-672 4294,-630 4071,-630" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="4071" y="-658" font-family="Arial" font-size="14.00" fill="#c9c9c9">Element, Id, Model, RelationKind,</text>
+<text xml:space="preserve" text-anchor="start" x="4071" y="-641.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">sanitize_id, sanitize_segment</text>
+</g>
+
+<g id="view_asbuilt_core-edge43" class="edge" data-from="asbuilt_core.model" data-to="asbuilt_core.error">
 <title>asbuilt_core.model → asbuilt_core.error</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M2750,-373.31C2750,-331.65 2750,-281.81 2750,-238.83"/><path class="c4-hit" d="M2750,-373.31C2750,-331.65 2750,-281.81 2750,-238.83"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2750,-238.57 2747,-234.07 2750,-229.57 2753,-234.07 2750,-238.57"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2750,-288 2750,-313 2840,-313 2840,-288 2750,-288" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="2750" y="-299" font-family="Arial" font-size="14.00" fill="#c9c9c9">Error, Result</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M3999.22,-404.72C3838.65,-347.16 3592.07,-258.76 3427.98,-199.94"/><path class="c4-hit" d="M3999.22,-404.72C3838.65,-347.16 3592.07,-258.76 3427.98,-199.94"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="3427.95,-199.93 3422.7,-201.23 3419.48,-196.89 3424.73,-195.58 3427.95,-199.93"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3735.52,-288 3735.52,-313 3825.52,-313 3825.52,-288 3735.52,-288" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="3735.52" y="-299" font-family="Arial" font-size="14.00" fill="#c9c9c9">Error, Result</text>
 </g>
 
-<g id="view_asbuilt_core-edge1" class="edge" data-from="asbuilt" data-to="asbuilt_core.check">
-<title>asbuilt → asbuilt_core.check</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="5,2" d="M2357.73,-1915.04C2583.62,-1897.45 3005.66,-1847.35 3336,-1708.2 3369.85,-1693.94 3403.71,-1673.76 3434.22,-1652.79"/><path class="c4-hit" d="M2357.73,-1915.04C2583.62,-1897.45 3005.66,-1847.35 3336,-1708.2 3369.85,-1693.94 3403.71,-1673.76 3434.22,-1652.79"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="3435.6,-1655.03 3440.25,-1648.59 3432.6,-1650.73 3435.6,-1655.03"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3307.31,-1733.2 3307.31,-1758.2 3340.31,-1758.2 3340.31,-1733.2 3307.31,-1733.2" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="3307.31" y="-1744.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">[...]</text>
-</g>
-
-<g id="view_asbuilt_core-edge2" class="edge" data-from="asbuilt" data-to="asbuilt_core.conform">
+<g id="view_asbuilt_core-edge1" class="edge" data-from="asbuilt" data-to="asbuilt_core.conform">
 <title>asbuilt → asbuilt_core.conform</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="5,2" d="M2357.84,-1902.56C2485.49,-1881.31 2666.75,-1842.12 2814,-1775.2 2883.26,-1743.73 2953.07,-1695.91 3008.58,-1653.14"/><path class="c4-hit" d="M2357.84,-1902.56C2485.49,-1881.31 2666.75,-1842.12 2814,-1775.2 2883.26,-1743.73 2953.07,-1695.91 3008.58,-1653.14"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="3009.96,-1655.4 3014.28,-1648.73 3006.74,-1651.25 3009.96,-1655.4"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2913.14,-1733.2 2913.14,-1758.2 2946.14,-1758.2 2946.14,-1733.2 2913.14,-1733.2" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="2913.14" y="-1744.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">[...]</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="5,2" d="M1319.67,-2793.45C1379.79,-2754.84 1450.68,-2708.78 1514,-2666.2 1540.25,-2648.55 1568.09,-2629.41 1594.73,-2610.9"/><path class="c4-hit" d="M1319.67,-2793.45C1379.79,-2754.84 1450.68,-2708.78 1514,-2666.2 1540.25,-2648.55 1568.09,-2629.41 1594.73,-2610.9"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="1596.19,-2613.08 1600.84,-2606.65 1593.19,-2608.78 1596.19,-2613.08"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1496.22,-2691.2 1496.22,-2716.2 1529.22,-2716.2 1529.22,-2691.2 1496.22,-2691.2" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="1496.22" y="-2702.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">[...]</text>
 </g>
 
-<g id="view_asbuilt_core-edge3" class="edge" data-from="asbuilt" data-to="asbuilt_core.docs">
+<g id="view_asbuilt_core-edge2" class="edge" data-from="asbuilt" data-to="asbuilt_core.docs">
 <title>asbuilt → asbuilt_core.docs</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M2076.76,-1835.5C2054.44,-1816.75 2032.17,-1796.23 2013,-1775.2 1980.2,-1739.21 1949.53,-1695.1 1924.99,-1656.05"/><path class="c4-hit" d="M2076.76,-1835.5C2054.44,-1816.75 2032.17,-1796.23 2013,-1775.2 1980.2,-1739.21 1949.53,-1695.1 1924.99,-1656.05"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="1924.92,-1655.93 1920,-1653.7 1920.16,-1648.29 1925.09,-1650.53 1924.92,-1655.93"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2013,-1716.2 2013,-1775.2 2208,-1775.2 2208,-1716.2 2013,-1716.2" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="2013" y="-1761.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">DocsOptions,</text>
-<text xml:space="preserve" text-anchor="start" x="2013" y="-1744.4" font-family="Arial" font-size="14.00" fill="#c9c9c9">GENERATOR_META_PREFIX,</text>
-<text xml:space="preserve" text-anchor="start" x="2013" y="-1727.6" font-family="Arial" font-size="14.00" fill="#c9c9c9">generate</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1339.82,-2850.82C1688.73,-2782.31 2516.08,-2619.86 2874.52,-2549.47"/><path class="c4-hit" d="M1339.82,-2850.82C1688.73,-2782.31 2516.08,-2619.86 2874.52,-2549.47"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2874.65,-2549.45 2878.49,-2545.64 2883.48,-2547.72 2879.64,-2551.53 2874.65,-2549.45"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2224.16,-2674.2 2224.16,-2733.2 2419.16,-2733.2 2419.16,-2674.2 2224.16,-2674.2" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="2224.16" y="-2719.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">DocsOptions,</text>
+<text xml:space="preserve" text-anchor="start" x="2224.16" y="-2702.4" font-family="Arial" font-size="14.00" fill="#c9c9c9">GENERATOR_META_PREFIX,</text>
+<text xml:space="preserve" text-anchor="start" x="2224.16" y="-2685.6" font-family="Arial" font-size="14.00" fill="#c9c9c9">generate</text>
 </g>
 
-<g id="view_asbuilt_core-edge4" class="edge" data-from="asbuilt" data-to="asbuilt_core.frontend">
+<g id="view_asbuilt_core-edge3" class="edge" data-from="asbuilt" data-to="asbuilt_core.frontend">
 <title>asbuilt → asbuilt_core.frontend</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M2300.67,-1835.32C2364.24,-1780.28 2445.84,-1709.64 2510.78,-1653.42"/><path class="c4-hit" d="M2300.67,-1835.32C2364.24,-1780.28 2445.84,-1709.64 2510.78,-1653.42"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2516.37,-1648.58 2512.9,-1656.04 2515.7,-1649.82 2511.02,-1653.87 2510.7,-1653.49 2510.37,-1653.12 2515.05,-1649.07 2508.49,-1650.94 2516.37,-1648.58"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2434.83,-1733.2 2434.83,-1758.2 2552.83,-1758.2 2552.83,-1733.2 2434.83,-1733.2" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="2434.83" y="-1744.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">Frontend, survey</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1339.99,-2865.78C1929.15,-2805.33 3974.82,-2595.44 4579.44,-2533.4"/><path class="c4-hit" d="M1339.99,-2865.78C1929.15,-2805.33 3974.82,-2595.44 4579.44,-2533.4"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="4586.69,-2532.65 4579.57,-2536.78 4585.43,-2533.29 4579.28,-2533.92 4579.23,-2533.42 4579.18,-2532.92 4585.33,-2532.29 4578.88,-2530.06 4586.69,-2532.65"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3178.18,-2691.2 3178.18,-2716.2 3296.18,-2716.2 3296.18,-2691.2 3178.18,-2691.2" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="3178.18" y="-2702.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">Frontend, survey</text>
 </g>
 
-<g id="view_asbuilt_core-edge5" class="edge" data-from="asbuilt" data-to="asbuilt_core.read">
-<title>asbuilt → asbuilt_core.read</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M2038,-1923.82C1602.83,-1917.66 453.29,-1864.35 806,-1467 913.28,-1346.15 2655.6,-1322.84 2900,-1305 3159.96,-1286.02 3460.77,-1254.83 3643.37,-1234.86"/><path class="c4-hit" d="M2038,-1923.82C1602.83,-1917.66 453.29,-1864.35 806,-1467 913.28,-1346.15 2655.6,-1322.84 2900,-1305 3159.96,-1286.02 3460.77,-1254.83 3643.37,-1234.86"/>
-<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="3647.19" cy="-1234.45" rx="3" ry="3"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="806,-1544.5 806,-1569.5 847,-1569.5 847,-1544.5 806,-1544.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="806" y="-1555.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">read</text>
-</g>
-
-<g id="view_asbuilt_core-edge6" class="edge" data-from="asbuilt" data-to="asbuilt_core.svg">
+<g id="view_asbuilt_core-edge4" class="edge" data-from="asbuilt" data-to="asbuilt_core.svg">
 <title>asbuilt → asbuilt_core.svg</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="5,2" d="M2038.15,-1920.73C1715.67,-1911.58 999.23,-1879.77 780,-1775.2 485.42,-1634.7 729.24,-1147.45 852.38,-937.5"/><path class="c4-hit" d="M2038.15,-1920.73C1715.67,-1911.58 999.23,-1879.77 780,-1775.2 485.42,-1634.7 729.24,-1147.45 852.38,-937.5"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="854.52,-939.03 856.07,-931.23 850,-936.36 854.52,-939.03"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="663.12,-1373.5 663.12,-1398.5 696.12,-1398.5 696.12,-1373.5 663.12,-1373.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="663.12" y="-1384.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">[...]</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="5,2" d="M1111.71,-2793.44C1042.82,-2692.43 958.8,-2528.15 1051,-2425 1265.6,-2184.91 2171.94,-2306.55 2491,-2263 2620.05,-2245.39 2765.41,-2221.89 2874.85,-2203.47"/><path class="c4-hit" d="M1111.71,-2793.44C1042.82,-2692.43 958.8,-2528.15 1051,-2425 1265.6,-2184.91 2171.94,-2306.55 2491,-2263 2620.05,-2245.39 2765.41,-2221.89 2874.85,-2203.47"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2875.05,-2206.1 2882.01,-2202.26 2874.18,-2200.92 2875.05,-2206.1"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1051,-2502.5 1051,-2527.5 1084,-2527.5 1084,-2502.5 1051,-2502.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="1051" y="-2513.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">[...]</text>
 </g>
 
-<g id="view_asbuilt_core-edge7" class="edge" data-from="asbuilt" data-to="asbuilt_core.emit">
-<title>asbuilt → asbuilt_core.emit</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M2357.94,-1917.78C2791.46,-1898.76 3964.17,-1835.86 4078,-1708.2 4276.25,-1485.87 4048.95,-1112.62 3920.34,-936.95"/><path class="c4-hit" d="M2357.94,-1917.78C2791.46,-1898.76 3964.17,-1835.86 4078,-1708.2 4276.25,-1485.87 4048.95,-1112.62 3920.34,-936.95"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="3915.93,-930.96 3923.1,-935 3917.11,-931.72 3920.78,-936.7 3920.38,-937 3919.97,-937.3 3916.31,-932.31 3917.66,-939 3915.93,-930.96"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="4148.15,-1373.5 4148.15,-1398.5 4189.15,-1398.5 4189.15,-1373.5 4148.15,-1373.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="4148.15" y="-1384.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">emit</text>
-</g>
-
-<g id="view_asbuilt_core-edge8" class="edge" data-from="asbuilt" data-to="asbuilt_core.config">
+<g id="view_asbuilt_core-edge5" class="edge" data-from="asbuilt" data-to="asbuilt_core.config">
 <title>asbuilt → asbuilt_core.config</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="5,2" d="M2038.13,-1919.86C1588.19,-1906.63 333.19,-1862.25 170,-1775.2 61.84,-1717.51 0,-1680.59 0,-1558 0,-1558 0,-1558 0,-838 0,-712.67 60.15,-673.34 170,-613 314.28,-533.75 1412.13,-485.73 1840.02,-469.86"/><path class="c4-hit" d="M2038.13,-1919.86C1588.19,-1906.63 333.19,-1862.25 170,-1775.2 61.84,-1717.51 0,-1680.59 0,-1558 0,-1558 0,-1558 0,-838 0,-712.67 60.15,-673.34 170,-613 314.28,-533.75 1412.13,-485.73 1840.02,-469.86"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="1839.89,-472.5 1847.29,-469.59 1839.7,-467.25 1839.89,-472.5"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="0,-1202.5 0,-1227.5 33,-1227.5 33,-1202.5 0,-1202.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="0" y="-1213.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">[...]</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="5,2" d="M1020.19,-2855.16C747.63,-2804.47 222,-2684.82 222,-2516 222,-2516 222,-2516 222,-838 222,-608.32 1934.98,-500.88 2488.63,-472.15"/><path class="c4-hit" d="M1020.19,-2855.16C747.63,-2804.47 222,-2684.82 222,-2516 222,-2516 222,-2516 222,-838 222,-608.32 1934.98,-500.88 2488.63,-472.15"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2488.72,-474.77 2496.08,-471.77 2488.45,-469.53 2488.72,-474.77"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="222,-1664.5 222,-1689.5 255,-1689.5 255,-1664.5 222,-1664.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="222" y="-1675.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">[...]</text>
+</g>
+
+<g id="view_asbuilt_core-edge6" class="edge" data-from="asbuilt" data-to="asbuilt_core.check">
+<title>asbuilt → asbuilt_core.check</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1339.97,-2878.24C2041.93,-2860.21 4820.95,-2781.75 4964,-2666.2 5316.56,-2381.42 5213.22,-1889.85 4825,-1656 4712.3,-1588.11 4365.59,-1618.72 4236,-1596 4174.81,-1585.27 4108.58,-1569.76 4050.08,-1554.68"/><path class="c4-hit" d="M1339.97,-2878.24C2041.93,-2860.21 4820.95,-2781.75 4964,-2666.2 5316.56,-2381.42 5213.22,-1889.85 4825,-1656 4712.3,-1588.11 4365.59,-1618.72 4236,-1596 4174.81,-1585.27 4108.58,-1569.76 4050.08,-1554.68"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="4043.12,-1552.87 4051.23,-1551.49 4044.52,-1552.72 4050.51,-1554.27 4050.38,-1554.75 4050.26,-1555.24 4044.27,-1553.68 4049.54,-1558.02 4043.12,-1552.87"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="5179.63,-2160.5 5179.63,-2185.5 5212.63,-2185.5 5212.63,-2160.5 5179.63,-2160.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="5179.63" y="-2171.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">[...]</text>
+</g>
+
+<g id="view_asbuilt_core-edge7" class="edge" data-from="asbuilt" data-to="asbuilt_core.read">
+<title>asbuilt → asbuilt_core.read</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M1020.08,-2829.39C887.28,-2774.28 720,-2673.58 720,-2516 720,-2516 720,-2516 720,-1505 720,-1343.17 874.83,-1359.96 1030,-1314 1300.04,-1234.02 3285.47,-1295.72 3564,-1254 3613.23,-1246.62 3665.66,-1233.97 3713.4,-1220.48"/><path class="c4-hit" d="M1020.08,-2829.39C887.28,-2774.28 720,-2673.58 720,-2516 720,-2516 720,-2516 720,-1505 720,-1343.17 874.83,-1359.96 1030,-1314 1300.04,-1234.02 3285.47,-1295.72 3564,-1254 3613.23,-1246.62 3665.66,-1233.97 3713.4,-1220.48"/>
+<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="3717.18" cy="-1219.4" rx="3" ry="3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="720,-1998 720,-2023 761,-2023 761,-1998 720,-1998" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="720" y="-2009" font-family="Arial" font-size="14.00" fill="#c9c9c9">read</text>
+</g>
+
+<g id="view_asbuilt_core-edge8" class="edge" data-from="asbuilt" data-to="asbuilt_core.emit">
+<title>asbuilt → asbuilt_core.emit</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1020.1,-2866.31C818.52,-2836.44 498,-2751.86 498,-2516 498,-2516 498,-2516 498,-1163 498,-990.98 3174.32,-874.25 3881.39,-846.41"/><path class="c4-hit" d="M1020.1,-2866.31C818.52,-2836.44 498,-2751.86 498,-2516 498,-2516 498,-2516 498,-1163 498,-990.98 3174.32,-874.25 3881.39,-846.41"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="3888.71,-846.13 3881.35,-849.79 3887.41,-846.68 3881.23,-846.92 3881.21,-846.42 3881.19,-845.92 3887.38,-845.68 3881.08,-843.05 3888.71,-846.13"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="498,-1835.5 498,-1860.5 539,-1860.5 539,-1835.5 498,-1835.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="498" y="-1846.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">emit</text>
 </g>
 
 <g id="view_asbuilt_core-edge9" class="edge" data-from="asbuilt" data-to="asbuilt_core.model">
 <title>asbuilt → asbuilt_core.model</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="5,2" d="M2038.07,-1916.18C1700.88,-1898.03 927.38,-1849.53 675,-1775.2 472.65,-1715.6 253,-1768.94 253,-1558 253,-1558 253,-1558 253,-838 253,-636.31 498.6,-779.36 698,-749 723.74,-745.08 2536.94,-560.03 2562,-553 2568.1,-551.29 2574.25,-549.39 2580.42,-547.35"/><path class="c4-hit" d="M2038.07,-1916.18C1700.88,-1898.03 927.38,-1849.53 675,-1775.2 472.65,-1715.6 253,-1768.94 253,-1558 253,-1558 253,-1558 253,-838 253,-636.31 498.6,-779.36 698,-749 723.74,-745.08 2536.94,-560.03 2562,-553 2568.1,-551.29 2574.25,-549.39 2580.42,-547.35"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2581.01,-549.92 2587.24,-545 2579.3,-544.96 2581.01,-549.92"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="253,-1202.5 253,-1227.5 286,-1227.5 286,-1202.5 253,-1202.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="253" y="-1213.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">[...]</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="5,2" d="M1339.91,-2881.78C2088.57,-2879.14 5217.78,-2860.5 5379,-2733.2 5457.6,-2671.14 5439,-2616.15 5439,-2516 5439,-2516 5439,-2516 5439,-1676 5439,-1110.32 5239.76,-876.12 4739,-613 4582.98,-531.02 4515.53,-604.58 4347,-553 4340.88,-551.13 4334.71,-549.09 4328.52,-546.91"/><path class="c4-hit" d="M1339.91,-2881.78C2088.57,-2879.14 5217.78,-2860.5 5379,-2733.2 5457.6,-2671.14 5439,-2616.15 5439,-2516 5439,-2516 5439,-2516 5439,-1676 5439,-1110.32 5239.76,-876.12 4739,-613 4582.98,-531.02 4515.53,-604.58 4347,-553 4340.88,-551.13 4334.71,-549.09 4328.52,-546.91"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="4329.58,-544.5 4321.63,-544.42 4327.79,-549.44 4329.58,-544.5"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="5439,-1664.5 5439,-1689.5 5472,-1689.5 5472,-1664.5 5439,-1664.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="5439" y="-1675.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">[...]</text>
 </g>
 
 <g id="view_asbuilt_core-edge10" class="edge" data-from="asbuilt" data-to="asbuilt_core.error">
 <title>asbuilt → asbuilt_core.error</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M2357.88,-1919.71C2750.21,-1907.37 3751.84,-1867.53 4072,-1775.2 4133.7,-1757.41 4165.31,-1762.23 4200,-1708.2 4432.82,-1345.62 4338.15,-1077.24 4059,-749 3755.16,-391.73 3196.44,-230.88 2917.55,-170.16"/><path class="c4-hit" d="M2357.88,-1919.71C2750.21,-1907.37 3751.84,-1867.53 4072,-1775.2 4133.7,-1757.41 4165.31,-1762.23 4200,-1708.2 4432.82,-1345.62 4338.15,-1077.24 4059,-749 3755.16,-391.73 3196.44,-230.88 2917.55,-170.16"/>
-<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="2913.7" cy="-169.32" rx="3" ry="3"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="4271.36,-1014.5 4271.36,-1039.5 4315.36,-1039.5 4315.36,-1014.5 4271.36,-1014.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="4271.36" y="-1025.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Error</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M1020.25,-2866.41C697.88,-2830.11 0,-2727.15 0,-2516 0,-2516 0,-2516 0,-462 0,-305.11 2424.12,-178.55 3090.34,-146.73"/><path class="c4-hit" d="M1020.25,-2866.41C697.88,-2830.11 0,-2727.15 0,-2516 0,-2516 0,-2516 0,-462 0,-305.11 2424.12,-178.55 3090.34,-146.73"/>
+<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="3094.11" cy="-146.55" rx="3" ry="3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="0,-1493.5 0,-1518.5 44,-1518.5 44,-1493.5 0,-1493.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="0" y="-1504.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Error</text>
 </g>
 
 <g id="view_asbuilt_core-edge11" class="edge" data-from="asbuilt_rust" data-to="asbuilt_core.frontend">
 <title>asbuilt_rust → asbuilt_core.frontend</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M4560.12,-1921.65C4111.9,-1913.22 2866.18,-1880.46 2717,-1775.2 2677.86,-1747.58 2654.47,-1700.29 2640.6,-1656.87"/><path class="c4-hit" d="M4560.12,-1921.65C4111.9,-1913.22 2866.18,-1880.46 2717,-1775.2 2677.86,-1747.58 2654.47,-1700.29 2640.6,-1656.87"/>
-<polygon fill="none" stroke="#8d8d8d" stroke-width="2" points="2643.11,-1656.11 2638.41,-1649.7 2638.09,-1657.64 2643.11,-1656.11"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2717,-1733.2 2717,-1758.2 2787,-1758.2 2787,-1733.2 2717,-1733.2" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="2717" y="-1744.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">Frontend</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M5873,-2836.89C5768.99,-2807.41 5630.44,-2768.09 5508,-2733.2 5305.5,-2675.49 5072.71,-2608.83 4918.9,-2564.74"/><path class="c4-hit" d="M5873,-2836.89C5768.99,-2807.41 5630.44,-2768.09 5508,-2733.2 5305.5,-2675.49 5072.71,-2608.83 4918.9,-2564.74"/>
+<polygon fill="none" stroke="#8d8d8d" stroke-width="2" points="4919.73,-2562.24 4911.8,-2562.7 4918.29,-2567.29 4919.73,-2562.24"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="5508,-2691.2 5508,-2716.2 5578,-2716.2 5578,-2691.2 5508,-2691.2" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="5508" y="-2702.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">Frontend</text>
 </g>
 
-<g id="view_asbuilt_core-edge12" class="edge" data-from="asbuilt_rust" data-to="asbuilt_core.read">
-<title>asbuilt_rust → asbuilt_core.read</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M4581.43,-1835.23C4432.52,-1737.22 4191.57,-1571.57 4001,-1407 3966.94,-1377.58 3931.64,-1343.3 3900.85,-1311.96"/><path class="c4-hit" d="M4581.43,-1835.23C4432.52,-1737.22 4191.57,-1571.57 4001,-1407 3966.94,-1377.58 3931.64,-1343.3 3900.85,-1311.96"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="3895.64,-1306.64 3903.3,-1309.64 3896.92,-1307.23 3901.25,-1311.65 3900.89,-1312 3900.53,-1312.35 3896.2,-1307.93 3898.48,-1314.36 3895.64,-1306.64"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="4393.07,-1544.5 4393.07,-1569.5 4434.07,-1569.5 4434.07,-1544.5 4393.07,-1544.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="4393.07" y="-1555.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">read</text>
-</g>
-
-<g id="view_asbuilt_core-edge13" class="edge" data-from="asbuilt_rust" data-to="asbuilt_core.emit">
-<title>asbuilt_rust → asbuilt_core.emit</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M4726.23,-1835.27C4734,-1649.92 4723.87,-1220.34 4489,-989 4422.59,-923.58 4181.33,-881.24 4013.5,-859"/><path class="c4-hit" d="M4726.23,-1835.27C4734,-1649.92 4723.87,-1220.34 4489,-989 4422.59,-923.58 4181.33,-881.24 4013.5,-859"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="4006.23,-858.04 4014.1,-855.67 4007.59,-857.72 4013.73,-858.52 4013.66,-859.02 4013.6,-859.52 4007.46,-858.71 4013.22,-862.37 4006.23,-858.04"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="4692.61,-1373.5 4692.61,-1398.5 4733.61,-1398.5 4733.61,-1373.5 4692.61,-1373.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="4692.61" y="-1384.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">emit</text>
-</g>
-
-<g id="view_asbuilt_core-edge14" class="edge" data-from="asbuilt_rust" data-to="asbuilt_core.config">
+<g id="view_asbuilt_core-edge12" class="edge" data-from="asbuilt_rust" data-to="asbuilt_core.config">
 <title>asbuilt_rust → asbuilt_core.config</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M4773.95,-1835.52C4812.65,-1763.43 4858,-1657.7 4858,-1558 4858,-1558 4858,-1558 4858,-838 4858,-533.95 2406.03,-561 2353,-553 2295.07,-544.26 2232.78,-529.7 2177.39,-514.87"/><path class="c4-hit" d="M4773.95,-1835.52C4812.65,-1763.43 4858,-1657.7 4858,-1558 4858,-1558 4858,-1558 4858,-838 4858,-533.95 2406.03,-561 2353,-553 2295.07,-544.26 2232.78,-529.7 2177.39,-514.87"/>
-<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="2173.83" cy="-513.92" rx="3" ry="3"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="4858,-1202.5 4858,-1227.5 4910,-1227.5 4910,-1202.5 4858,-1202.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="4858" y="-1213.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Config</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M6075.92,-2793.42C6107.15,-2720.63 6144,-2613.99 6144,-2516 6144,-2516 6144,-2516 6144,-1163 6144,-453.35 5338.57,-763.2 4645,-613 4556.74,-593.89 3289.54,-506.71 2826.68,-475.31"/><path class="c4-hit" d="M6075.92,-2793.42C6107.15,-2720.63 6144,-2613.99 6144,-2516 6144,-2516 6144,-2516 6144,-1163 6144,-453.35 5338.57,-763.2 4645,-613 4556.74,-593.89 3289.54,-506.71 2826.68,-475.31"/>
+<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="2822.91" cy="-475.06" rx="3" ry="3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="6144,-1664.5 6144,-1689.5 6196,-1689.5 6196,-1664.5 6144,-1664.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="6144" y="-1675.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Config</text>
+</g>
+
+<g id="view_asbuilt_core-edge13" class="edge" data-from="asbuilt_rust" data-to="asbuilt_core.read">
+<title>asbuilt_rust → asbuilt_core.read</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M5873.08,-2802.92C5772.25,-2740.5 5661,-2642.88 5661,-2516 5661,-2516 5661,-2516 5661,-1505 5661,-1342.06 4495.4,-1220.19 4050.65,-1179.61"/><path class="c4-hit" d="M5873.08,-2802.92C5772.25,-2740.5 5661,-2642.88 5661,-2516 5661,-2516 5661,-2516 5661,-1505 5661,-1342.06 4495.4,-1220.19 4050.65,-1179.61"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="4043.35,-1178.95 4051.12,-1176.27 4044.7,-1178.57 4050.86,-1179.13 4050.82,-1179.63 4050.77,-1180.13 4044.61,-1179.57 4050.51,-1182.99 4043.35,-1178.95"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="5661,-1998 5661,-2023 5702,-2023 5702,-1998 5661,-1998" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="5661" y="-2009" font-family="Arial" font-size="14.00" fill="#c9c9c9">read</text>
+</g>
+
+<g id="view_asbuilt_core-edge14" class="edge" data-from="asbuilt_rust" data-to="asbuilt_core.emit">
+<title>asbuilt_rust → asbuilt_core.emit</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M6043.46,-2793.35C6067.72,-2543.1 6101.03,-1824.11 5744,-1416 5639.83,-1296.93 4628.24,-1002.3 4220.28,-887.17"/><path class="c4-hit" d="M6043.46,-2793.35C6067.72,-2543.1 6101.03,-1824.11 5744,-1416 5639.83,-1296.93 4628.24,-1002.3 4220.28,-887.17"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="4213.1,-885.15 4221.24,-883.94 4214.5,-885.03 4220.46,-886.7 4220.32,-887.19 4220.18,-887.67 4214.23,-885.99 4219.4,-890.43 4213.1,-885.15"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="5995.56,-1835.5 5995.56,-1860.5 6036.56,-1860.5 6036.56,-1835.5 5995.56,-1835.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="5995.56" y="-1846.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">emit</text>
 </g>
 
 <g id="view_asbuilt_core-edge15" class="edge" data-from="asbuilt_rust" data-to="asbuilt_core.model">
 <title>asbuilt_rust → asbuilt_core.model</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M4879.98,-1845.02C4904.53,-1825.65 4926.5,-1802.47 4941,-1775.2 5183.61,-1319.04 5301.62,-955.74 4915,-613 4767.06,-481.85 3406.26,-465.6 2920.95,-464"/><path class="c4-hit" d="M4879.98,-1845.02C4904.53,-1825.65 4926.5,-1802.47 4941,-1775.2 5183.61,-1319.04 5301.62,-955.74 4915,-613 4767.06,-481.85 3406.26,-465.6 2920.95,-464"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2920.8,-464 2916.29,-466.98 2911.8,-463.97 2916.31,-460.98 2920.8,-464"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="5164.88,-1194 5164.88,-1236 5384.88,-1236 5384.88,-1194 5164.88,-1194" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="5164.88" y="-1222" font-family="Arial" font-size="14.00" fill="#c9c9c9">Dependency, DependencyTable,</text>
-<text xml:space="preserve" text-anchor="start" x="5164.88" y="-1205.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">Element, ElementKind, Id, Model</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M6183.91,-2793.28C6272.02,-2728.91 6366,-2632.87 6366,-2516 6366,-2516 6366,-2516 6366,-838 6366,-686.52 6250.81,-668.84 6110,-613 5745.6,-468.5 4727.95,-645.45 4347,-553 4341.19,-551.59 4335.34,-549.99 4329.49,-548.23"/><path class="c4-hit" d="M6183.91,-2793.28C6272.02,-2728.91 6366,-2632.87 6366,-2516 6366,-2516 6366,-2516 6366,-838 6366,-686.52 6250.81,-668.84 6110,-613 5745.6,-468.5 4727.95,-645.45 4347,-553 4341.19,-551.59 4335.34,-549.99 4329.49,-548.23"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="4329.25,-548.15 4324.06,-549.66 4320.67,-545.44 4325.87,-543.94 4329.25,-548.15"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="6366,-1656 6366,-1698 6586,-1698 6586,-1656 6366,-1656" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="6366" y="-1684" font-family="Arial" font-size="14.00" fill="#c9c9c9">Dependency, DependencyTable,</text>
+<text xml:space="preserve" text-anchor="start" x="6366" y="-1667.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">Element, ElementKind, Id, Model</text>
 </g>
 
 <g id="view_asbuilt_core-edge16" class="edge" data-from="asbuilt_rust" data-to="asbuilt_core.error">
 <title>asbuilt_rust → asbuilt_core.error</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M4879.65,-1919.59C5112.02,-1903.43 5516,-1835.42 5516,-1558 5516,-1558 5516,-1558 5516,-462 5516,-199.4 3523.81,-149.88 2920.86,-140.91"/><path class="c4-hit" d="M4879.65,-1919.59C5112.02,-1903.43 5516,-1835.42 5516,-1558 5516,-1558 5516,-1558 5516,-462 5516,-199.4 3523.81,-149.88 2920.86,-140.91"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2920.71,-140.91 2916.17,-143.84 2911.71,-140.78 2916.25,-137.84 2920.71,-140.91"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="5516,-1014.5 5516,-1039.5 5606,-1039.5 5606,-1014.5 5516,-1014.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="5516" y="-1025.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Error, Result</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M6192.72,-2857.76C6374.64,-2819.79 6647,-2727.62 6647,-2516 6647,-2516 6647,-2516 6647,-462 6647,-298.57 4116.49,-176.4 3428.74,-146.22"/><path class="c4-hit" d="M6192.72,-2857.76C6374.64,-2819.79 6647,-2727.62 6647,-2516 6647,-2516 6647,-2516 6647,-462 6647,-298.57 4116.49,-176.4 3428.74,-146.22"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="3428.55,-146.21 3423.93,-149.01 3419.56,-145.82 3424.19,-143.02 3428.55,-146.21"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="6647,-1493.5 6647,-1518.5 6737,-1518.5 6737,-1493.5 6647,-1493.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="6647" y="-1504.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Error, Result</text>
 </g>
 </g>
 </svg></div><div class="legend" role="group" aria-label="Legend"><ul><li><span class="legend-swatch c4-k-container"></span>crate</li><li><span class="legend-swatch c4-k-component"></span>module</li><li><span class="legend-swatch c4-k-tests"></span>tests</li><li><svg class="legend-line" viewBox="0 0 36 12" width="27" height="9" aria-hidden="true"><line x1="1" y1="6" x2="26" y2="6"/><polygon points="26,2 35,6 26,10" fill="none"/></svg>implements</li><li><svg class="legend-line" viewBox="0 0 36 12" width="27" height="9" aria-hidden="true"><line x1="1" y1="6" x2="26" y2="6"/><polygon points="25,6 30,2 35,6 30,10"/></svg>constructs</li><li><svg class="legend-line" viewBox="0 0 36 12" width="27" height="9" aria-hidden="true"><line x1="1" y1="6" x2="26" y2="6"/><polygon points="26,2 35,6 26,10 29,6"/></svg>calls</li><li><svg class="legend-line" viewBox="0 0 36 12" width="27" height="9" aria-hidden="true"><line x1="1" y1="6" x2="26" y2="6" stroke-dasharray="1,3"/><circle cx="31" cy="6" r="3.5"/></svg>names</li><li><svg class="legend-line" viewBox="0 0 36 12" width="27" height="9" aria-hidden="true"><line x1="1" y1="6" x2="26" y2="6" stroke-dasharray="4,2"/><polygon points="26,2 35,6 26,10"/></svg>several kinds</li></ul></div></figure>
 <h2>Modules</h2>
 <div class="modules"><ul>
 <li><a href="#asbuilt_core.check">check</a></li>
+<li><a href="#asbuilt_core.combine">combine</a></li>
 <li><a href="#asbuilt_core.config">config</a></li>
 <li><a href="#asbuilt_core.conform">conform</a></li>
 <li><a href="#asbuilt_core.docs">docs</a></li>
@@ -601,9 +653,28 @@ asbuilt wrote. Line endings are normalized first so a consumer with
 </tbody></table>
 <h3>Used by</h3>
 <table><thead><tr><th>Kind</th><th>Source</th><th>Items</th><th>Technology</th></tr></thead><tbody>
-<tr><td>names</td><td><a href="../containers/asbuilt.html#asbuilt.changes">asbuilt.changes</a></td><td>Change</td><td></td></tr>
+<tr><td>calls</td><td><a href="../containers/asbuilt.html#asbuilt.changes">asbuilt.changes</a></td><td>Change, line</td><td></td></tr>
 <tr><td>calls</td><td><a href="../containers/asbuilt.html#asbuilt.commands">asbuilt.commands</a></td><td>Change, Outcome, compare, summarize</td><td></td></tr>
-<tr><td>calls</td><td><a href="../containers/asbuilt.html#asbuilt.diff">asbuilt.diff</a></td><td>Change, Outcome, changes, check, compare</td><td></td></tr>
+<tr><td>calls</td><td><a href="../containers/asbuilt.html#asbuilt.diff">asbuilt.diff</a></td><td>Change, Outcome, changes, check, compare, line, one_line</td><td></td></tr>
+<tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.combine">asbuilt_core.combine</a></td><td>Change, changes, items, line</td><td></td></tr>
+</tbody></table>
+</section>
+<section id="asbuilt_core.combine">
+<h2>combine <small>asbuilt_core.combine</small></h2>
+<p class="meta"><a href="https://github.com/padamson/asbuilt/blob/main/crates/asbuilt-core/src/combine.rs"><code>crates/asbuilt-core/src/combine.rs</code></a></p>
+<p>Two models drawn as one: every element and relation either has,
+rebuilt as a model the emitter writes, each marked by how it changed
+from the earlier to the later, so a view laid out once shows both
+revisions and what changed between them.</p>
+<h3>Uses</h3>
+<table><thead><tr><th>Kind</th><th>Target</th><th>Items</th><th>Technology</th></tr></thead><tbody>
+<tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.check">asbuilt_core.check</a></td><td>Change, changes, items, line</td><td></td></tr>
+<tr><td>constructs</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.model">asbuilt_core.model</a></td><td>Element, ElementKind, Model, Relation, RelationKind, SURVEY_KINDS, sanitize_id</td><td></td></tr>
+<tr><td>constructs</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.read">asbuilt_core.read</a></td><td>Written, WrittenElement, WrittenRelation</td><td></td></tr>
+</tbody></table>
+<h3>Used by</h3>
+<table><thead><tr><th>Kind</th><th>Source</th><th>Items</th><th>Technology</th></tr></thead><tbody>
+<tr><td>names</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.svg">asbuilt_core.svg</a></td><td>Mark, Marks</td><td></td></tr>
 </tbody></table>
 </section>
 <section id="asbuilt_core.config">
@@ -764,6 +835,7 @@ consumes.</p>
 <tr><td>names</td><td><a href="../containers/asbuilt.html#asbuilt.commands">asbuilt.commands</a></td><td>Model, SURVEY_KINDS</td><td></td></tr>
 <tr><td>calls</td><td><a href="../containers/asbuilt.html#asbuilt.conform">asbuilt.conform</a></td><td>DependencyTable, Relation, RelationKind, sanitize_id</td><td></td></tr>
 <tr><td>constructs</td><td><a href="../containers/asbuilt.html#asbuilt.tests">asbuilt.tests</a></td><td>Element, ElementKind, Id, Model, Relation, RelationKind</td><td></td></tr>
+<tr><td>constructs</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.combine">asbuilt_core.combine</a></td><td>Element, ElementKind, Model, Relation, RelationKind, SURVEY_KINDS, sanitize_id</td><td></td></tr>
 <tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.conform">asbuilt_core.conform</a></td><td>Dependency, DependencyTable, Element, ElementKind, Id, Model, Relation, RelationKind, is_lineal, sanitize_segment</td><td></td></tr>
 <tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.docs">asbuilt_core.docs</a></td><td>Element, ElementKind, Id, Model, Relation, RelationKind, SURVEY_KINDS, dotted, sanitize_id</td><td></td></tr>
 <tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.emit">asbuilt_core.emit</a></td><td>Element, Id, Model, RelationKind, sanitize_id, sanitize_segment</td><td></td></tr>
@@ -792,6 +864,7 @@ read.</p>
 <table><thead><tr><th>Kind</th><th>Source</th><th>Items</th><th>Technology</th></tr></thead><tbody>
 <tr><td>names</td><td><a href="../containers/asbuilt.html#asbuilt.diff">asbuilt.diff</a></td><td>read</td><td></td></tr>
 <tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.check">asbuilt_core.check</a></td><td>Written, WrittenElement, WrittenRelation, normalize, read</td><td></td></tr>
+<tr><td>constructs</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.combine">asbuilt_core.combine</a></td><td>Written, WrittenElement, WrittenRelation</td><td></td></tr>
 <tr><td>calls</td><td><a href="../containers/asbuilt_rust.html#asbuilt_rust.tests">asbuilt_rust.tests</a></td><td>read</td><td></td></tr>
 </tbody></table>
 </section>
@@ -799,6 +872,10 @@ read.</p>
 <h2>svg <small>asbuilt_core.svg</small></h2>
 <p class="meta"><a href="https://github.com/padamson/asbuilt/blob/main/crates/asbuilt-core/src/svg.rs"><code>crates/asbuilt-core/src/svg.rs</code></a></p>
 <p>A rendered view inlined into a page, so the page's colors reach it.</p>
+<h3>Uses</h3>
+<table><thead><tr><th>Kind</th><th>Target</th><th>Items</th><th>Technology</th></tr></thead><tbody>
+<tr><td>names</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.combine">asbuilt_core.combine</a></td><td>Mark, Marks</td><td></td></tr>
+</tbody></table>
 <h3>Used by</h3>
 <table><thead><tr><th>Kind</th><th>Source</th><th>Items</th><th>Technology</th></tr></thead><tbody>
 <tr><td>constructs</td><td><a href="../containers/asbuilt.html#asbuilt.commands">asbuilt.commands</a></td><td>ViewSource</td><td></td></tr>
@@ -837,6 +914,6 @@ that restates those restyles the diagrams with the page.</p>
 </tbody></table>
 </section>
 </main>
-<footer>Built with <a href="https://padamson.github.io/asbuilt/">asbuilt</a> v0.4.0 (ab25dd1)</footer>
+<footer>Built with <a href="https://padamson.github.io/asbuilt/">asbuilt</a> v0.4.0 (6f72363)</footer>
 </body>
 </html>
