@@ -19,6 +19,7 @@ pub mod conform;
 pub mod diff;
 pub mod git;
 pub mod likec4;
+mod probe;
 
 /// The LikeC4 release every `npx likec4` call is pinned to, unless
 /// `[likec4]` in `asbuilt.toml` names another. The emitter facts in
