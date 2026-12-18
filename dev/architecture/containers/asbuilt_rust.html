@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="asbuilt docs 0.4.0 (6f72363)">
+<meta name="generator" content="asbuilt docs 0.4.0 (13f8428)">
 <title>asbuilt · Architecture · asbuilt-rust</title>
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="../theme.css">
@@ -18,12 +18,12 @@
 <h1>asbuilt-rust</h1>
 <p class="meta">library crate · <a href="https://github.com/padamson/asbuilt/blob/main/crates/asbuilt-rust"><code>crates/asbuilt-rust</code></a></p>
 <p>Rust front-end for asbuilt.</p>
-<figure class="view" data-viewer><div class="viewer-bar" hidden><span class="viewer-scale"></span><button type="button" data-viewer-zoom="out" aria-label="Zoom out" title="Zoom out (−)">−</button><button type="button" data-viewer-zoom="in" aria-label="Zoom in" title="Zoom in (+)">+</button><button type="button" data-viewer-mode="fit" aria-pressed="false">Fit</button><button type="button" data-viewer-mode="one" aria-pressed="false">1:1</button><button type="button" data-viewer-wide aria-pressed="false">Wide</button><button type="button" data-viewer-legend aria-pressed="true">Legend</button><button type="button" data-viewer-full>Fullscreen</button><span class="viewer-hint"></span></div><script type="application/json" class="viewer-edges">{"asbuilt_rust.aggregate->asbuilt_rust.resolve":[{"source":"asbuilt_rust.aggregate","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.aggregate","target":"asbuilt_rust.resolve","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.resolve","kind":"constructs","items":["Location","ResolveTree","TargetKey","TargetRole","resolve"],"technology":null}],"asbuilt_rust.aggregate->asbuilt_rust.visit":[{"source":"asbuilt_rust.aggregate","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.aggregate","target":"asbuilt_rust.visit","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.visit","kind":"names","items":["ModuleFacts"],"technology":null}],"asbuilt_rust.aggregate->asbuilt_rust.walk":[{"source":"asbuilt_rust.aggregate","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.aggregate","target":"asbuilt_rust.walk","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.walk","kind":"names","items":["ModulePath"],"technology":null}],"asbuilt_rust.aggregate->asbuilt_core":[{"source":"asbuilt_rust.aggregate","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.aggregate","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"constructs","items":["Id","Relation","RelationKind","is_lineal"],"technology":null}],"asbuilt_rust.tests->asbuilt_rust.discover":[{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_rust.discover","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.discover","kind":"calls","items":["TECHNOLOGY_BINARY","TECHNOLOGY_EXAMPLES","TECHNOLOGY_LIBRARY","TECHNOLOGY_LIBRARY_AND_BINARY","TECHNOLOGY_PROC_MACRO","TECHNOLOGY_PROC_MACRO_AND_BINARY","TECHNOLOGY_TESTS","TargetKind","discover"],"technology":null}],"asbuilt_rust.tests->asbuilt_rust.config":[{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_rust.config","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.config","kind":"constructs","items":["RustConfig"],"technology":null}],"asbuilt_rust.tests->asbuilt_rust.error":[{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_rust.error","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.error","kind":"names","items":["RustFrontendError"],"technology":null}],"asbuilt_rust.tests->asbuilt_core":[{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"calls","items":["Config"],"technology":null},{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_core.emit","target_href":"../containers/asbuilt_core.html#asbuilt_core.emit","kind":"calls","items":["emit"],"technology":null},{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_core.frontend","target_href":"../containers/asbuilt_core.html#asbuilt_core.frontend","kind":"calls","items":["survey"],"technology":null},{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"calls","items":["Dependency","DependencyTable","Element","ElementKind","Model","Relation","RelationKind","sanitize_id"],"technology":null},{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_core.read","target_href":"../containers/asbuilt_core.html#asbuilt_core.read","kind":"calls","items":["read"],"technology":null}],"asbuilt_rust.resolve->asbuilt_rust.visit":[{"source":"asbuilt_rust.resolve","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.resolve","target":"asbuilt_rust.visit","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.visit","kind":"names","items":["Anchor","RawPath"],"technology":null}],"asbuilt_rust.resolve->asbuilt_rust.walk":[{"source":"asbuilt_rust.resolve","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.resolve","target":"asbuilt_rust.walk","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.walk","kind":"names","items":["ModulePath"],"technology":null}],"asbuilt_rust.discover->asbuilt_rust.config":[{"source":"asbuilt_rust.discover","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.discover","target":"asbuilt_rust.config","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.config","kind":"names","items":["RustConfig"],"technology":null}],"asbuilt_rust.discover->asbuilt_rust.error":[{"source":"asbuilt_rust.discover","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.discover","target":"asbuilt_rust.error","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.error","kind":"constructs","items":["RustFrontendError"],"technology":null}],"asbuilt_rust.discover->cargo":[{"source":"asbuilt_rust.discover","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.discover","target":"cargo","target_href":"../index.html#cargo","kind":"uses","items":["runs"],"technology":null}],"asbuilt_rust.visit->asbuilt_rust.walk":[{"source":"asbuilt_rust.visit","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.visit","target":"asbuilt_rust.walk","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.walk","kind":"calls","items":["ModulePath","is_cfg_test"],"technology":null}],"asbuilt_rust.visit->asbuilt_core":[{"source":"asbuilt_rust.visit","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.visit","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"names","items":["RelationKind"],"technology":null}],"asbuilt_rust.config->asbuilt_core":[{"source":"asbuilt_rust.config","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.config","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["Config"],"technology":null},{"source":"asbuilt_rust.config","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.config","target":"asbuilt_core.error","target_href":"../containers/asbuilt_core.html#asbuilt_core.error","kind":"names","items":["Result"],"technology":null}],"asbuilt_rust.walk->asbuilt_rust.error":[{"source":"asbuilt_rust.walk","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.walk","target":"asbuilt_rust.error","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.error","kind":"constructs","items":["RustFrontendError"],"technology":null}],"asbuilt_rust.walk->asbuilt_rust.source":[{"source":"asbuilt_rust.walk","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.walk","target":"asbuilt_rust.source","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.source","kind":"names","items":["FileSource"],"technology":null}]}</script><div class="viewer-frame" role="group" aria-label="asbuilt-rust: diagram"><svg viewBox="0.00 0.00 2748.00 1988.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="c4" data-view="view_asbuilt_rust" role="img" aria-label="asbuilt-rust">
-<g id="view_asbuilt_rust-graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.05 1973.25)">
+<figure class="view" data-viewer><div class="viewer-bar" hidden><span class="viewer-scale"></span><button type="button" data-viewer-zoom="out" aria-label="Zoom out" title="Zoom out (−)">−</button><button type="button" data-viewer-zoom="in" aria-label="Zoom in" title="Zoom in (+)">+</button><button type="button" data-viewer-mode="fit" aria-pressed="false">Fit</button><button type="button" data-viewer-mode="one" aria-pressed="false">1:1</button><button type="button" data-viewer-wide aria-pressed="false">Wide</button><button type="button" data-viewer-legend aria-pressed="true">Legend</button><button type="button" data-viewer-full>Fullscreen</button><span class="viewer-hint"></span></div><script type="application/json" class="viewer-edges">{"asbuilt_rust.aggregate->asbuilt_rust.resolve":[{"source":"asbuilt_rust.aggregate","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.aggregate","target":"asbuilt_rust.resolve","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.resolve","kind":"constructs","items":["Imported","Location","ResolveTree","Resolved","TargetKey","TargetRole","resolve","resolve_use"],"technology":null}],"asbuilt_rust.aggregate->asbuilt_rust.visit":[{"source":"asbuilt_rust.aggregate","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.aggregate","target":"asbuilt_rust.visit","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.visit","kind":"names","items":["Anchor","ModuleFacts","RawRef","UseEntry"],"technology":null}],"asbuilt_rust.aggregate->asbuilt_rust.walk":[{"source":"asbuilt_rust.aggregate","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.aggregate","target":"asbuilt_rust.walk","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.walk","kind":"names","items":["ModulePath"],"technology":null}],"asbuilt_rust.aggregate->asbuilt_core":[{"source":"asbuilt_rust.aggregate","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.aggregate","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"constructs","items":["Id","Relation","RelationKind","is_lineal"],"technology":null}],"asbuilt_rust.tests->asbuilt_rust.discover":[{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_rust.discover","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.discover","kind":"calls","items":["TECHNOLOGY_BINARY","TECHNOLOGY_EXAMPLES","TECHNOLOGY_LIBRARY","TECHNOLOGY_LIBRARY_AND_BINARY","TECHNOLOGY_PROC_MACRO","TECHNOLOGY_PROC_MACRO_AND_BINARY","TECHNOLOGY_TESTS","TargetKind","discover"],"technology":null}],"asbuilt_rust.tests->asbuilt_rust.config":[{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_rust.config","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.config","kind":"constructs","items":["RustConfig"],"technology":null}],"asbuilt_rust.tests->asbuilt_rust.error":[{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_rust.error","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.error","kind":"names","items":["RustFrontendError"],"technology":null}],"asbuilt_rust.tests->asbuilt_core":[{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"calls","items":["Config"],"technology":null},{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_core.emit","target_href":"../containers/asbuilt_core.html#asbuilt_core.emit","kind":"calls","items":["EmitOptions","emit"],"technology":null},{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_core.frontend","target_href":"../containers/asbuilt_core.html#asbuilt_core.frontend","kind":"calls","items":["survey"],"technology":null},{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"calls","items":["Dependency","DependencyTable","Element","ElementKind","Model","Relation","RelationKind","sanitize_id"],"technology":null},{"source":"asbuilt_rust.tests","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.tests","target":"asbuilt_core.read","target_href":"../containers/asbuilt_core.html#asbuilt_core.read","kind":"constructs","items":["Written","WrittenElement","WrittenRelation","read"],"technology":null}],"asbuilt_rust.resolve->asbuilt_rust.visit":[{"source":"asbuilt_rust.resolve","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.resolve","target":"asbuilt_rust.visit","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.visit","kind":"names","items":["Anchor","RawPath"],"technology":null}],"asbuilt_rust.resolve->asbuilt_rust.walk":[{"source":"asbuilt_rust.resolve","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.resolve","target":"asbuilt_rust.walk","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.walk","kind":"names","items":["ModulePath"],"technology":null}],"asbuilt_rust.discover->asbuilt_rust.config":[{"source":"asbuilt_rust.discover","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.discover","target":"asbuilt_rust.config","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.config","kind":"names","items":["RustConfig"],"technology":null}],"asbuilt_rust.discover->asbuilt_rust.error":[{"source":"asbuilt_rust.discover","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.discover","target":"asbuilt_rust.error","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.error","kind":"constructs","items":["RustFrontendError"],"technology":null}],"asbuilt_rust.discover->cargo":[{"source":"asbuilt_rust.discover","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.discover","target":"cargo","target_href":"../index.html#cargo","kind":"uses","items":["runs"],"technology":null}],"asbuilt_rust.visit->asbuilt_rust.walk":[{"source":"asbuilt_rust.visit","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.visit","target":"asbuilt_rust.walk","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.walk","kind":"calls","items":["ModulePath","is_cfg_test"],"technology":null}],"asbuilt_rust.visit->asbuilt_core":[{"source":"asbuilt_rust.visit","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.visit","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"names","items":["RelationKind"],"technology":null}],"asbuilt_rust.config->asbuilt_core":[{"source":"asbuilt_rust.config","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.config","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["Config"],"technology":null},{"source":"asbuilt_rust.config","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.config","target":"asbuilt_core.error","target_href":"../containers/asbuilt_core.html#asbuilt_core.error","kind":"names","items":["Result"],"technology":null}],"asbuilt_rust.walk->asbuilt_rust.error":[{"source":"asbuilt_rust.walk","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.walk","target":"asbuilt_rust.error","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.error","kind":"constructs","items":["RustFrontendError"],"technology":null}],"asbuilt_rust.walk->asbuilt_rust.source":[{"source":"asbuilt_rust.walk","source_href":"../containers/asbuilt_rust.html#asbuilt_rust.walk","target":"asbuilt_rust.source","target_href":"../containers/asbuilt_rust.html#asbuilt_rust.source","kind":"names","items":["FileSource"],"technology":null}]}</script><div class="viewer-frame" role="group" aria-label="asbuilt-rust: diagram"><svg viewBox="0.00 0.00 2748.00 2005.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="c4" data-view="view_asbuilt_rust" role="img" aria-label="asbuilt-rust">
+<g id="view_asbuilt_rust-graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.05 1990.25)">
 <g id="view_asbuilt_rust-clust1" class="cluster c4-k-container">
 
-<polygon fill="#722f24" stroke="#57130f" points="8,-285 8,-1950.2 1590,-1950.2 1590,-285 8,-285"/>
-<text xml:space="preserve" text-anchor="start" x="16" y="-1937.3" font-family="Arial" font-weight="bold" font-size="11.00" fill="#ffffe5" fill-opacity="0.701961">ASBUILT&#45;RUST</text>
+<polygon fill="#722f24" stroke="#57130f" points="8,-285 8,-1967.2 1590,-1967.2 1590,-285 8,-285"/>
+<text xml:space="preserve" text-anchor="start" x="16" y="-1954.3" font-family="Arial" font-weight="bold" font-size="11.00" fill="#ffffe5" fill-opacity="0.701961">ASBUILT&#45;RUST</text>
 </g>
 
 <a href="../containers/asbuilt_rust.html#asbuilt_rust.aggregate"><g id="view_asbuilt_rust-node1" class="node c4-k-component">
@@ -33,19 +33,19 @@ From resolved references to model relations: element ids per target
 role, one relation per (source, target) pair with the strongest
 kind and the sorted item names, and nothing between an element and
 its own ancestors or descendants.</title>
-<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="589.02,-1889 268.98,-1889 268.98,-1709 589.02,-1709 589.02,-1889"/>
-<text xml:space="preserve" text-anchor="start" x="383.96" y="-1838" font-family="Arial" font-size="20.00" fill="#5b5b5b">aggregate</text>
-<text xml:space="preserve" text-anchor="start" x="312.7" y="-1815" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">From resolved references to model</text>
-<text xml:space="preserve" text-anchor="start" x="323.95" y="-1797" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">relations: element ids per target</text>
-<text xml:space="preserve" text-anchor="start" x="292.68" y="-1779" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">role, one relation per (source, target) pair</text>
-<text xml:space="preserve" text-anchor="start" x="370.22" y="-1761" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">with the strongest</text>
-<text xml:space="preserve" text-anchor="start" x="301.43" y="-1743" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">kind and the sorted item names, and…</text>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="589.02,-1906 268.98,-1906 268.98,-1726 589.02,-1726 589.02,-1906"/>
+<text xml:space="preserve" text-anchor="start" x="383.96" y="-1855" font-family="Arial" font-size="20.00" fill="#5b5b5b">aggregate</text>
+<text xml:space="preserve" text-anchor="start" x="312.7" y="-1832" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">From resolved references to model</text>
+<text xml:space="preserve" text-anchor="start" x="323.95" y="-1814" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">relations: element ids per target</text>
+<text xml:space="preserve" text-anchor="start" x="292.68" y="-1796" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">role, one relation per (source, target) pair</text>
+<text xml:space="preserve" text-anchor="start" x="370.22" y="-1778" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">with the strongest</text>
+<text xml:space="preserve" text-anchor="start" x="301.43" y="-1760" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">kind and the sorted item names, and…</text>
 </g></a>
 
 <a href="../containers/asbuilt_rust.html#asbuilt_rust.tests"><g id="view_asbuilt_rust-node2" class="node c4-k-tests">
 <title>asbuilt_rust.tests</title>
-<polygon fill="#d9d4cf" stroke="#b1aca8" stroke-width="0" points="1362.02,-1889 1041.98,-1889 1041.98,-1709 1362.02,-1709 1362.02,-1889"/>
-<text xml:space="preserve" text-anchor="start" x="1180.88" y="-1791" font-family="Arial" font-size="20.00" fill="#3c3834">tests</text>
+<polygon fill="#d9d4cf" stroke="#b1aca8" stroke-width="0" points="1362.02,-1906 1041.98,-1906 1041.98,-1726 1362.02,-1726 1362.02,-1906"/>
+<text xml:space="preserve" text-anchor="start" x="1180.88" y="-1808" font-family="Arial" font-size="20.00" fill="#3c3834">tests</text>
 </g></a>
 
 <a href="../containers/asbuilt_rust.html#asbuilt_rust.resolve"><g id="view_asbuilt_rust-node3" class="node c4-k-component">
@@ -122,13 +122,13 @@ declaration. Follows `mod x;` to `x.rs` or `x/mod.rs`, honors
 `#[path]`, enters inline `mod x { }`, and skips anything under
 `#[cfg(test)]`. Every file comes from a declaration, never from a
 directory listing, so discovery order is out of the picture.</title>
-<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="522.02,-830 201.98,-830 201.98,-650 522.02,-650 522.02,-830"/>
-<text xml:space="preserve" text-anchor="start" x="342" y="-779" font-family="Arial" font-size="20.00" fill="#5b5b5b">walk</text>
-<text xml:space="preserve" text-anchor="start" x="234.44" y="-756" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The module tree of one target, from its</text>
-<text xml:space="preserve" text-anchor="start" x="275.3" y="-738" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">root file down every `mod`</text>
-<text xml:space="preserve" text-anchor="start" x="229.88" y="-720" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">declaration. Follows `mod x;` to `x.rs` or</text>
-<text xml:space="preserve" text-anchor="start" x="301.15" y="-702" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">`x/mod.rs`, honors</text>
-<text xml:space="preserve" text-anchor="start" x="229.85" y="-684" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">`#[path]`, enters inline `mod x { }`, and…</text>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="545.02,-830 224.98,-830 224.98,-650 545.02,-650 545.02,-830"/>
+<text xml:space="preserve" text-anchor="start" x="365" y="-779" font-family="Arial" font-size="20.00" fill="#5b5b5b">walk</text>
+<text xml:space="preserve" text-anchor="start" x="257.44" y="-756" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The module tree of one target, from its</text>
+<text xml:space="preserve" text-anchor="start" x="298.3" y="-738" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">root file down every `mod`</text>
+<text xml:space="preserve" text-anchor="start" x="252.88" y="-720" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">declaration. Follows `mod x;` to `x.rs` or</text>
+<text xml:space="preserve" text-anchor="start" x="324.15" y="-702" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">`x/mod.rs`, honors</text>
+<text xml:space="preserve" text-anchor="start" x="252.85" y="-684" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">`#[path]`, enters inline `mod x { }`, and…</text>
 </g></a>
 
 <a href="../containers/asbuilt_rust.html#asbuilt_rust.error"><g id="view_asbuilt_rust-node8" class="node c4-k-component">
@@ -148,12 +148,12 @@ module involved.</title>
 
 Where source text comes from. The walk reads through this trait so
 its tests run over an in-memory map and never touch a disk.</title>
-<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="522.02,-505 201.98,-505 201.98,-325 522.02,-325 522.02,-505"/>
-<text xml:space="preserve" text-anchor="start" x="331.99" y="-445" font-family="Arial" font-size="20.00" fill="#5b5b5b">source</text>
-<text xml:space="preserve" text-anchor="start" x="225.71" y="-422" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">Where source text comes from. The walk</text>
-<text xml:space="preserve" text-anchor="start" x="277.37" y="-404" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">reads through this trait so</text>
-<text xml:space="preserve" text-anchor="start" x="227.78" y="-386" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">its tests run over an in&#45;memory map and</text>
-<text xml:space="preserve" text-anchor="start" x="299.05" y="-368" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">never touch a disk.</text>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="545.02,-505 224.98,-505 224.98,-325 545.02,-325 545.02,-505"/>
+<text xml:space="preserve" text-anchor="start" x="354.99" y="-445" font-family="Arial" font-size="20.00" fill="#5b5b5b">source</text>
+<text xml:space="preserve" text-anchor="start" x="248.71" y="-422" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">Where source text comes from. The walk</text>
+<text xml:space="preserve" text-anchor="start" x="300.37" y="-404" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">reads through this trait so</text>
+<text xml:space="preserve" text-anchor="start" x="250.78" y="-386" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">its tests run over an in&#45;memory map and</text>
+<text xml:space="preserve" text-anchor="start" x="322.05" y="-368" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">never touch a disk.</text>
 </g></a>
 
 <a href="../containers/asbuilt_core.html"><g id="view_asbuilt_rust-node10" class="node c4-k-container">
@@ -180,32 +180,34 @@ Lists the workspace&#39;s packages and targets; `--no-deps --offline`, so no loc
 
 <g id="view_asbuilt_rust-edge1" class="edge" data-from="asbuilt_rust.aggregate" data-to="asbuilt_rust.resolve">
 <title>asbuilt_rust.aggregate → asbuilt_rust.resolve</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M429,-1709.11C429,-1662.75 429,-1605.87 429,-1557.98"/><path class="c4-hit" d="M429,-1709.11C429,-1662.75 429,-1605.87 429,-1557.98"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="429,-1557.76 426,-1553.26 429,-1548.76 432,-1553.26 429,-1557.76"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="429,-1607 429,-1649 630,-1649 630,-1607 429,-1607" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="429" y="-1635" font-family="Arial" font-size="14.00" fill="#c9c9c9">Location, ResolveTree,</text>
-<text xml:space="preserve" text-anchor="start" x="429" y="-1618.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">TargetKey, TargetRole, resolve</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M429,-1726.29C429,-1675.2 429,-1610.84 429,-1557.97"/><path class="c4-hit" d="M429,-1726.29C429,-1675.2 429,-1610.84 429,-1557.97"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="429,-1557.67 426,-1553.17 429,-1548.67 432,-1553.17 429,-1557.67"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="429,-1607 429,-1666 648,-1666 648,-1607 429,-1607" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="429" y="-1652" font-family="Arial" font-size="14.00" fill="#c9c9c9">Imported, Location, ResolveTree,</text>
+<text xml:space="preserve" text-anchor="start" x="429" y="-1635.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">Resolved, TargetKey, TargetRole,</text>
+<text xml:space="preserve" text-anchor="start" x="429" y="-1618.4" font-family="Arial" font-size="14.00" fill="#c9c9c9">resolve, resolve_use</text>
 </g>
 
 <g id="view_asbuilt_rust-edge2" class="edge" data-from="asbuilt_rust.aggregate" data-to="asbuilt_rust.visit">
 <title>asbuilt_rust.aggregate → asbuilt_rust.visit</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M588.78,-1720.46C615.47,-1700.71 639.97,-1676.97 657,-1649 757.65,-1483.72 730.99,-1404.55 692,-1215 688.38,-1197.39 682.58,-1179.29 675.91,-1162.04"/><path class="c4-hit" d="M588.78,-1720.46C615.47,-1700.71 639.97,-1676.97 657,-1649 757.65,-1483.72 730.99,-1404.55 692,-1215 688.38,-1197.39 682.58,-1179.29 675.91,-1162.04"/>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M588.98,-1749.23C622.89,-1727.75 654.57,-1700.33 675,-1666 777.57,-1493.62 732.41,-1411.47 692,-1215 688.38,-1197.39 682.58,-1179.29 675.91,-1162.04"/><path class="c4-hit" d="M588.98,-1749.23C622.89,-1727.75 654.57,-1700.33 675,-1666 777.57,-1493.62 732.41,-1411.47 692,-1215 688.38,-1197.39 682.58,-1179.29 675.91,-1162.04"/>
 <ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="674.48" cy="-1158.42" rx="3" ry="3"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="726.91,-1444.5 726.91,-1469.5 819.91,-1469.5 819.91,-1444.5 726.91,-1444.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="726.91" y="-1455.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">ModuleFacts</text>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="737.62,-1436 737.62,-1478 884.62,-1478 884.62,-1436 737.62,-1436" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="737.62" y="-1464" font-family="Arial" font-size="14.00" fill="#c9c9c9">Anchor, ModuleFacts,</text>
+<text xml:space="preserve" text-anchor="start" x="737.62" y="-1447.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">RawRef, UseEntry</text>
 </g>
 
 <g id="view_asbuilt_rust-edge3" class="edge" data-from="asbuilt_rust.aggregate" data-to="asbuilt_rust.walk">
 <title>asbuilt_rust.aggregate → asbuilt_rust.walk</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M325.44,-1709.2C282.2,-1665.33 236.78,-1608.62 214,-1547 123,-1300.87 239.96,-991.01 312.45,-837.02"/><path class="c4-hit" d="M325.44,-1709.2C282.2,-1665.33 236.78,-1608.62 214,-1547 123,-1300.87 239.96,-991.01 312.45,-837.02"/>
-<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="314.15" cy="-833.42" rx="3" ry="3"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="190.27,-1248.5 190.27,-1273.5 278.27,-1273.5 278.27,-1248.5 190.27,-1248.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="190.27" y="-1259.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">ModulePath</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M332.1,-1726.23C286.87,-1678.16 237.84,-1614.81 214,-1547 126.53,-1298.18 253.77,-989.66 331.8,-836.52"/><path class="c4-hit" d="M332.1,-1726.23C286.87,-1678.16 237.84,-1614.81 214,-1547 126.53,-1298.18 253.77,-989.66 331.8,-836.52"/>
+<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="333.43" cy="-833.36" rx="3" ry="3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="197.38,-1248.5 197.38,-1273.5 285.38,-1273.5 285.38,-1248.5 197.38,-1248.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="197.38" y="-1259.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">ModulePath</text>
 </g>
 
 <g id="view_asbuilt_rust-edge4" class="edge" data-from="asbuilt_rust.aggregate" data-to="asbuilt_core">
 <title>asbuilt_rust.aggregate → asbuilt_core</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M588.89,-1771.63C1048.05,-1695.62 2338,-1480.14 2338,-1458 2338,-1458 2338,-1458 2338,-414 2338,-335.62 2308.41,-252.07 2279.78,-189.59"/><path class="c4-hit" d="M588.89,-1771.63C1048.05,-1695.62 2338,-1480.14 2338,-1458 2338,-1458 2338,-1458 2338,-414 2338,-335.62 2308.41,-252.07 2279.78,-189.59"/>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M588.89,-1789.31C1048.05,-1715.02 2338,-1502.35 2338,-1458 2338,-1458 2338,-1458 2338,-414 2338,-335.62 2308.41,-252.07 2279.78,-189.59"/><path class="c4-hit" d="M588.89,-1789.31C1048.05,-1715.02 2338,-1502.35 2338,-1458 2338,-1458 2338,-1458 2338,-414 2338,-335.62 2308.41,-252.07 2279.78,-189.59"/>
 <polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2279.76,-189.54 2275.14,-186.72 2275.96,-181.38 2280.58,-184.19 2279.76,-189.54"/>
 <polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2338,-890 2338,-915 2570,-915 2570,-890 2338,-890" class="c4-label-bg"/>
 <text xml:space="preserve" text-anchor="start" x="2338" y="-901" font-family="Arial" font-size="14.00" fill="#c9c9c9">Id, Relation, RelationKind, is_lineal</text>
@@ -213,36 +215,36 @@ Lists the workspace&#39;s packages and targets; `--no-deps --offline`, so no loc
 
 <g id="view_asbuilt_rust-edge5" class="edge" data-from="asbuilt_rust.tests" data-to="asbuilt_rust.discover">
 <title>asbuilt_rust.tests → asbuilt_rust.discover</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1251.41,-1709.11C1315.56,-1588.13 1424.14,-1362.84 1465,-1155 1480.43,-1076.5 1477.36,-1054.04 1465,-975 1457.86,-929.35 1443.34,-880.44 1428.96,-839.2"/><path class="c4-hit" d="M1251.41,-1709.11C1315.56,-1588.13 1424.14,-1362.84 1465,-1155 1480.43,-1076.5 1477.36,-1054.04 1465,-975 1457.86,-929.35 1443.34,-880.44 1428.96,-839.2"/>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1250.06,-1726.23C1314.04,-1602.51 1423.88,-1369.26 1465,-1155 1480.08,-1076.43 1477.36,-1054.04 1465,-975 1457.86,-929.35 1443.34,-880.44 1428.96,-839.2"/><path class="c4-hit" d="M1250.06,-1726.23C1314.04,-1602.51 1423.88,-1369.26 1465,-1155 1480.08,-1076.43 1477.36,-1054.04 1465,-975 1457.86,-929.35 1443.34,-880.44 1428.96,-839.2"/>
 <polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="1426.51,-832.28 1432.19,-838.23 1427.42,-833.35 1429.48,-839.19 1429.01,-839.35 1428.54,-839.52 1426.48,-833.69 1425.83,-840.48 1426.51,-832.28"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1450.68,-1215 1450.68,-1307 1682.68,-1307 1682.68,-1215 1450.68,-1215" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="1450.68" y="-1293" font-family="Arial" font-size="14.00" fill="#c9c9c9">TECHNOLOGY_BINARY,</text>
-<text xml:space="preserve" text-anchor="start" x="1450.68" y="-1276.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">TECHNOLOGY_EXAMPLES,</text>
-<text xml:space="preserve" text-anchor="start" x="1450.68" y="-1259.4" font-family="Arial" font-size="14.00" fill="#c9c9c9">TECHNOLOGY_LIBRARY,</text>
-<text xml:space="preserve" text-anchor="start" x="1450.68" y="-1242.6" font-family="Arial" font-size="14.00" fill="#c9c9c9">TECHNOLOGY_LIBRARY_AND_BIN</text>
-<text xml:space="preserve" text-anchor="start" x="1450.68" y="-1225.8" font-family="Arial" font-size="14.00" fill="#c9c9c9">ARY,…</text>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1450.69,-1215 1450.69,-1307 1682.69,-1307 1682.69,-1215 1450.69,-1215" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="1450.69" y="-1293" font-family="Arial" font-size="14.00" fill="#c9c9c9">TECHNOLOGY_BINARY,</text>
+<text xml:space="preserve" text-anchor="start" x="1450.69" y="-1276.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">TECHNOLOGY_EXAMPLES,</text>
+<text xml:space="preserve" text-anchor="start" x="1450.69" y="-1259.4" font-family="Arial" font-size="14.00" fill="#c9c9c9">TECHNOLOGY_LIBRARY,</text>
+<text xml:space="preserve" text-anchor="start" x="1450.69" y="-1242.6" font-family="Arial" font-size="14.00" fill="#c9c9c9">TECHNOLOGY_LIBRARY_AND_BIN</text>
+<text xml:space="preserve" text-anchor="start" x="1450.69" y="-1225.8" font-family="Arial" font-size="14.00" fill="#c9c9c9">ARY,…</text>
 </g>
 
 <g id="view_asbuilt_rust-edge6" class="edge" data-from="asbuilt_rust.tests" data-to="asbuilt_rust.config">
 <title>asbuilt_rust.tests → asbuilt_rust.config</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1198.21,-1709.12C1187.31,-1448.23 1157.73,-699.7 1175,-650 1192.5,-599.65 1225.83,-551.96 1259.44,-512.93"/><path class="c4-hit" d="M1198.21,-1709.12C1187.31,-1448.23 1157.73,-699.7 1175,-650 1192.5,-599.65 1225.83,-551.96 1259.44,-512.93"/>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1198.24,-1726.21C1187.32,-1462.75 1157.44,-700.52 1175,-650 1192.5,-599.65 1225.83,-551.96 1259.44,-512.93"/><path class="c4-hit" d="M1198.24,-1726.21C1187.32,-1462.75 1157.44,-700.52 1175,-650 1192.5,-599.65 1225.83,-551.96 1259.44,-512.93"/>
 <polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="1259.5,-512.87 1260.2,-507.5 1265.42,-506.09 1264.72,-511.46 1259.5,-512.87"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1177.47,-1052.5 1177.47,-1077.5 1258.47,-1077.5 1258.47,-1052.5 1177.47,-1052.5" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="1177.47" y="-1063.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">RustConfig</text>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1177.04,-1052.5 1177.04,-1077.5 1258.04,-1077.5 1258.04,-1052.5 1177.04,-1052.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="1177.04" y="-1063.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">RustConfig</text>
 </g>
 
 <g id="view_asbuilt_rust-edge8" class="edge" data-from="asbuilt_rust.tests" data-to="asbuilt_rust.error">
 <title>asbuilt_rust.tests → asbuilt_rust.error</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M1171.44,-1709.16C1130.28,-1586.13 1057.52,-1356.28 1017,-1155 971.14,-927.23 946.78,-654.75 936.34,-512.8"/><path class="c4-hit" d="M1171.44,-1709.16C1130.28,-1586.13 1057.52,-1356.28 1017,-1155 971.14,-927.23 946.78,-654.75 936.34,-512.8"/>
-<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="936.06" cy="-508.88" rx="3" ry="3"/>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M1172.3,-1726.13C1131.38,-1600.37 1058.06,-1362.65 1017,-1155 971.93,-927.08 947.24,-654.66 936.55,-512.76"/><path class="c4-hit" d="M1172.3,-1726.13C1131.38,-1600.37 1058.06,-1362.65 1017,-1155 971.93,-927.08 947.24,-654.66 936.55,-512.76"/>
+<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="936.26" cy="-508.85" rx="3" ry="3"/>
 <polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1017,-1052.5 1017,-1077.5 1146,-1077.5 1146,-1052.5 1017,-1052.5" class="c4-label-bg"/>
 <text xml:space="preserve" text-anchor="start" x="1017" y="-1063.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">RustFrontendError</text>
 </g>
 
 <g id="view_asbuilt_rust-edge7" class="edge" data-from="asbuilt_rust.tests" data-to="asbuilt_core">
 <title>asbuilt_rust.tests → asbuilt_core</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1361.76,-1794.93C1745.01,-1783.26 2685,-1727.18 2685,-1458 2685,-1458 2685,-1458 2685,-414 2685,-267.55 2526.68,-181.66 2396.21,-135.74"/><path class="c4-hit" d="M1361.76,-1794.93C1745.01,-1783.26 2685,-1727.18 2685,-1458 2685,-1458 2685,-1458 2685,-414 2685,-267.55 2526.68,-181.66 2396.21,-135.74"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2389.17,-133.3 2397.36,-132.56 2390.57,-133.25 2396.42,-135.28 2396.25,-135.75 2396.09,-136.22 2390.24,-134.2 2395.15,-138.94 2389.17,-133.3"/>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1361.76,-1810.19C1745.01,-1794.31 2685,-1727.87 2685,-1458 2685,-1458 2685,-1458 2685,-414 2685,-267.7 2527,-181.83 2396.6,-135.87"/><path class="c4-hit" d="M1361.76,-1810.19C1745.01,-1794.31 2685,-1727.87 2685,-1458 2685,-1458 2685,-1458 2685,-414 2685,-267.7 2527,-181.83 2396.6,-135.87"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2397.67,-133.47 2389.72,-133.49 2395.95,-138.43 2397.67,-133.47"/>
 <polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2685,-890 2685,-915 2718,-915 2718,-890 2685,-890" class="c4-label-bg"/>
 <text xml:space="preserve" text-anchor="start" x="2685" y="-901" font-family="Arial" font-size="14.00" fill="#c9c9c9">[...]</text>
 </g>
@@ -257,8 +259,8 @@ Lists the workspace&#39;s packages and targets; `--no-deps --offline`, so no loc
 
 <g id="view_asbuilt_rust-edge10" class="edge" data-from="asbuilt_rust.resolve" data-to="asbuilt_rust.walk">
 <title>asbuilt_rust.resolve → asbuilt_rust.walk</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M389.54,-1367.17C365.6,-1308.29 337.36,-1228.61 325,-1155 311.75,-1076.1 318.73,-1054.75 325,-975 328.57,-929.55 335.99,-879.58 343.25,-837.54"/><path class="c4-hit" d="M389.54,-1367.17C365.6,-1308.29 337.36,-1228.61 325,-1155 311.75,-1076.1 318.73,-1054.75 325,-975 328.57,-929.55 335.99,-879.58 343.25,-837.54"/>
-<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="343.91" cy="-833.72" rx="3" ry="3"/>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M389.54,-1367.17C365.6,-1308.29 337.36,-1228.61 325,-1155 311.75,-1076.1 314.99,-1054.37 325,-975 330.79,-929.07 342.75,-879.25 354.47,-837.43"/><path class="c4-hit" d="M389.54,-1367.17C365.6,-1308.29 337.36,-1228.61 325,-1155 311.75,-1076.1 314.99,-1054.37 325,-975 330.79,-929.07 342.75,-879.25 354.47,-837.43"/>
+<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="355.48" cy="-833.84" rx="3" ry="3"/>
 <polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="325,-1052.5 325,-1077.5 413,-1077.5 413,-1052.5 325,-1052.5" class="c4-label-bg"/>
 <text xml:space="preserve" text-anchor="start" x="325" y="-1063.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">ModulePath</text>
 </g>
@@ -289,10 +291,10 @@ Lists the workspace&#39;s packages and targets; `--no-deps --offline`, so no loc
 
 <g id="view_asbuilt_rust-edge14" class="edge" data-from="asbuilt_rust.visit" data-to="asbuilt_rust.walk">
 <title>asbuilt_rust.visit → asbuilt_rust.walk</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M554.96,-975.31C519.71,-932.5 477.34,-881.05 441.29,-837.29"/><path class="c4-hit" d="M554.96,-975.31C519.71,-932.5 477.34,-881.05 441.29,-837.29"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="436.65,-831.65 444.03,-835.3 437.88,-832.35 441.81,-837.12 441.42,-837.44 441.04,-837.76 437.1,-832.98 438.82,-839.59 436.65,-831.65"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="502.98,-890 502.98,-915 666.98,-915 666.98,-890 502.98,-890" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="502.98" y="-901" font-family="Arial" font-size="14.00" fill="#c9c9c9">ModulePath, is_cfg_test</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M561.28,-975.31C529.14,-932.59 490.52,-881.27 457.64,-837.56"/><path class="c4-hit" d="M561.28,-975.31C529.14,-932.59 490.52,-881.27 457.64,-837.56"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="453.25,-831.72 460.46,-835.68 454.44,-832.47 458.16,-837.41 457.76,-837.71 457.36,-838.01 453.64,-833.07 455.06,-839.74 453.25,-831.72"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="513.79,-890 513.79,-915 677.79,-915 677.79,-890 513.79,-890" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="513.79" y="-901" font-family="Arial" font-size="14.00" fill="#c9c9c9">ModulePath, is_cfg_test</text>
 </g>
 
 <g id="view_asbuilt_rust-edge15" class="edge" data-from="asbuilt_rust.visit" data-to="asbuilt_core">
@@ -313,21 +315,21 @@ Lists the workspace&#39;s packages and targets; `--no-deps --offline`, so no loc
 
 <g id="view_asbuilt_rust-edge17" class="edge" data-from="asbuilt_rust.walk" data-to="asbuilt_rust.error">
 <title>asbuilt_rust.walk → asbuilt_rust.error</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M518.34,-650.1C594.7,-606.67 686.62,-554.4 764.21,-510.28"/><path class="c4-hit" d="M518.34,-650.1C594.7,-606.67 686.62,-554.4 764.21,-510.28"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="764.21,-510.28 766.64,-505.45 772.03,-505.83 769.61,-510.66 764.21,-510.28"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="663.03,-565 663.03,-590 792.03,-590 792.03,-565 663.03,-565" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="663.03" y="-576" font-family="Arial" font-size="14.00" fill="#c9c9c9">RustFrontendError</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M535.01,-650.1C608.13,-606.76 696.12,-554.61 770.47,-510.55"/><path class="c4-hit" d="M535.01,-650.1C608.13,-606.76 696.12,-554.61 770.47,-510.55"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="770.64,-510.45 772.98,-505.57 778.38,-505.86 776.04,-510.73 770.64,-510.45"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="673.84,-565 673.84,-590 802.84,-590 802.84,-565 673.84,-565" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="673.84" y="-576" font-family="Arial" font-size="14.00" fill="#c9c9c9">RustFrontendError</text>
 </g>
 
 <g id="view_asbuilt_rust-edge18" class="edge" data-from="asbuilt_rust.walk" data-to="asbuilt_rust.source">
 <title>asbuilt_rust.walk → asbuilt_rust.source</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M362,-650.31C362,-607.59 362,-556.27 362,-512.56"/><path class="c4-hit" d="M362,-650.31C362,-607.59 362,-556.27 362,-512.56"/>
-<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="362" cy="-508.77" rx="3" ry="3"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="362,-565 362,-590 441,-590 441,-565 362,-565" class="c4-label-bg"/>
-<text xml:space="preserve" text-anchor="start" x="362" y="-576" font-family="Arial" font-size="14.00" fill="#c9c9c9">FileSource</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M385,-650.31C385,-607.59 385,-556.27 385,-512.56"/><path class="c4-hit" d="M385,-650.31C385,-607.59 385,-556.27 385,-512.56"/>
+<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="385" cy="-508.77" rx="3" ry="3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="385,-565 385,-590 464,-590 464,-565 385,-565" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="385" y="-576" font-family="Arial" font-size="14.00" fill="#c9c9c9">FileSource</text>
 </g>
 </g>
-</svg></div><div class="legend" role="group" aria-label="Legend"><ul><li><span class="legend-swatch c4-k-container"></span>crate</li><li><span class="legend-swatch c4-k-component"></span>module</li><li><span class="legend-swatch c4-k-tests"></span>tests</li><li><span class="legend-swatch c4-k-process"></span>process</li><li><svg class="legend-line" viewBox="0 0 36 12" width="27" height="9" aria-hidden="true"><line x1="1" y1="6" x2="26" y2="6"/><polygon points="25,6 30,2 35,6 30,10"/></svg>constructs</li><li><svg class="legend-line" viewBox="0 0 36 12" width="27" height="9" aria-hidden="true"><line x1="1" y1="6" x2="26" y2="6"/><polygon points="26,2 35,6 26,10 29,6"/></svg>calls</li><li><svg class="legend-line" viewBox="0 0 36 12" width="27" height="9" aria-hidden="true"><line x1="1" y1="6" x2="26" y2="6" stroke-dasharray="1,3"/><circle cx="31" cy="6" r="3.5"/></svg>names</li><li><svg class="legend-line" viewBox="0 0 36 12" width="27" height="9" aria-hidden="true"><line x1="1" y1="6" x2="26" y2="6" stroke-dasharray="1,3"/><circle cx="31" cy="6" r="3.5" fill="none"/></svg>uses</li></ul></div></figure>
+</svg></div><div class="legend" role="group" aria-label="Legend"><ul><li><span class="legend-swatch c4-k-container"></span>crate</li><li><span class="legend-swatch c4-k-component"></span>module</li><li><span class="legend-swatch c4-k-tests"></span>tests</li><li><span class="legend-swatch c4-k-process"></span>process</li><li><svg class="legend-line" viewBox="0 0 36 12" width="27" height="9" aria-hidden="true"><line x1="1" y1="6" x2="26" y2="6"/><polygon points="25,6 30,2 35,6 30,10"/></svg>constructs</li><li><svg class="legend-line" viewBox="0 0 36 12" width="27" height="9" aria-hidden="true"><line x1="1" y1="6" x2="26" y2="6"/><polygon points="26,2 35,6 26,10 29,6"/></svg>calls</li><li><svg class="legend-line" viewBox="0 0 36 12" width="27" height="9" aria-hidden="true"><line x1="1" y1="6" x2="26" y2="6" stroke-dasharray="1,3"/><circle cx="31" cy="6" r="3.5"/></svg>names</li><li><svg class="legend-line" viewBox="0 0 36 12" width="27" height="9" aria-hidden="true"><line x1="1" y1="6" x2="26" y2="6" stroke-dasharray="1,3"/><circle cx="31" cy="6" r="3.5" fill="none"/></svg>uses</li><li><svg class="legend-line" viewBox="0 0 36 12" width="27" height="9" aria-hidden="true"><line x1="1" y1="6" x2="26" y2="6"/><polygon points="26,2 35,6 26,10"/></svg>several strong kinds</li></ul></div></figure>
 <h2>Modules</h2>
 <div class="modules"><ul>
 <li><a href="#asbuilt_rust.aggregate">aggregate</a></li>
@@ -362,8 +364,8 @@ its own ancestors or descendants.</p>
 <h3>Uses</h3>
 <table><thead><tr><th>Kind</th><th>Target</th><th>Items</th><th>Technology</th></tr></thead><tbody>
 <tr><td>constructs</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.model">asbuilt_core.model</a></td><td>Id, Relation, RelationKind, is_lineal</td><td></td></tr>
-<tr><td>constructs</td><td><a href="../containers/asbuilt_rust.html#asbuilt_rust.resolve">asbuilt_rust.resolve</a></td><td>Location, ResolveTree, TargetKey, TargetRole, resolve</td><td></td></tr>
-<tr><td>names</td><td><a href="../containers/asbuilt_rust.html#asbuilt_rust.visit">asbuilt_rust.visit</a></td><td>ModuleFacts</td><td></td></tr>
+<tr><td>constructs</td><td><a href="../containers/asbuilt_rust.html#asbuilt_rust.resolve">asbuilt_rust.resolve</a></td><td>Imported, Location, ResolveTree, Resolved, TargetKey, TargetRole, resolve, resolve_use</td><td></td></tr>
+<tr><td>names</td><td><a href="../containers/asbuilt_rust.html#asbuilt_rust.visit">asbuilt_rust.visit</a></td><td>Anchor, ModuleFacts, RawRef, UseEntry</td><td></td></tr>
 <tr><td>names</td><td><a href="../containers/asbuilt_rust.html#asbuilt_rust.walk">asbuilt_rust.walk</a></td><td>ModulePath</td><td></td></tr>
 </tbody></table>
 </section>
@@ -430,7 +432,7 @@ resolvable.</p>
 </tbody></table>
 <h3>Used by</h3>
 <table><thead><tr><th>Kind</th><th>Source</th><th>Items</th><th>Technology</th></tr></thead><tbody>
-<tr><td>constructs</td><td><a href="../containers/asbuilt_rust.html#asbuilt_rust.aggregate">asbuilt_rust.aggregate</a></td><td>Location, ResolveTree, TargetKey, TargetRole, resolve</td><td></td></tr>
+<tr><td>constructs</td><td><a href="../containers/asbuilt_rust.html#asbuilt_rust.aggregate">asbuilt_rust.aggregate</a></td><td>Imported, Location, ResolveTree, Resolved, TargetKey, TargetRole, resolve, resolve_use</td><td></td></tr>
 </tbody></table>
 </section>
 <section id="asbuilt_rust.source">
@@ -449,10 +451,10 @@ its tests run over an in-memory map and never touch a disk.</p>
 <h3>Uses</h3>
 <table><thead><tr><th>Kind</th><th>Target</th><th>Items</th><th>Technology</th></tr></thead><tbody>
 <tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.config">asbuilt_core.config</a></td><td>Config</td><td></td></tr>
-<tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.emit">asbuilt_core.emit</a></td><td>emit</td><td></td></tr>
+<tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.emit">asbuilt_core.emit</a></td><td>EmitOptions, emit</td><td></td></tr>
 <tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.frontend">asbuilt_core.frontend</a></td><td>survey</td><td></td></tr>
 <tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.model">asbuilt_core.model</a></td><td>Dependency, DependencyTable, Element, ElementKind, Model, Relation, RelationKind, sanitize_id</td><td></td></tr>
-<tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.read">asbuilt_core.read</a></td><td>read</td><td></td></tr>
+<tr><td>constructs</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.read">asbuilt_core.read</a></td><td>Written, WrittenElement, WrittenRelation, read</td><td></td></tr>
 <tr><td>constructs</td><td><a href="../containers/asbuilt_rust.html#asbuilt_rust.config">asbuilt_rust.config</a></td><td>RustConfig</td><td></td></tr>
 <tr><td>calls</td><td><a href="../containers/asbuilt_rust.html#asbuilt_rust.discover">asbuilt_rust.discover</a></td><td>TECHNOLOGY_BINARY, TECHNOLOGY_EXAMPLES, TECHNOLOGY_LIBRARY, TECHNOLOGY_LIBRARY_AND_BINARY, TECHNOLOGY_PROC_MACRO, TECHNOLOGY_PROC_MACRO_AND_BINARY, TECHNOLOGY_TESTS, TargetKind, discover</td><td></td></tr>
 <tr><td>names</td><td><a href="../containers/asbuilt_rust.html#asbuilt_rust.error">asbuilt_rust.error</a></td><td>RustFrontendError</td><td></td></tr>
@@ -477,7 +479,7 @@ not paths and produce no reference.</p>
 </tbody></table>
 <h3>Used by</h3>
 <table><thead><tr><th>Kind</th><th>Source</th><th>Items</th><th>Technology</th></tr></thead><tbody>
-<tr><td>names</td><td><a href="../containers/asbuilt_rust.html#asbuilt_rust.aggregate">asbuilt_rust.aggregate</a></td><td>ModuleFacts</td><td></td></tr>
+<tr><td>names</td><td><a href="../containers/asbuilt_rust.html#asbuilt_rust.aggregate">asbuilt_rust.aggregate</a></td><td>Anchor, ModuleFacts, RawRef, UseEntry</td><td></td></tr>
 <tr><td>names</td><td><a href="../containers/asbuilt_rust.html#asbuilt_rust.resolve">asbuilt_rust.resolve</a></td><td>Anchor, RawPath</td><td></td></tr>
 </tbody></table>
 </section>
@@ -502,6 +504,6 @@ directory listing, so discovery order is out of the picture.</p>
 </tbody></table>
 </section>
 </main>
-<footer>Built with <a href="https://padamson.github.io/asbuilt/">asbuilt</a> v0.4.0 (6f72363)</footer>
+<footer>Built with <a href="https://padamson.github.io/asbuilt/">asbuilt</a> v0.4.0 (13f8428)</footer>
 </body>
 </html>
