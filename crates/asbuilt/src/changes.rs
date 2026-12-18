@@ -18,11 +18,46 @@ pub(crate) fn lines<'a>(
 ) -> impl Iterator<Item = String> + 'a {
     changes
         .iter()
-        .map(move |change| format!("  {}", describe(change, noun)))
+        .map(move |change| format!("  {}", line(change, noun)))
 }
 
 /// One change as a line: elements by the language's noun and id,
-/// relations in the model file's arrow form.
+/// relations in the model file's arrow form, with a backslash and any
+/// character [`one_line`] escapes written as its escape.
+pub(crate) fn line(change: &Change, noun: &dyn Fn(&str) -> String) -> String {
+    escape(&describe(change, noun), |c| {
+        c == '\\' || breaks_or_reorders(c)
+    })
+}
+
+/// `text` with each character that would break its line or reorder it
+/// written as its escape (`\n` for a newline).
+pub(crate) fn one_line(text: &str) -> String {
+    escape(text, breaks_or_reorders)
+}
+
+/// A control character, a line or paragraph separator, or a bidirectional
+/// embedding, override, or isolate.
+fn breaks_or_reorders(c: char) -> bool {
+    c.is_control()
+        || matches!(
+            c,
+            '\u{2028}' | '\u{2029}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}'
+        )
+}
+
+fn escape(text: &str, escaped: impl Fn(char) -> bool) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        if escaped(c) {
+            out.extend(c.escape_default());
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
 fn describe(change: &Change, noun: &dyn Fn(&str) -> String) -> String {
     match change {
         Change::ElementAdded { id, kind } => format!("+ {} {id}", noun(kind)),
@@ -160,7 +195,7 @@ mod tests {
     use asbuilt_core::ElementField;
 
     fn line(change: Change) -> String {
-        describe(&change, &rust_noun)
+        super::line(&change, &rust_noun)
     }
 
     #[test]
@@ -270,6 +305,60 @@ mod tests {
                 technology: false
             }),
             "~ a -> b: label"
+        );
+    }
+
+    fn gaining(name: &str) -> String {
+        line(Change::RelationChanged {
+            from: "a".into(),
+            to: "b".into(),
+            kind: "uses".into(),
+            kind_was: None,
+            label: true,
+            gained: vec![name.into()],
+            lost: vec![],
+            technology: false,
+        })
+    }
+
+    #[test]
+    fn a_name_s_other_characters_are_written_as_they_are() {
+        assert_eq!(gaining("café \"x\" 'y'"), "~ a -> b: + café \"x\" 'y'");
+    }
+
+    #[test]
+    fn a_backslash_in_a_name_is_told_apart_from_an_escape() {
+        assert_eq!(gaining("x\\ny"), "~ a -> b: + x\\\\ny");
+    }
+
+    #[test]
+    fn a_name_with_a_line_separator_or_a_direction_override_keeps_its_line_in_order() {
+        for c in [
+            '\u{2028}', '\u{2029}', '\u{202a}', '\u{202e}', '\u{2066}', '\u{2069}',
+        ] {
+            assert_eq!(
+                gaining(&format!("x{c}y")),
+                format!("~ a -> b: + x{}y", c.escape_default()),
+                "U+{:04X}",
+                u32::from(c)
+            );
+        }
+    }
+
+    #[test]
+    fn a_name_with_a_control_character_stays_on_its_change_s_line() {
+        assert_eq!(
+            line(Change::RelationChanged {
+                from: "a".into(),
+                to: "b".into(),
+                kind: "uses".into(),
+                kind_was: None,
+                label: true,
+                gained: vec!["x\n::error::y\u{1b}[31m".into()],
+                lost: vec![],
+                technology: false
+            }),
+            "~ a -> b: + x\\n::error::y\\u{1b}[31m"
         );
     }
 

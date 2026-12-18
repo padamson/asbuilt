@@ -112,8 +112,8 @@ writes them, which is also a spelling `asbuilt.toml` resolves.'
     }
     diff = component 'diff' {
       description '`asbuilt diff`\'s decisions, pure over owned values: the range it
-compares, what changed between the model at each end, and the text and
-JSON that name it.'
+compares, what changed between the model at each end, and the text,
+JSON, and pull request comment that name it.'
       metadata {
         path 'crates/asbuilt/src/diff.rs'
       }
@@ -559,11 +559,12 @@ to know that: every other asset path is relative.'
   }
 
   asbuilt.asbuilt -[constructs]-> asbuilt.commands 'DocsArgs, EXIT_ERROR, Format, check, commands, conform, diff, docs, export_json, render, survey, validate'
+  asbuilt.asbuilt -[names]-> asbuilt.diff 'Format'
   asbuilt.asbuilt -[names]-> asbuilt_core.config 'ColorScheme'
   asbuilt.changes -[names]-> asbuilt_core.check 'Change'
   asbuilt.commands -[calls]-> asbuilt.changes 'changes, count, lines, report_fields'
   asbuilt.commands -[calls]-> asbuilt.conform 'json, text'
-  asbuilt.commands -[calls]-> asbuilt.diff 'compare_models, diff, json, parse_range, text'
+  asbuilt.commands -[calls]-> asbuilt.diff 'Format, compare_models, diff, json, markdown, parse_range, text'
   asbuilt.commands -[calls]-> asbuilt.git 'GitError, commit, git, merge_base, show'
   asbuilt.commands -[constructs]-> asbuilt.likec4 'Drawn, LikeC4Error, Package, export_json, likec4, read_drawn, render, validate'
   asbuilt.commands -[calls]-> asbuilt_core.check 'Change, Outcome, compare, summarize'
@@ -578,7 +579,7 @@ to know that: every other asset path is relative.'
   asbuilt.commands -[names]-> asbuilt_rust 'RustFrontend'
   asbuilt.conform -[names]-> asbuilt_core.conform 'ArchitectureReport, Breach, Cycle, CycleReport, Evidence, Exception, ExternalViolation, MappingProblem, Report, Rule, Severity, Violation'
   asbuilt.conform -[calls]-> asbuilt_core.model 'DependencyTable, Relation, RelationKind, sanitize_id'
-  asbuilt.diff -[calls]-> asbuilt.changes 'changes, count, lines, report_fields'
+  asbuilt.diff -[calls]-> asbuilt.changes 'changes, count, line, lines, one_line, report_fields'
   asbuilt.diff -[calls]-> asbuilt_core.check 'Change, Outcome, changes, check, compare'
   asbuilt.diff -[names]-> asbuilt_core.read 'read'
   asbuilt.git -[uses]-> git 'runs'

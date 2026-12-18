@@ -462,13 +462,13 @@ pub fn conform(
 /// Name what changed in the committed model between the two revisions of
 /// `range`, read from Git at the path the working tree's config names. As
 /// text: the report on `out`, or for a model asbuilt did not write, the
-/// patch on `out` and a note on `err`. As JSON: one object on `out` and
-/// nothing on `err`.
+/// patch on `out` and a note on `err`. As JSON or Markdown: one object or
+/// one comment on `out` and nothing on `err`.
 pub fn diff(
     root: &Path,
     config_path: Option<&Path>,
     range: &str,
-    format: Format,
+    format: diff::Format,
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> Result<i32, CliError> {
@@ -508,11 +508,15 @@ pub fn diff(
     let comparison = diff::compare_models(before.as_deref(), after.as_deref(), label);
     let commits = (from.as_str(), to.as_str());
     match format {
-        Format::Json => {
+        diff::Format::Json => {
             let report = diff::json(label, &sides, commits, &comparison, &noun);
             let _ = writeln!(out, "{report:#}");
         }
-        Format::Text => {
+        diff::Format::Markdown => {
+            let comment = diff::markdown(label, commits, &comparison, &noun);
+            let _ = write!(out, "{comment}");
+        }
+        diff::Format::Text => {
             let text = diff::text(label, range, commits, &comparison, &noun);
             let _ = write!(out, "{}", text.out);
             let _ = write!(err, "{}", text.err);
@@ -521,7 +525,7 @@ pub fn diff(
     Ok(EXIT_OK)
 }
 
-/// How `check`, `conform`, and `diff` report.
+/// How `check` and `conform` report.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Format {
     /// Lines for a reader; each command says which go on stdout and which

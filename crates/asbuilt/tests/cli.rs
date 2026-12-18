@@ -1615,3 +1615,84 @@ fn diff_json_of_an_unreadable_model_writes_nothing_to_stderr() {
 
     assert_eq!(text(&out.stderr), "");
 }
+
+fn diff_markdown(root: &Path, range: &str) -> Output {
+    diff_with(root, range, &["--format", "markdown"])
+}
+
+/// The lines inside the comment's fenced blocks, one per change.
+fn listed(comment: &str) -> Vec<&str> {
+    let mut inside = false;
+    let mut lines = Vec::new();
+    for line in comment.lines() {
+        if line.starts_with("```") {
+            inside = !inside;
+        } else if inside {
+            lines.push(line);
+        }
+    }
+    lines
+}
+
+#[test]
+fn diff_markdown_is_the_pull_request_comment() {
+    let repo = fixture_repo();
+    let from = repo.git(&["rev-parse", "HEAD"]);
+    change_the_architecture(repo.workspace());
+    let to = survey_and_commit(&repo, repo.root(), "change the architecture");
+
+    let out = diff_markdown(repo.root(), "HEAD~1..HEAD");
+
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let comment = text(&out.stdout);
+    let heading = format!(
+        "**`docs/architecture/model.c4`: 3 changes in `{}..{}`**",
+        &from[..7],
+        &to[..7]
+    );
+    // The action finds its comment by the first line, so it is spelled out.
+    assert_eq!(
+        (
+            comment.lines().take(2).collect::<Vec<_>>(),
+            listed(&comment)
+        ),
+        (
+            vec!["<!-- asbuilt-diff -->", heading.as_str()],
+            vec![
+                "+ module app.store",
+                "- e2e.tests -[calls]-> app.client",
+                "~ app.client -> app.server: + PORT",
+            ]
+        ),
+        "{comment}"
+    );
+}
+
+#[test]
+fn diff_markdown_of_an_unreadable_model_writes_nothing_to_stderr() {
+    let repo = hand_edited_repo();
+
+    let out = diff_markdown(repo.root(), "HEAD~1..HEAD");
+
+    assert_eq!(
+        (out.status.code(), text(&out.stderr)),
+        (Some(0), String::new())
+    );
+}
+
+/// Whether `command --format markdown` stops as a bad argument: exit 2
+/// with the value named, which no other error of these commands does.
+fn refuses_markdown(command: &str) -> (Option<i32>, bool) {
+    let out = run(&[command, fixture().to_str().unwrap(), "--format", "markdown"]);
+    (out.status.code(), text(&out.stderr).contains("'markdown'"))
+}
+
+#[test]
+fn conform_does_not_take_the_markdown_format() {
+    assert_eq!(refuses_markdown("conform"), (Some(2), true));
+}
+
+#[test]
+fn check_does_not_take_the_markdown_format() {
+    assert_eq!(refuses_markdown("check"), (Some(2), true));
+}

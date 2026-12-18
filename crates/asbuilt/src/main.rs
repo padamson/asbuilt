@@ -68,9 +68,10 @@ enum Command {
         root: Option<PathBuf>,
         /// `text`: a heading naming the range and the commits compared,
         /// then a line per change, on stdout. `json`: one object on stdout
-        /// with the commits, what changed, and the diff.
-        #[arg(long, value_enum, default_value_t = FormatArg::Text)]
-        format: FormatArg,
+        /// with the commits, what changed, and the diff. `markdown`: the
+        /// comment the action posts on a pull request, on stdout.
+        #[arg(long, value_enum, default_value_t = DiffFormatArg::Text)]
+        format: DiffFormatArg,
     },
     /// Run `likec4 validate` over the model directory (needs Node).
     Validate {
@@ -143,7 +144,7 @@ enum ExportFormat {
     },
 }
 
-/// `check --format`, `conform --format`, and `diff --format`, kept here so the library's `Format` carries no clap.
+/// `check --format` and `conform --format`, kept here so the library's `Format` carries no clap.
 #[derive(Clone, Copy, clap::ValueEnum)]
 enum FormatArg {
     Text,
@@ -155,6 +156,24 @@ impl From<FormatArg> for commands::Format {
         match arg {
             FormatArg::Text => commands::Format::Text,
             FormatArg::Json => commands::Format::Json,
+        }
+    }
+}
+
+/// `diff --format`: `check`'s two and the pull request comment.
+#[derive(Clone, Copy, clap::ValueEnum)]
+enum DiffFormatArg {
+    Text,
+    Json,
+    Markdown,
+}
+
+impl From<DiffFormatArg> for asbuilt::diff::Format {
+    fn from(arg: DiffFormatArg) -> Self {
+        match arg {
+            DiffFormatArg::Text => Self::Text,
+            DiffFormatArg::Json => Self::Json,
+            DiffFormatArg::Markdown => Self::Markdown,
         }
     }
 }

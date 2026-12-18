@@ -20,7 +20,8 @@ slices below.
 
 **Approach:** Vertical slicing with outside-in TDD.
 
-**Status:** Accepted. Slices 1 and 2 are done; slice 3 is next.
+**Status:** Accepted. Slices 1 and 2 are done, and slice 3's `--format
+markdown`; its action input and pull request job are next.
 
 ---
 
@@ -125,7 +126,11 @@ Each has the recommended answer first, which the slices assume.
    caller grants `pull-requests: write`. A pull request from a fork gets
    a read-only token, so there the step writes the job summary only and
    says why, without failing. A diff with no change edits an existing
-   comment to say so and posts none when there is none. The comment holds
+   comment to say so and posts none when there is none; the action tells
+   by a second marker line (`<!-- asbuilt-diff: no change -->`), which the
+   Markdown carries as its second line when it names no element or
+   relation; the action reads that line, not the whole body, since a
+   name in the list could hold the same text. The comment holds
    no drawing: it ends with the command that draws one (decision 11).
 9. **A drawn diff is a curated view.** A `[[docs.diff]]` entry in
    `asbuilt.toml` names a view in the curated `.c4` files beside the
@@ -179,7 +184,7 @@ Each has the recommended answer first, which the slices assume.
 - `crates/asbuilt/src/diff.rs`: the range parse (a pure function over the
   argument, unit tested), and the text, JSON, and Markdown renderings of
   one comparison with the two revisions, pure over owned values. The line
-  and the JSON object for one change (`describe` and `json`) are in
+  and the JSON object for one change (`line` and `json`) are in
   `changes.rs`, where both commands use them.
 - `commands::diff` is the shell: load the config, resolve the range, read
   both texts, `summarize`, render. Text goes on stdout (it is the whole
@@ -252,9 +257,9 @@ Docs: the JSON shape in `cli.md` beside `check`'s, and the skill version.
 - `diff_markdown_is_the_pull_request_comment` (roadmap): the output
   starts with the marker, names the range by short SHA, counts the
   changes, and lists elements, then relations, by change. Past 50 changes
-  the rest sit in a `<details>` block, and past 60,000 characters the
-  list is cut with a line saying how many changes are not shown (GitHub
-  caps a comment at 65,536).
+  the rest sit in a `<details>` block, and lines past 60,000 bytes, or
+  past what is left of GitHub's 65,536 after a long heading, are left out
+  with a line saying how many changes are not shown.
 - `diff --format` takes its own enum (`text`, `json`, `markdown`), so
   `check` and `conform` do not accept a `markdown` they cannot write.
 - The action's `comment` input, and a `pull_request` job in `test.yml`
