@@ -11,7 +11,7 @@
       "title": "Architecture diff between revisions",
       "blurb": "asbuilt diff main..HEAD names how the architecture changed between two commits (modules added, relations moved), and the action can post it on a pull request.",
       "horizon": "now",
-      "status": "in-progress",
+      "status": "done",
       "acceptance": [
         {
           "criterion": "asbuilt diff <a>..<b> names each element and relation added, removed, or changed between the two revisions",

@@ -333,6 +333,12 @@ jobs:
           expect "render" "" "render"
           expect "render" "dev" "render"
 
+      # What comment.sh posts, edits, and leaves alone, against a fake gh.
+      - name: The comment script posts, updates, and skips as it should
+        if: runner.os == 'Linux' && runner.arch == 'X64'
+        shell: bash
+        run: action/test-comment.sh
+
       # 0.2.0 does not read the pin itself, so these install only.
       - name: Write a pinned config and one without a pin
         shell: bash
@@ -365,6 +371,66 @@ jobs:
         run: |
           test "${{ steps.unpinned.outcome }}" = failure
           test -z "${{ steps.unpinned.outputs.version }}"
+
+  # The action's comment script, run on this repo's own pull requests with
+  # an asbuilt built from the checkout, since no release has `diff` yet. A
+  # fork's pull request gets a read-only token, and the script then writes
+  # the job summary only. Dependabot's are skipped, as are Dependabot's
+  # pushes to anyone's: `permissions:` would give such a run a token that
+  # can write, in a job that has just built the dependencies it bumps.
+  diff-comment:
+    name: Architecture diff comment
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+      && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # A run still building when the next push lands would otherwise edit
+    # the comment after it, with the older diff.
+    concurrency:
+      group: diff-comment-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # stable
+        with:
+          toolchain: stable
+
+      # Restore only: this job builds less than `test`, which saves under
+      # the same key, and saving first would leave that job's save refused.
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          shared-key: test
+          save-if: false
+
+      - name: Compute diff base
+        id: base
+        uses: ./.github/actions/diff-base
+
+      # From where the pull request left its base to its head, as GitHub
+      # shows its changes; the merge commit checked out is not one a
+      # reader would recognize.
+      - name: Diff the architecture
+        env:
+          BASE: ${{ steps.base.outputs.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: cargo run -p asbuilt -- diff "$BASE...$HEAD_SHA" --format markdown > "$RUNNER_TEMP/asbuilt-comment.md"
+
+      - name: Comment on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: action/comment.sh "$RUNNER_TEMP/asbuilt-comment.md"
 
   test:
     name: Test on ${{ matrix.os }}

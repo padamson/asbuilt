@@ -20,8 +20,8 @@ slices below.
 
 **Approach:** Vertical slicing with outside-in TDD.
 
-**Status:** Accepted. Slices 1 and 2 are done, and slice 3's `--format
-markdown`; its action input and pull request job are next.
+**Status:** Accepted. Slices 1 to 3 are done, the comment proven on
+#36 (posted, then updated by a second push); slice 4 is next.
 
 ---
 
@@ -125,7 +125,8 @@ Each has the recommended answer first, which the slices assume.
    carries the marker, and always writes it to the job summary. The
    caller grants `pull-requests: write`. A pull request from a fork gets
    a read-only token, so there the step writes the job summary only and
-   says why, without failing. A diff with no change edits an existing
+   says why, without failing. The marker is the same for every model, so
+   there is one comment per pull request. A diff with no change edits an existing
    comment to say so and posts none when there is none; the action tells
    by a second marker line (`<!-- asbuilt-diff: no change -->`), which the
    Markdown carries as its second line when it names no element or
@@ -262,13 +263,19 @@ Docs: the JSON shape in `cli.md` beside `check`'s, and the skill version.
   with a line saying how many changes are not shown.
 - `diff --format` takes its own enum (`text`, `json`, `markdown`), so
   `check` and `conform` do not accept a `markdown` they cannot write.
-- The action's `comment` input, and a `pull_request` job in `test.yml`
-  that runs the action from the checkout on this repo's own pull requests
-  with `comment: true`, `fetch-depth: 0`, and `command: diff
-  <base>...<head> --format markdown`. That job is the only proof of the
-  posting, so the item is not done until it has posted on a pull request
-  here and skipped cleanly on a Dependabot one (whose token is
-  read-only).
+- The action's `comment` input, which hands the command's output to
+  `action/comment.sh`, and a `pull_request` job in `test.yml` that runs
+  that script on this repo's own pull requests with the output of an
+  `asbuilt` built from the checkout (`diff origin/<base>...<head>
+  --format markdown`, after a `fetch-depth: 0` checkout), since no
+  release has `diff` yet. `action/test-comment.sh` holds the script's
+  decisions against a fake `gh`. The job skips Dependabot's pull
+  requests, since `permissions:` would give that run a token that can
+  write in a job that builds the dependencies it bumps. It is the only
+  proof of the posting, so the item is not done until it has posted on a
+  pull request here and updated that comment on a second push. Once 0.5.0 is tagged, the job runs the action itself
+  (`uses: ./`, `version: "0.5.0"`, `comment: true`), which proves the
+  input's wiring.
 - `/security-review` on this slice: it adds a token with write access to
   the action.
 

@@ -2,7 +2,8 @@ name: asbuilt
 description: >
   Install the asbuilt release a repo's asbuilt.toml pins, verified against
   its build provenance, and run an asbuilt command: `check` by default,
-  or `docs`, `validate`, `render`.
+  or `docs`, `validate`, `render`; on a pull request, post `diff`'s
+  Markdown as a comment.
 author: padamson
 branding:
   icon: layers
@@ -30,6 +31,14 @@ inputs:
     description: The asbuilt subcommand and its arguments; empty installs only.
     required: false
     default: check
+  comment:
+    description: >
+      "true" writes the command's output (`diff ... --format markdown`) to
+      the job summary and, on a pull request, posts it as a comment or
+      updates the one posted before. Needs `pull-requests: write`, and a
+      job of its own: matrix legs would each post one.
+    required: false
+    default: "false"
 
 outputs:
   version:
@@ -205,6 +214,16 @@ runs:
           # arguments. Glob expansion is not: `-o out/*` reaches asbuilt as
           # written.
           set -f
+          # The output is kept for the comment step, when there is one.
           # shellcheck disable=SC2086
-          asbuilt $COMMAND
+          asbuilt $COMMAND | tee "$RUNNER_TEMP/asbuilt-comment.md"
         fi
+
+    # A step of its own, so the token is in no environment asbuilt runs in.
+    - name: Comment on the pull request
+      if: inputs.comment == 'true' && inputs.command != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR: ${{ github.event.pull_request.number }}
+      run: bash "$GITHUB_ACTION_PATH/action/comment.sh" "$RUNNER_TEMP/asbuilt-comment.md"
