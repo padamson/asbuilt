@@ -138,14 +138,6 @@ the model is LikeC4\'s; this module runs it and reports what it said.'
       }
       link ../../crates/asbuilt/src/likec4.rs
     }
-    probe = component 'probe' {
-      description 'A module that exists only to give the pull request comment something
-to report; it comes off the branch before merge.'
-      metadata {
-        path 'crates/asbuilt/src/probe.rs'
-      }
-      link ../../crates/asbuilt/src/probe.rs
-    }
     tests = tests 'tests' {
       #tests
       metadata {
