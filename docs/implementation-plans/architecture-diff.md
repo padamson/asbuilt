@@ -20,9 +20,8 @@ slices below.
 
 **Approach:** Vertical slicing with outside-in TDD.
 
-**Status:** Accepted. Slices 1 and 2 are done, and slice 3 is written
-but not yet proven: it waits on a comment posted on a pull request here
-and updated on a second push.
+**Status:** Accepted. Slices 1 to 3 are done, the comment proven on
+#36 (posted, then updated by a second push); slice 4 is next.
 
 ---
 
