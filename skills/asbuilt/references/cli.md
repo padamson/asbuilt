@@ -463,6 +463,7 @@ In CI, the action installs the pinned release and runs `asbuilt check`:
   #   version: "X.Y.Z"            # instead of the pin in asbuilt.toml
   #   working-directory: path     # where asbuilt.toml is and the command runs
   #   command: validate           # another subcommand; "" installs only
+  #   comment: true               # post the output on the pull request
 ```
 
 It installs the release archive for the runner only after `gh
@@ -483,6 +484,46 @@ since Ubuntu 24.04's 2.43 fails to lay out some views; brew on macOS;
 choco on Windows. A `dot` already on the runner is kept. When `dot`
 fails and `dot -V` names a release before 3.0, an asbuilt release
 before 0.5.0 says so in the error.
+
+With `comment: true` (0.5.0 and later), the action writes the command's
+output to the job summary and, on a pull request, posts it as a comment
+or edits the one it posted before, found by its first line and by
+`github-actions[bot]` as its author. That is one comment per pull
+request: a second step with `comment: true` edits the first one's, and
+legs of a matrix running side by side would each post one, so give it a
+job of its own. The
+command is `diff ... --format markdown`; other output fails the step.
+The job needs `pull-requests: write`, `fetch-depth: 0` on the checkout
+so both revisions are there (and `persist-credentials: false`, so the
+token stays out of the checkout's git config), and a concurrency group
+per pull request so a slower run for an earlier push cannot overwrite a
+newer diff:
+
+```yaml
+diff:
+  runs-on: ubuntu-latest
+  permissions:
+    contents: read
+    pull-requests: write
+  concurrency:
+    group: asbuilt-diff-${{ github.event.pull_request.number }}
+    cancel-in-progress: true
+  steps:
+    - uses: actions/checkout@v5
+      with:
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: padamson/asbuilt@v0.4.0
+      with:
+        command: diff origin/${{ github.base_ref }}...${{ github.event.pull_request.head.sha }} --format markdown
+        comment: true
+```
+
+A diff that names no element or relation posts nothing, and edits a
+comment posted before to say so. A token that may not write (a fork's
+pull request, or a job without the permission) leaves the job summary
+with a notice and does not fail; any other refusal, a rate limit among
+them, fails the step.
 
 ## Installing
 

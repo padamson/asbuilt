@@ -298,6 +298,43 @@ installs only. A newer release is a notice in the run, never a failure. Run it
 on every platform the code builds on: the survey is byte-identical
 across them.
 
+From 0.5.0, the action can post what changed in the architecture as a
+comment on a pull request, and keep that one comment current as the
+pull request moves:
+
+```yaml
+# .github/workflows/architecture.yml
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  diff:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: asbuilt-diff-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: padamson/asbuilt@v0.4.0
+        with:
+          command: diff origin/${{ github.base_ref }}...${{ github.event.pull_request.head.sha }} --format markdown
+          comment: true
+```
+
+`comment: true` writes the command's output to the job summary and posts
+it on the pull request, or edits the comment it posted before; there is
+one such comment per pull request, so a second step with `comment: true`
+edits the first one's. Give it a job of its own, outside any matrix:
+legs running side by side would each post one. A pull request that changes no element or
+relation gets no comment, and one posted earlier is edited to say so. A
+fork's pull request gets a read-only token, so there the diff is in the
+job summary only, and the step still passes. The concurrency group stops
+a slower run for an earlier push from overwriting a newer diff.
+
 ## Brand
 
 The asbuilt mark (a telescope sighting over a graduated arc) and the
