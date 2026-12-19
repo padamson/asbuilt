@@ -46,22 +46,23 @@ fn stdout_of(root: &Path, args: &[&str]) -> Result<String, GitError> {
 /// The full SHA of the commit `rev` names (a tag is peeled to its commit).
 pub fn commit(root: &Path, rev: &str) -> Result<String, GitError> {
     let spec = format!("{rev}^{{commit}}");
-    let out = git(
-        root,
-        &[
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "--end-of-options",
-            &spec,
-        ],
-    )?;
-    if !out.status.success() {
-        return Err(GitError::Revision {
+    let args = [
+        "rev-parse",
+        "--verify",
+        "--quiet",
+        "--end-of-options",
+        &spec,
+    ];
+    let out = git(root, &args)?;
+    match out.status.code() {
+        Some(0) => Ok(String::from_utf8_lossy(&out.stdout).trim().to_string()),
+        // `--quiet` makes a revision it cannot resolve exit 1; anything
+        // else (128 outside a repository) is git failing.
+        Some(1) => Err(GitError::Revision {
             rev: rev.to_string(),
-        });
+        }),
+        _ => Err(failed(&args, &out)),
     }
-    Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
 }
 
 /// The best common ancestor of two commits, or `None` when they share no
@@ -88,4 +89,39 @@ pub fn show(root: &Path, commit: &str, path: &str) -> Result<Option<String>, Git
     }
     let blob = format!("{commit}:./{path}");
     stdout_of(root, &["cat-file", "blob", &blob]).map(Some)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_revision_outside_a_repository_is_a_failure_of_git_not_of_the_revision() {
+        let dir = tempfile::tempdir().unwrap();
+
+        let result = commit(dir.path(), "HEAD");
+
+        assert!(
+            matches!(&result, Err(GitError::Failed { args, .. }) if args.starts_with("rev-parse")),
+            "{result:?}"
+        );
+    }
+
+    #[test]
+    fn a_revision_a_repository_does_not_have_is_named() {
+        let dir = tempfile::tempdir().unwrap();
+        let init = Command::new("git")
+            .args(["init", "--quiet"])
+            .current_dir(dir.path())
+            .status()
+            .unwrap();
+        assert!(init.success());
+
+        let result = commit(dir.path(), "HEAD");
+
+        assert!(
+            matches!(&result, Err(GitError::Revision { rev }) if rev == "HEAD"),
+            "{result:?}"
+        );
+    }
 }
