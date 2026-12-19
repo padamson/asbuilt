@@ -51,11 +51,15 @@ viewer = true
 # A curated view drawn again on the Curated views page, after its own
 # drawing, as what changed since an earlier revision: the committed model
 # at `from` and the current one laid out once, each element and edge
-# marked added, removed, changed, or unchanged. `view` is a view a curated
-# .c4 file beside the model declares; `from` is anything `git rev-parse`
-# takes. One entry per drawing; an entry naming any other view, or a
-# revision Git cannot resolve, fails `docs`. From 0.5.0; an earlier
-# release rejects the key.
+# marked added, removed, changed, or unchanged, with a toggle (in the
+# viewer) that leaves out what was added (Before) or what was removed
+# (After).
+# `view` is a view a curated .c4 file beside the model declares; `from`
+# is anything `git rev-parse` takes, so CI checks out the history it
+# names. One entry per drawing; an entry naming any other view, or a
+# revision Git cannot resolve, fails `docs`. `render` does not draw it:
+# `docs --no-render` reuses the drawing an earlier `docs` run left. From
+# 0.5.0; an earlier release rejects the key.
 [[docs.diff]]
 view = "core"
 from = "v0.4.0"

@@ -139,6 +139,10 @@ pub const VIEWER_STYLESHEET: &str = include_str!("viewer.css");
 /// the platform, which only the script knows.
 const VIEWER_BAR: &str = "<div class=\"viewer-bar\" hidden><span class=\"viewer-scale\"></span><button type=\"button\" data-viewer-zoom=\"out\" aria-label=\"Zoom out\" title=\"Zoom out (\u{2212})\">\u{2212}</button><button type=\"button\" data-viewer-zoom=\"in\" aria-label=\"Zoom in\" title=\"Zoom in (+)\">+</button><button type=\"button\" data-viewer-mode=\"fit\" aria-pressed=\"false\">Fit</button><button type=\"button\" data-viewer-mode=\"one\" aria-pressed=\"false\">1:1</button><button type=\"button\" data-viewer-wide aria-pressed=\"false\">Wide</button><button type=\"button\" data-viewer-legend aria-pressed=\"true\">Legend</button><button type=\"button\" data-viewer-full>Fullscreen</button><span class=\"viewer-hint\"></span></div>";
 
+/// The toggle over a diff's drawing: Before, the changes, and After.
+/// Hidden until the viewer's script reveals it.
+const DIFF_TOGGLE: &str = "<div class=\"diff-toggle\" role=\"group\" aria-label=\"Revision shown\" hidden><button type=\"button\" data-diff-show=\"before\" aria-pressed=\"false\">Before</button><button type=\"button\" data-diff-show=\"changes\" aria-pressed=\"true\">Changes</button><button type=\"button\" data-diff-show=\"after\" aria-pressed=\"false\">After</button></div>";
+
 /// The visitor's scheme control. It ships hidden, and `theme.js` reveals
 /// it, so a page without the script shows no dead control.
 const SCHEME_CONTROL: &str = "<label class=\"scheme\" hidden>Theme <select id=\"scheme\"><option value=\"system\">System</option><option value=\"light\">Light</option><option value=\"dark\">Dark</option></select></label>";
@@ -582,17 +586,30 @@ impl Ctx<'_> {
     /// frame (a group named for the view; the script makes it a tab stop
     /// when it takes it over) under the controls, with the relations
     /// behind its edges beside it; an `<img>` (a view LikeC4 did not
-    /// draw) and a tree without the viewer keep the bare figure.
-    fn figure(&self, label: &str, caption: &str, inlined: &svg::Inlined, edges: &str) -> String {
+    /// draw) and a tree without the viewer keep the bare figure. A diff's
+    /// figure opens on the changes, with the viewer's toggle over them.
+    fn figure(
+        &self,
+        label: &str,
+        caption: &str,
+        inlined: &svg::Inlined,
+        edges: &str,
+        diff: bool,
+    ) -> String {
         let markup = &inlined.html;
         let legend = self.legend(inlined);
+        let (state, toggle) = if diff {
+            (" data-diff-state=\"changes\"", DIFF_TOGGLE)
+        } else {
+            ("", "")
+        };
         if self.options.viewer && markup.starts_with("<svg") {
             format!(
-                "<figure class=\"view\" data-viewer>{caption}{VIEWER_BAR}{edges}<div class=\"viewer-frame\" role=\"group\" aria-label=\"{}: diagram\">{markup}</div>{legend}</figure>",
+                "<figure class=\"view\" data-viewer{state}>{caption}{toggle}{VIEWER_BAR}{edges}<div class=\"viewer-frame\" role=\"group\" aria-label=\"{}: diagram\">{markup}</div>{legend}</figure>",
                 escape(label)
             )
         } else {
-            format!("<figure class=\"view\">{caption}{markup}{legend}</figure>")
+            format!("<figure class=\"view\"{state}>{caption}{markup}{legend}</figure>")
         }
     }
 
@@ -608,7 +625,7 @@ impl Ctx<'_> {
         match self.view_markup(depth, nodes, view, alt) {
             Some(inlined) => {
                 let edges = self.edge_data(view, &inlined.edges, nodes);
-                format!("{}\n", self.figure(alt, "", &inlined, &edges))
+                format!("{}\n", self.figure(alt, "", &inlined, &edges, false))
             }
             None => {
                 self.missing.insert(view.to_string());
@@ -868,7 +885,11 @@ impl Ctx<'_> {
             let inlined = self.view_markup(0, &nodes, view, view).unwrap_or_default();
             let caption = format!("<figcaption>{}</figcaption>", escape(view));
             let edges = self.edge_data(view, &inlined.edges, &nodes);
-            let _ = writeln!(body, "{}", self.figure(view, &caption, &inlined, &edges));
+            let _ = writeln!(
+                body,
+                "{}",
+                self.figure(view, &caption, &inlined, &edges, false)
+            );
             for (n, diff) in self.options.diffs.iter().enumerate() {
                 if diff.view == *view {
                     body.push_str(&self.diff_section(n + 1, diff, &nodes));
@@ -906,7 +927,7 @@ impl Ctx<'_> {
         let figure = match drawing {
             Some(mut inlined) => {
                 inlined.html.truncate(inlined.html.trim_end().len());
-                self.figure(&label, "", &inlined, "")
+                self.figure(&label, "", &inlined, "", true)
             }
             None => format!(
                 "<p class=\"missing\">No diagram for <code>{}</code> since <code>{}</code>.</p>",
@@ -1695,6 +1716,82 @@ mod tests {
 
         let theme = page(&site, "theme.css");
         assert!(theme.contains("svg.c4 .node.c4-k-database >"), "{theme}");
+    }
+
+    /// The opening tag of the first `<figure>` in `html`.
+    fn figure_tag(html: &str) -> &str {
+        let start = html
+            .find("<figure")
+            .unwrap_or_else(|| panic!("no figure: {html}"));
+        let end = start + html[start..].find('>').unwrap() + 1;
+        &html[start..end]
+    }
+
+    /// A site whose diff of `context` is drawn with the viewer on.
+    fn viewer_with_a_diff() -> Site {
+        let mut opts = with_a_diff(Some(marked_view()));
+        opts.viewer = true;
+        generate(&sample(), &opts)
+    }
+
+    #[test]
+    fn a_diff_s_figure_opens_on_the_changes() {
+        let site = viewer_with_a_diff();
+
+        let tag = figure_tag(diff_section(page(&site, "views.html")));
+        assert!(tag.contains(" data-diff-state=\"changes\""), "{tag}");
+    }
+
+    #[test]
+    fn a_diff_s_toggle_comes_before_its_controls() {
+        let site = viewer_with_a_diff();
+
+        let section = diff_section(page(&site, "views.html"));
+        let toggle = section.find(DIFF_TOGGLE);
+        let bar = section.find(VIEWER_BAR);
+        assert!(
+            toggle.zip(bar).is_some_and(|(toggle, bar)| toggle < bar),
+            "{section}"
+        );
+    }
+
+    #[test]
+    fn without_the_viewer_a_diff_s_figure_opens_on_the_changes() {
+        let site = generate(&sample(), &with_a_diff(Some(marked_view())));
+
+        let tag = figure_tag(diff_section(page(&site, "views.html")));
+        assert!(tag.contains(" data-diff-state=\"changes\""), "{tag}");
+    }
+
+    #[test]
+    fn without_the_viewer_a_diff_has_no_toggle() {
+        let site = generate(&sample(), &with_a_diff(Some(marked_view())));
+
+        let section = diff_section(page(&site, "views.html"));
+        assert!(!section.contains("diff-toggle"), "{section}");
+    }
+
+    #[test]
+    fn only_a_diff_s_figure_carries_a_state() {
+        let site = viewer_with_a_diff();
+
+        let views = page(&site, "views.html");
+        assert_eq!(views.matches("data-diff-state=").count(), 1, "{views}");
+    }
+
+    #[test]
+    fn only_a_diff_s_figure_carries_a_toggle() {
+        let site = viewer_with_a_diff();
+
+        let views = page(&site, "views.html");
+        assert_eq!(views.matches("class=\"diff-toggle\"").count(), 1, "{views}");
+    }
+
+    #[test]
+    fn the_diff_toggle_ships_hidden() {
+        let tag = &DIFF_TOGGLE[..DIFF_TOGGLE.find('>').unwrap()];
+
+        assert!(tag.split_whitespace().any(|a| a == "hidden"), "{tag}");
     }
 
     #[test]

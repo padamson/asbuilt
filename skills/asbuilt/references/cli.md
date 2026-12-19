@@ -354,9 +354,18 @@ is classed `asbuilt-added`, `asbuilt-removed`, `asbuilt-changed`, or
 `asbuilt-unchanged` (an edge by the relations it draws, changed when
 they differ), and its `<title>` adds the line `diff` prints for each
 change. Its ids are prefixed `<view>-since-<n>`, counting the entries
-from 1, and its figure has no popover. `theme.css` outlines an addition
-in `--accent`, fades and dashes a removal, draws a change heavier, and
-subdues the rest. `docs` runs `git` only for these entries.
+from 1, and its figure has no popover. Its `<figure>` carries
+`data-diff-state="changes"`, and `theme.css` styles the marks only
+under that attribute: it outlines an addition in `--accent`, fades and
+dashes a removal, draws a change heavier, and subdues the rest. With
+the viewer, a toggle above the controls (Before, Changes, After) sets
+the attribute to `before`, which hides what was added, or `after`,
+which hides what was removed, each drawn without the marks; every node
+stays where the one layout put it, and a changed element shows its
+later title and description throughout. The toggle ships hidden, so
+without the script the figure shows the changes. A host page that
+embeds the figure keeps its attribute. `docs` runs `git` only for these
+entries.
 
 Every inlined view sits in a frame the viewer sizes: at the scale that
 fits the text column, held between 0.7 and 1, so a wide view scrolls
