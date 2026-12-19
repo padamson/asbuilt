@@ -188,7 +188,8 @@ catches a stale one. From 0.5.0, a `[[docs.diff]]` entry draws a curated view a
 second time on the Curated views page, as what changed since `from` (a
 tag, a branch, or anything else `git rev-parse` takes): both revisions
 laid out once, with each element and edge marked added, removed, or
-changed. Rendered SVGs and the docs tree are build output:
+changed, and a toggle that leaves out what was added (Before) or what
+was removed (After). Rendered SVGs and the docs tree are build output:
 commit `model.c4` and the curated views, and ignore the rest.
 
 ### Architecture rules

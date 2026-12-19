@@ -11,6 +11,7 @@
 //! variable is a failure naming it. Run from the repo root after the
 //! snapshot build (`docs/versioned-site.md`, "Running the gates locally").
 
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
@@ -69,7 +70,7 @@ async fn serve_snapshot() -> String {
     let _version = snapshot_var("SNAPSHOT_VERSION");
     assert!(
         dist.join("architecture/index.html").exists(),
-        "SNAPSHOT_DIST has no architecture/index.html: {} (run `asbuilt docs --no-render -o crates/site/public/architecture` before the Trunk build)",
+        "SNAPSHOT_DIST has no architecture/index.html: {} (run `asbuilt docs -o crates/site/public/architecture` before the Trunk build)",
         dist.display()
     );
     let mount = base.trim_end_matches('/').to_string();
@@ -1167,4 +1168,226 @@ async fn site_architecture_the_hint_offers_a_pan_when_the_view_overflows() {
         "an overflowing view's hint offers a pan: {hint:?}"
     );
     v.session.browser.close().await.expect("close browser");
+}
+
+/// The drawing `[[docs.diff]]` in asbuilt.toml puts on the Curated views
+/// page: `core` since `v0.4.0`.
+const DIFF_FIGURE: &str = "section.view-diff figure";
+
+/// A node, group box, or edge of the diff's drawing: its id, its mark
+/// (`added`, `removed`, `changed`, `unchanged`), whether it is drawn (a
+/// node with a page counts as drawn while its link is), and its box in
+/// the drawing's own units, without the stroke the marks thicken.
+type Drawn = (String, String, bool, f64, f64, f64, f64);
+
+async fn drawn(page: &Page) -> Vec<Drawn> {
+    let drawn = page
+        .evaluate::<&str, Vec<Drawn>>(
+            "figure => { \
+               const svg = document.querySelector(figure + ' svg.c4'); \
+               return [...svg.querySelectorAll('g.node, g.edge, g.cluster')].map(g => { \
+                 const mark = ['added', 'removed', 'changed', 'unchanged'].find(m => g.classList.contains('asbuilt-' + m)) || ''; \
+                 const host = g.parentElement.tagName.toLowerCase() === 'a' ? g.parentElement : g; \
+                 const shown = getComputedStyle(host).display !== 'none' && getComputedStyle(g).display !== 'none'; \
+                 const b = shown ? g.getBBox() : { x: 0, y: 0, width: 0, height: 0 }; \
+                 return [g.id, mark, shown, b.x, b.y, b.width, b.height]; \
+               }); \
+             }",
+            Some(&DIFF_FIGURE),
+        )
+        .await
+        .expect("read the diff's drawing");
+    assert!(!drawn.is_empty(), "the diff draws nothing");
+    drawn
+}
+
+/// The ids of the elements `drawing` leaves out.
+fn hidden_ids(drawing: &[Drawn]) -> Vec<&str> {
+    drawing
+        .iter()
+        .filter(|d| !d.2)
+        .map(|d| d.0.as_str())
+        .collect()
+}
+
+/// The Curated views page, once the viewer has revealed the diff's toggle.
+async fn open_diff(root: &str) -> Session {
+    let session = open_session(ColorScheme::Light).await;
+    session
+        .page
+        .goto(&format!("{root}views.html"), None)
+        .await
+        .expect("navigate to the curated views");
+    expect(session.page.locator(format!("{DIFF_FIGURE} .diff-toggle")))
+        .to_be_visible()
+        .await
+        .expect("the viewer reveals the diff's toggle");
+    session
+}
+
+/// Press the toggle's `state` button, and wait for the figure to take the
+/// state and for that button, alone, to read as pressed.
+async fn show(page: &Page, state: &str) {
+    let button = page.locator(format!("{DIFF_FIGURE} [data-diff-show='{state}']"));
+    button
+        .click(None)
+        .await
+        .unwrap_or_else(|e| panic!("press {state}: {e}"));
+    expect(page.locator(DIFF_FIGURE))
+        .to_have_attribute("data-diff-state", state)
+        .await
+        .unwrap_or_else(|e| panic!("the figure shows {state}: {e}"));
+    expect(button)
+        .to_have_attribute("aria-pressed", "true")
+        .await
+        .unwrap_or_else(|e| panic!("{state} reads as pressed: {e}"));
+    expect(page.locator(format!(
+        "{DIFF_FIGURE} [data-diff-show][aria-pressed='true']"
+    )))
+    .to_have_count(1)
+    .await
+    .unwrap_or_else(|e| panic!("only {state} reads as pressed: {e}"));
+}
+
+#[tokio::test]
+#[ignore = "needs a snapshot build with its architecture tree and Chromium; run with: SNAPSHOT_DIST=... SNAPSHOT_BASE=/asbuilt/dev/ SNAPSHOT_VERSION=dev cargo nextest run --manifest-path crates/site-e2e/Cargo.toml --config-file .config/nextest.toml --run-ignored only -E 'test(site_architecture)'"]
+async fn site_architecture_diff_toggle_hides_what_each_revision_lacks() {
+    let root = serve_snapshot().await;
+    let session = open_diff(&root).await;
+    let page = &session.page;
+
+    for (state, lacks) in [("before", "added"), ("after", "removed")] {
+        show(page, state).await;
+
+        let drawing = drawn(page).await;
+        let hidden = hidden_ids(&drawing);
+        let marked: Vec<&str> = drawing
+            .iter()
+            .filter(|d| d.1 == lacks)
+            .map(|d| d.0.as_str())
+            .collect();
+        assert!(
+            !marked.is_empty(),
+            "{state}: nothing in `core` is {lacks} since the revision asbuilt.toml's \
+             [[docs.diff]] entry names, so there is nothing to hide; point its `from` \
+             at a revision where something is"
+        );
+        assert_eq!(hidden, marked, "{state} hides what is {lacks}");
+    }
+    session.browser.close().await.expect("close browser");
+}
+
+/// Each drawn element's box, by id.
+fn boxes(drawing: &[Drawn]) -> BTreeMap<&str, [f64; 4]> {
+    drawing
+        .iter()
+        .filter(|d| d.2)
+        .map(|d| (d.0.as_str(), [d.3, d.4, d.5, d.6]))
+        .collect()
+}
+
+#[tokio::test]
+#[ignore = "needs a snapshot build with its architecture tree and Chromium; run with: SNAPSHOT_DIST=... SNAPSHOT_BASE=/asbuilt/dev/ SNAPSHOT_VERSION=dev cargo nextest run --manifest-path crates/site-e2e/Cargo.toml --config-file .config/nextest.toml --run-ignored only -E 'test(site_architecture)'"]
+async fn site_architecture_diff_toggle_keeps_every_node_in_place() {
+    let root = serve_snapshot().await;
+    let session = open_diff(&root).await;
+    let page = &session.page;
+    let changes = drawn(page).await;
+    let placed = boxes(&changes);
+
+    for state in ["before", "after", "changes"] {
+        show(page, state).await;
+
+        let drawing = drawn(page).await;
+        let moved: Vec<String> = boxes(&drawing)
+            .into_iter()
+            .filter_map(|(id, now)| match placed.get(id) {
+                None => Some(format!("{id} is drawn only in {state}")),
+                Some(then) if then.iter().zip(&now).any(|(a, b)| (a - b).abs() > 0.01) => {
+                    Some(format!("{id} {then:?} -> {now:?}"))
+                }
+                Some(_) => None,
+            })
+            .collect();
+        assert_eq!(moved, Vec::<String>::new(), "{state} moves nothing");
+    }
+    session.browser.close().await.expect("close browser");
+}
+
+/// The computed opacity of the drawing's first unchanged node.
+async fn unchanged_opacity(page: &Page) -> String {
+    page.locator(format!("{DIFF_FIGURE} .node.asbuilt-unchanged"))
+        .first()
+        .evaluate::<String, ()>("el => getComputedStyle(el).opacity", None)
+        .await
+        .expect("read an unchanged node's opacity")
+}
+
+#[tokio::test]
+#[ignore = "needs a snapshot build with its architecture tree and Chromium; run with: SNAPSHOT_DIST=... SNAPSHOT_BASE=/asbuilt/dev/ SNAPSHOT_VERSION=dev cargo nextest run --manifest-path crates/site-e2e/Cargo.toml --config-file .config/nextest.toml --run-ignored only -E 'test(site_architecture)'"]
+async fn site_architecture_diff_subdues_what_is_unchanged_only_on_the_changes() {
+    let root = serve_snapshot().await;
+    let session = open_diff(&root).await;
+    let page = &session.page;
+
+    let mut opacities = vec![("changes", unchanged_opacity(page).await)];
+    for state in ["before", "after", "changes"] {
+        show(page, state).await;
+        opacities.push((state, unchanged_opacity(page).await));
+    }
+
+    let plain: Vec<bool> = opacities.iter().map(|(_, o)| o == "1").collect();
+    assert_eq!(plain, vec![false, true, true, false], "{opacities:?}");
+    session.browser.close().await.expect("close browser");
+}
+
+/// The Curated views page with the viewer's script blocked.
+async fn open_views_without_the_viewer(root: &str) -> Session {
+    let session = open_session(ColorScheme::Light).await;
+    session
+        .page
+        .route(
+            "**/viewer.js",
+            |route| async move { route.abort(None).await },
+        )
+        .await
+        .expect("block the viewer script");
+    session
+        .page
+        .goto(&format!("{root}views.html"), None)
+        .await
+        .expect("navigate to the curated views");
+    session
+}
+
+#[tokio::test]
+#[ignore = "needs a snapshot build with its architecture tree and Chromium; run with: SNAPSHOT_DIST=... SNAPSHOT_BASE=/asbuilt/dev/ SNAPSHOT_VERSION=dev cargo nextest run --manifest-path crates/site-e2e/Cargo.toml --config-file .config/nextest.toml --run-ignored only -E 'test(site_architecture)'"]
+async fn site_architecture_diff_without_its_script_shows_no_toggle() {
+    let root = serve_snapshot().await;
+    let session = open_views_without_the_viewer(&root).await;
+
+    // Hidden passes for a toggle that is not there at all; the generator's
+    // unit tests hold that the diff's figure has one.
+    expect(session.page.locator(format!("{DIFF_FIGURE} .diff-toggle")))
+        .to_be_hidden()
+        .await
+        .expect("without the viewer script the toggle stays hidden");
+    session.browser.close().await.expect("close browser");
+}
+
+#[tokio::test]
+#[ignore = "needs a snapshot build with its architecture tree and Chromium; run with: SNAPSHOT_DIST=... SNAPSHOT_BASE=/asbuilt/dev/ SNAPSHOT_VERSION=dev cargo nextest run --manifest-path crates/site-e2e/Cargo.toml --config-file .config/nextest.toml --run-ignored only -E 'test(site_architecture)'"]
+async fn site_architecture_diff_without_its_script_shows_the_changes() {
+    let root = serve_snapshot().await;
+    let session = open_views_without_the_viewer(&root).await;
+    let page = &session.page;
+
+    let drawing = drawn(page).await;
+    let shown = (hidden_ids(&drawing), unchanged_opacity(page).await == "1");
+    assert_eq!(
+        shown,
+        (Vec::<&str>::new(), false),
+        "(hidden, unchanged drawn plain): the changes draw both revisions, marked"
+    );
+    session.browser.close().await.expect("close browser");
 }

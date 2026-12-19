@@ -21,7 +21,9 @@ slices below.
 **Approach:** Vertical slicing with outside-in TDD.
 
 **Status:** Accepted. Slices 1 to 4 are done, the comment proven on
-#36 (posted, then updated by a second push); slice 5 is next.
+#36 (posted, then updated by a second push). Slice 5 lands in three
+commits: the drawn diff and its toggle are done, and `docs --diff-from`
+with the comment's last line is next.
 
 ---
 
@@ -306,11 +308,19 @@ All pure, in the core, with unit tests against two `Written` fixtures.
   repository with two commits, a `[[docs.diff]]` entry puts a marked
   drawing of that view, and only that view, on the Curated views page.
 - `docs_fails_on_a_diff_of_a_view_no_curated_file_declares` (`cli.rs`).
-- `site_architecture_diff_toggle_keeps_every_node_in_place` (roadmap,
-  `crates/site-e2e/tests/architecture.rs`): on this repo's `core` since
-  `v0.4.0`, Before hides every added node and After every removed one,
-  each node left keeps its bounding box, and with the script blocked the
-  section shows Changes and no toggle.
+- In `crates/site-e2e/tests/architecture.rs`, on this repo's `core`
+  since `v0.4.0`:
+  - `site_architecture_diff_toggle_hides_what_each_revision_lacks`
+    (roadmap): Before hides every added element and After every removed
+    one.
+  - `site_architecture_diff_toggle_keeps_every_node_in_place` (roadmap):
+    each element left keeps its bounding box.
+  - `site_architecture_diff_subdues_what_is_unchanged_only_on_the_changes`:
+    the marks style only the Changes state.
+  - `site_architecture_diff_without_its_script_shows_the_changes`
+    (roadmap) and `site_architecture_diff_without_its_script_shows_no_toggle`:
+    with the script blocked, the section draws both revisions marked,
+    and no toggle.
 - `diff_markdown_ends_with_the_command_that_draws_it` (roadmap,
   `cli.rs`): the comment's last line is `docs --diff-from` with the merge
   base's full SHA.

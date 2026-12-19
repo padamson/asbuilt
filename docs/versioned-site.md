@@ -55,10 +55,10 @@ resolve under the subpath.
 
 ## Deploy ([.github/workflows/pages.yml](../.github/workflows/pages.yml))
 
-One job: lint the site crates, `asbuilt render` this repo's model (the
-context view is the landing page's example figure), and write its
-`asbuilt docs` tree into `crates/site/public/architecture/`, which Trunk
-copies into every build. Then build a root-served `SITE_VERSION=dev` site
+One job: lint the site crates, and write this repo's `asbuilt docs` tree
+into `crates/site/public/architecture/`, which Trunk copies into every
+build. That run draws the views, and the context view is copied out of
+it as the landing page's example figure. Then build a root-served `SITE_VERSION=dev` site
 and run the playwright-rs **dogfood gate** against it.
 Then build the target snapshot the same way, serve it under its real
 base path for the snapshot tests (assets resolve, release-only rendering,
@@ -105,12 +105,13 @@ release process in `CLAUDE.md`.
 
 The e2e tests need a Trunk-built site and a Chromium that playwright-rs
 installed (`cargo install --locked playwright-rs --version 0.20.1
---features cli && playwright-rs install chromium`). The sequence the
-workflow runs, from the repo root:
+--features cli && playwright-rs install chromium`), and this repo's tags
+(`git fetch --tags`), since `asbuilt docs` reads the committed model at
+the tag each `[[docs.diff]]` entry in `asbuilt.toml` names. The sequence
+the workflow runs, from the repo root:
 
 ```
-cargo run -p asbuilt -- render && cp docs/architecture/views/context.svg crates/site/public/views/
-cargo run -p asbuilt -- docs --no-render -o crates/site/public/architecture
+cargo run -p asbuilt -- docs -o crates/site/public/architecture && cp docs/architecture/views/context.svg crates/site/public/views/
 (cd crates/site && SITE_VERSION=dev trunk build --release)
 cargo nextest run --manifest-path crates/site-e2e/Cargo.toml --config-file .config/nextest.toml \
   --run-ignored only -E 'test(/^site_/) and not test(/^site_(deployed_snapshot|architecture)/)'

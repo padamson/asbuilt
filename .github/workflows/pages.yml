@@ -11,9 +11,8 @@ name: Pages
 # Each run regenerates /asbuilt/versions.json (the switcher's manifest)
 # and the root redirect to the latest release. Every snapshot carries this
 # repo's own architecture documentation under /architecture/: `asbuilt
-# render` draws the views with LikeC4 and its WebAssembly Graphviz, and
-# `asbuilt docs` writes the HTML tree that embeds them, so the site is the
-# dogfood.
+# docs` draws the views with LikeC4 and its WebAssembly Graphviz and writes
+# the HTML tree that embeds them, so the site is the dogfood.
 #
 # Deploys only if the playwright-rs test passes against the built output.
 # The site crates are excluded from the root workspace, so this is the
@@ -65,7 +64,12 @@ jobs:
     permissions:
       contents: write # push to gh-pages (read-only on a pull request, which deploys nothing)
     steps:
+      # The tags too, each at depth one: `asbuilt docs` reads the committed
+      # model at the tag each `[[docs.diff]]` entry in asbuilt.toml names.
+      # An entry naming a branch or an older commit needs more history here.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-tags: true
 
       - name: Determine target snapshot
         id: target
@@ -144,16 +148,16 @@ jobs:
         run: cargo nextest run --manifest-path crates/site/Cargo.toml --config-file .config/nextest.toml
 
       # This repo's own model, drawn and documented before either Trunk
-      # build, exactly as preview.sh does it: the context view is the
-      # landing page's example figure, and the architecture tree goes into
+      # build, exactly as preview.sh does it: `docs` renders every view and
+      # each `[[docs.diff]]` drawing, the context view is the landing page's
+      # example figure, and the architecture tree goes into
       # public/architecture/, which Trunk copies into both builds below.
       # `docs` refuses a stale model, so a commit that changed the code
       # without re-running `survey` fails here before anything is built.
       - name: Render and document the architecture
         run: |
-          cargo run --release -p asbuilt -- render
+          cargo run --release -p asbuilt -- docs -o crates/site/public/architecture
           cp docs/architecture/views/context.svg crates/site/public/views/
-          cargo run --release -p asbuilt -- docs --no-render -o crates/site/public/architecture
 
       # Dogfood gate build: a canonical root-served dev build the test can
       # drive. SITE_VERSION=dev so the switcher's dev-banner assertion

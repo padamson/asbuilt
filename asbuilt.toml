@@ -15,6 +15,12 @@ source_url = "https://github.com/padamson/asbuilt/blob/main/"
 # tree (crates/site/architecture.css, copied there by Trunk).
 stylesheet = "../architecture.css"
 
+# The Curated views page draws `core` a second time, as what changed in
+# asbuilt-core since 0.4.0. The Pages job fetches the tags.
+[[docs.diff]]
+view = "core"
+from = "v0.4.0"
+
 # The landing site's ink-and-rust palette on every element kind: white
 # module cards, rust crates, and tan external tools on a light page; warm
 # brown cards and a deeper rust on the site's ink in the dark. The docs
