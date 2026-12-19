@@ -119,3 +119,13 @@ svg.c4 .node.c4-k-tests text { fill: var(--c4-tests-text); }
 svg.c4 .node.c4-k-tests text.c4-muted { fill: var(--c4-tests-muted); }
 svg.c4 .cluster.c4-k-tests > :is(polygon, path) { fill: color-mix(in srgb, var(--c4-tests-fill) var(--c4-group-fill-mix), var(--bg)); stroke: color-mix(in srgb, var(--c4-tests-fill) var(--c4-group-stroke-mix), var(--bg)); }
 .legend-swatch.c4-k-tests { background: var(--c4-tests-fill); border-color: var(--c4-tests-stroke); }
+svg.c4 .asbuilt-unchanged { opacity: 0.4; }
+svg.c4 .asbuilt-removed { opacity: 0.6; }
+svg.c4 :is(.node, .cluster).asbuilt-added > :is(polygon, path, ellipse, polyline) { stroke: var(--accent); stroke-width: 3px; }
+svg.c4 .edge.asbuilt-added path:not(.c4-hit) { stroke: var(--accent); stroke-width: 2px; }
+svg.c4 .edge.asbuilt-added :is(polygon, ellipse):not(.c4-label-bg):not([fill="none"]) { fill: var(--accent); stroke: var(--accent); }
+svg.c4 .edge.asbuilt-added :is(polygon, ellipse)[fill="none"] { stroke: var(--accent); }
+svg.c4 :is(.node, .cluster).asbuilt-removed > :is(polygon, path, ellipse, polyline) { stroke-dasharray: 6 4; stroke-width: 2px; }
+svg.c4 .edge.asbuilt-removed path:not(.c4-hit) { stroke-dasharray: 6 4; }
+svg.c4 :is(.node, .cluster).asbuilt-changed > :is(polygon, path, ellipse, polyline) { stroke-width: 3px; }
+svg.c4 .edge.asbuilt-changed path:not(.c4-hit) { stroke-width: 2.5px; }
