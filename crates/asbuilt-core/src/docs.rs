@@ -70,6 +70,21 @@ pub struct DocsOptions {
     /// The asbuilt release writing the tree, named in every page's
     /// generator meta and footer; neither names one when absent.
     pub asbuilt_version: Option<String>,
+    /// Curated views drawn as a diff, each in a section after its view's
+    /// own drawing on the Curated views page.
+    pub diffs: Vec<DiffView>,
+}
+
+/// A curated view drawn from two revisions: the view, the revision
+/// drawn from as the config names it, the render of the combined model,
+/// whose `marks` say what changed (`None` when there is none), and that
+/// model's elements, for those the documented model does not have.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DiffView {
+    pub view: String,
+    pub from: String,
+    pub source: Option<ViewSource>,
+    pub elements: Vec<Element>,
 }
 
 /// How every page's `<meta name="generator">` starts, whatever release
@@ -393,15 +408,7 @@ impl Ctx<'_> {
                 } else {
                     place.map(|p| p.href(depth))
                 };
-                (
-                    key.clone(),
-                    svg::Node {
-                        kind: element.kind.keyword().to_string(),
-                        title: dotted(&element.id),
-                        href,
-                        description: element.description.clone(),
-                    },
-                )
+                (key.clone(), node(element, href))
             })
             .collect()
     }
@@ -862,8 +869,63 @@ impl Ctx<'_> {
             let caption = format!("<figcaption>{}</figcaption>", escape(view));
             let edges = self.edge_data(view, &inlined.edges, &nodes);
             let _ = writeln!(body, "{}", self.figure(view, &caption, &inlined, &edges));
+            for (n, diff) in self.options.diffs.iter().enumerate() {
+                if diff.view == *view {
+                    body.push_str(&self.diff_section(n + 1, diff, &nodes));
+                }
+            }
         }
         Some(self.layout(0, Here::Views, Some("Curated views"), &body))
+    }
+
+    /// The section drawing the `n`th diff, its view's drawing marked by
+    /// what changed since `diff.from`. Its tooltips say what changed, so
+    /// it carries no popover, which would list only the later revision's
+    /// relations.
+    fn diff_section(
+        &self,
+        n: usize,
+        diff: &DiffView,
+        nodes: &BTreeMap<String, svg::Node>,
+    ) -> String {
+        let title = format!(
+            "{} since <code>{}</code>",
+            escape(&diff.view),
+            escape(&diff.from)
+        );
+        let label = format!("{} since {}", diff.view, diff.from);
+        let mut nodes = nodes.clone();
+        for element in &diff.elements {
+            nodes
+                .entry(sanitize_id(&element.id))
+                .or_insert_with(|| node(element, None));
+        }
+        let drawing = diff.source.as_ref().and_then(|source| {
+            svg::inline(source, &format!("{}-since-{n}", diff.view), &label, &nodes)
+        });
+        let figure = match drawing {
+            Some(mut inlined) => {
+                inlined.html.truncate(inlined.html.trim_end().len());
+                self.figure(&label, "", &inlined, "")
+            }
+            None => format!(
+                "<p class=\"missing\">No diagram for <code>{}</code> since <code>{}</code>.</p>",
+                escape(&diff.view),
+                escape(&diff.from)
+            ),
+        };
+        format!("<section class=\"view-diff\">\n<h2>{title}</h2>\n{figure}\n</section>\n")
+    }
+}
+
+/// What the inliner shows for `element`: its kind, its dotted id as the
+/// name a node shows on hover, and a link to `href`.
+fn node(element: &Element, href: Option<String>) -> svg::Node {
+    svg::Node {
+        kind: element.kind.keyword().to_string(),
+        title: dotted(&element.id),
+        href,
+        description: element.description.clone(),
     }
 }
 
@@ -887,6 +949,19 @@ fn legend_line(line: &str, head: &str) -> String {
     format!(
         "<svg class=\"legend-line\" viewBox=\"0 0 36 12\" width=\"27\" height=\"9\" aria-hidden=\"true\"><line x1=\"1\" y1=\"6\" x2=\"26\" y2=\"6\"{dash}/>{shape}</svg>"
     )
+}
+
+/// The curated views among those `drawn`: every one but `index` and
+/// those generated for `model`.
+pub fn curated_views<'a>(model: &Model, drawn: impl IntoIterator<Item = &'a str>) -> Vec<String> {
+    let mut model = model.clone();
+    model.normalize();
+    let generated: BTreeSet<String> = view_ids(&model).into_values().collect();
+    drawn
+        .into_iter()
+        .filter(|view| *view != "index" && !generated.contains(*view))
+        .map(str::to_string)
+        .collect()
 }
 
 /// The whole tree for a model. The model is normalized on a copy first,
@@ -931,9 +1006,11 @@ pub fn generate(model: &Model, options: &DocsOptions) -> Site {
         }
     }
 
+    let drawn = options.diffs.iter().flat_map(|diff| &diff.elements);
     let kind_names: BTreeSet<String> = model
         .elements
         .iter()
+        .chain(drawn)
         .map(|e| e.kind.keyword().to_string())
         .collect();
     let by_likec4: BTreeMap<String, &Element> = model
@@ -941,13 +1018,7 @@ pub fn generate(model: &Model, options: &DocsOptions) -> Site {
         .iter()
         .map(|e| (sanitize_id(&e.id), e))
         .collect();
-    let generated: BTreeSet<&String> = views.values().collect();
-    let curated: Vec<String> = options
-        .views
-        .keys()
-        .filter(|v| v.as_str() != "index" && !generated.contains(v))
-        .cloned()
-        .collect();
+    let curated = curated_views(&model, options.views.keys().map(String::as_str));
     let mut ctx = Ctx {
         model: &model,
         options,
@@ -1456,6 +1527,186 @@ mod tests {
                 .contains("<figure class=\"view\"><figcaption>context</figcaption><svg "),
             "{}",
             page(&site, "views.html")
+        );
+    }
+
+    #[test]
+    fn the_curated_views_are_those_drawn_but_the_index_and_the_generated() {
+        let model = Model {
+            elements: vec![
+                element("app", ElementKind::Container),
+                element("app.client", ElementKind::Component),
+            ],
+            ..Model::default()
+        };
+
+        let curated = curated_views(&model, ["index", "view_app", "whole"]);
+
+        assert_eq!(curated, vec!["whole".to_string()]);
+    }
+
+    /// Options with the curated view `context` and its diff from
+    /// `v0.4.0`, where `app` was added.
+    fn with_a_diff(source: Option<ViewSource>) -> DocsOptions {
+        let mut opts = options();
+        opts.views.insert("context".into(), likec4_view());
+        opts.diffs = vec![DiffView {
+            view: "context".into(),
+            from: "v0.4.0".into(),
+            source,
+            elements: vec![],
+        }];
+        opts
+    }
+
+    /// Marks with one element's, `id` marked `mark` and its line `line`.
+    fn marks_one(id: &str, mark: crate::combine::Mark, line: &str) -> crate::combine::Marks {
+        let mut marks = crate::combine::Marks::default();
+        marks.elements.insert(
+            id.into(),
+            crate::combine::Marked {
+                mark,
+                line: Some(line.into()),
+            },
+        );
+        marks
+    }
+
+    fn marked_view() -> ViewSource {
+        ViewSource {
+            marks: Some(marks_one(
+                "app",
+                crate::combine::Mark::Added,
+                "+ container app",
+            )),
+            ..likec4_view()
+        }
+    }
+
+    /// The `<section>` that draws a diff, from its opening tag.
+    fn diff_section(views: &str) -> &str {
+        let start = views
+            .find("<section class=\"view-diff\">")
+            .unwrap_or_else(|| panic!("no diff section: {views}"));
+        let end = start + views[start..].find("</section>").unwrap();
+        &views[start..end]
+    }
+
+    #[test]
+    fn a_diff_follows_its_view_under_a_heading_naming_the_view_and_the_revision() {
+        let site = generate(&sample(), &with_a_diff(Some(marked_view())));
+
+        let views = page(&site, "views.html");
+        let plain = views
+            .find("<figcaption>context</figcaption>")
+            .unwrap_or_else(|| panic!("no plain drawing: {views}"));
+        let diff = views
+            .find("<section class=\"view-diff\">\n<h2>context since <code>v0.4.0</code></h2>")
+            .unwrap_or_else(|| panic!("no diff heading: {views}"));
+        assert!(plain < diff, "{views}");
+    }
+
+    #[test]
+    fn a_diff_s_drawing_carries_its_marks() {
+        let site = generate(&sample(), &with_a_diff(Some(marked_view())));
+
+        let section = diff_section(page(&site, "views.html"));
+        assert!(
+            section.contains("class=\"node c4-k-container asbuilt-added\">"),
+            "{section}"
+        );
+    }
+
+    #[test]
+    fn a_diff_s_drawing_takes_ids_its_view_s_drawing_does_not() {
+        let site = generate(&sample(), &with_a_diff(Some(marked_view())));
+
+        let views = page(&site, "views.html");
+        let section = diff_section(views);
+        assert!(
+            section.contains("id=\"context-since-1-node1\""),
+            "{section}"
+        );
+        assert_eq!(views.matches("id=\"context-node1\"").count(), 1, "{views}");
+    }
+
+    #[test]
+    fn two_diffs_of_one_view_take_ids_apart() {
+        let mut opts = with_a_diff(Some(marked_view()));
+        let mut second = opts.diffs[0].clone();
+        second.from = "v0.3.0".into();
+        opts.diffs.push(second);
+
+        let site = generate(&sample(), &opts);
+
+        let views = page(&site, "views.html");
+        let ids: Vec<usize> = ["context-since-1-node1", "context-since-2-node1"]
+            .iter()
+            .map(|id| views.matches(&format!("id=\"{id}\"")).count())
+            .collect();
+        assert_eq!(ids, vec![1, 1], "{views}");
+    }
+
+    /// A diff of `context` where `db`, an external of a kind the
+    /// documented model no longer has, was removed.
+    fn with_a_removed_database() -> DocsOptions {
+        let marks = marks_one("db", crate::combine::Mark::Removed, "- database db");
+        let drawing = ViewSource {
+            svg: "<svg width=\"10pt\" height=\"10pt\" viewBox=\"0 0 10 10\" xmlns=\"http://www.w3.org/2000/svg\">\n<g id=\"node1\" class=\"node\">\n<title>db_1</title>\n<polygon fill=\"#3b82f6\" points=\"0,0 1,1\"/>\n</g>\n</svg>\n".into(),
+            dot: Some("digraph {\n    graph [likec4_viewId=context];\n    db_1 [likec4_id=db];\n}\n".into()),
+            marks: Some(marks),
+            ..Default::default()
+        };
+        let mut opts = with_a_diff(Some(drawing));
+        opts.diffs[0].elements = vec![element("db", ElementKind::External("database".into()))];
+        opts
+    }
+
+    #[test]
+    fn a_removed_element_is_drawn_as_its_kind() {
+        let site = generate(&sample(), &with_a_removed_database());
+
+        let section = diff_section(page(&site, "views.html"));
+        assert!(
+            section.contains("class=\"node c4-k-database asbuilt-removed\">\n<title>db"),
+            "{section}"
+        );
+    }
+
+    #[test]
+    fn a_removed_element_never_stands_in_for_one_the_page_documents() {
+        let mut opts = with_a_diff(Some(marked_view()));
+        opts.diffs[0].elements = vec![element("app", ElementKind::Component)];
+
+        let site = generate(&sample(), &opts);
+
+        let section = diff_section(page(&site, "views.html"));
+        assert!(
+            section.contains(
+                "<a href=\"containers/app.html\"><g id=\"context-since-1-node1\" class=\"node c4-k-container asbuilt-added\">"
+            ),
+            "{section}"
+        );
+    }
+
+    #[test]
+    fn a_kind_only_a_removed_element_has_is_colored() {
+        let site = generate(&sample(), &with_a_removed_database());
+
+        let theme = page(&site, "theme.css");
+        assert!(theme.contains("svg.c4 .node.c4-k-database >"), "{theme}");
+    }
+
+    #[test]
+    fn a_diff_without_a_render_says_so_in_its_section() {
+        let site = generate(&sample(), &with_a_diff(None));
+
+        let section = diff_section(page(&site, "views.html"));
+        assert!(
+            section.contains(
+                "<p class=\"missing\">No diagram for <code>context</code> since <code>v0.4.0</code>"
+            ),
+            "{section}"
         );
     }
 

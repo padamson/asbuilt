@@ -1,6 +1,6 @@
-//! Every call `diff` makes to Git, each a `git` process run in the
-//! repository root: a revision resolved to its commit, the merge base of
-//! two commits, and a file as a commit has it.
+//! Every call `diff` and `docs` make to Git, each a `git` process run in
+//! the repository root: a revision resolved to its commit, the merge base
+//! of two commits, and a file as a commit has it.
 
 use std::io;
 use std::path::Path;

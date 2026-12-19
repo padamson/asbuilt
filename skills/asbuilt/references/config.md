@@ -48,6 +48,18 @@ scheme_toggle = true
 # it out; with both false the tree has no script.
 viewer = true
 
+# A curated view drawn again on the Curated views page, after its own
+# drawing, as what changed since an earlier revision: the committed model
+# at `from` and the current one laid out once, each element and edge
+# marked added, removed, changed, or unchanged. `view` is a view a curated
+# .c4 file beside the model declares; `from` is anything `git rev-parse`
+# takes. One entry per drawing; an entry naming any other view, or a
+# revision Git cannot resolve, fails `docs`. From 0.5.0; an earlier
+# release rejects the key.
+[[docs.diff]]
+view = "core"
+from = "v0.4.0"
+
 [theme]
 # A color per element kind: `container`, `component`, `bin`, `tests`,
 # `examples`, or an external's `kind`. A kind with no entry keeps LikeC4's default blue. `light` is

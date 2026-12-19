@@ -1,18 +1,22 @@
 //! The subcommands, as functions that return an exit code, so the binary
 //! is a thin `main` and the tests can drive each path. `survey`, `check`,
-//! `conform`, and `diff` need no Node (`diff` runs `git`); `validate`,
+//! `conform`, and `diff` need no Node (`diff` runs `git`, as `docs` does
+//! for a `[[docs.diff]]`); `validate`,
 //! `export json` and `render` shell out to the pinned LikeC4 (and `render`
 //! to its WebAssembly Graphviz).
 
 use std::io::{self, Write};
 use std::path::{Component, Path, PathBuf};
 
+use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet};
 
-use asbuilt_core::docs::{DocsOptions, GENERATOR_META_PREFIX, generate};
+use asbuilt_core::combine::{Combined, combine};
+use asbuilt_core::docs::{DiffView, DocsOptions, GENERATOR_META_PREFIX, curated_views, generate};
 use asbuilt_core::svg::ViewSource;
 use asbuilt_core::{
-    Change, ColorScheme, Config, EmitOptions, Frontend, Model, Outcome, compare, emit, summarize,
+    Change, ColorScheme, Config, DocsDiff, EmitOptions, Frontend, Model, Outcome, compare, emit,
+    read, summarize,
 };
 use asbuilt_rust::RustFrontend;
 
@@ -104,8 +108,25 @@ pub enum CliError {
     )]
     NoMergeBase { from: String, to: String },
 
-    #[error("`asbuilt diff` reads the model from Git under the root, and {path} is outside it")]
+    #[error("the model at a revision is read from Git under the root, and {path} is outside it")]
     ModelOutsideRoot { path: PathBuf },
+
+    /// A `[[docs.diff]]` entry names a view the render did not draw from
+    /// a curated file; `curated` lists those it did.
+    #[error(
+        "[[docs.diff]] names the view `{view}`, which no curated .c4 file beside the model declares; the curated views are: {curated}"
+    )]
+    NotACuratedView { view: String, curated: String },
+
+    #[error(
+        "the model at {path} in `{rev}` is not one asbuilt wrote, so it cannot be drawn as a diff"
+    )]
+    UnreadableModelAt { path: PathBuf, rev: String },
+
+    #[error(
+        "the model at {path} in `{rev}` and the one in the working tree cannot be drawn as one: a relation's kind is not one asbuilt writes, or two ids are one as this release writes them"
+    )]
+    NoCombinedModel { path: PathBuf, rev: String },
 }
 
 /// The config every command reads, refused before the command does
@@ -231,6 +252,24 @@ pub struct OutputTarget {
     pub link_prefix: String,
 }
 
+impl OutputTarget {
+    /// The model's directory: the output path's parent.
+    fn dir(&self) -> PathBuf {
+        self.path
+            .parent()
+            .map(Path::to_path_buf)
+            .unwrap_or_else(|| self.path.clone())
+    }
+}
+
+/// How a model for `target` is written.
+fn emit_options(config: &Config, target: &OutputTarget) -> EmitOptions {
+    EmitOptions {
+        link_prefix: target.link_prefix.clone(),
+        theme: config.light_theme(),
+    }
+}
+
 /// The `-o` override (relative to the root, or absolute) or the config's
 /// path, resolved against the canonical root so `..`, symlinks and a
 /// `.` root all count directories correctly.
@@ -298,13 +337,7 @@ pub fn survey(
     let config = load_config(root, config_path)?;
     let target = output_target(root, &config, override_path)?;
     let model = survey_model(root, &config)?;
-    let text = emit(
-        &model,
-        &EmitOptions {
-            link_prefix: target.link_prefix,
-            theme: config.light_theme(),
-        },
-    );
+    let text = emit(&model, &emit_options(&config, &target));
     let path = target.path;
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|source| CliError::Write {
@@ -344,13 +377,7 @@ fn drift(root: &Path, config: &Config, target: &OutputTarget) -> Result<Drift, C
         }
     })?;
     let model = survey_model(root, config)?;
-    let fresh = emit(
-        &model,
-        &EmitOptions {
-            link_prefix: target.link_prefix.clone(),
-            theme: config.light_theme(),
-        },
-    );
+    let fresh = emit(&model, &emit_options(config, target));
     let outcome = compare(&committed, &fresh, rel);
     Ok(Drift {
         model,
@@ -607,11 +634,7 @@ fn model_dir(
     let config = load_config(root, config_path)?;
     let target = output_target(root, &config, None)?;
     let package = likec4_for(root, &config, err);
-    let dir = target
-        .path
-        .parent()
-        .map(Path::to_path_buf)
-        .unwrap_or_else(|| target.path.clone());
+    let dir = target.dir();
     let label = Path::new(&target.label)
         .parent()
         .map(slashes)
@@ -718,12 +741,9 @@ pub fn svg_stems(dir: &Path) -> BTreeSet<String> {
 /// What the render in `dir` recorded of the relations each view's edges
 /// draw. A record that cannot be read is reported on `err` and counts as
 /// none, so each edge lists every relation between its ends.
-fn drawn_or_warn(dir: &Path, err: &mut dyn Write) -> BTreeMap<String, likec4::Drawn> {
+fn drawn_or_warn(dir: &Path, so: &str, err: &mut dyn Write) -> BTreeMap<String, likec4::Drawn> {
     likec4::read_drawn(dir).unwrap_or_else(|unread| {
-        let _ = writeln!(
-            err,
-            "asbuilt: {unread}; each edge lists every relation between its ends"
-        );
+        let _ = writeln!(err, "asbuilt: {unread}; {so}");
         BTreeMap::new()
     })
 }
@@ -737,27 +757,38 @@ fn view_sources(
 ) -> Result<BTreeMap<String, ViewSource>, CliError> {
     let mut views = BTreeMap::new();
     for stem in svg_stems(dir) {
-        let svg_path = dir.join(format!("{stem}.svg"));
-        let svg = std::fs::read_to_string(&svg_path).map_err(|source| CliError::Read {
-            path: svg_path.clone(),
-            source,
-        })?;
-        let dot = std::fs::read_to_string(dir.join(format!("{stem}.dot"))).ok();
-        let drawn = drawn
-            .remove(&stem)
-            .zip(dot.as_deref())
-            .and_then(|(drawn, dot)| drawn.for_dot(dot));
-        views.insert(
-            stem,
-            ViewSource {
-                svg,
-                dot,
-                drawn,
-                marks: None,
-            },
-        );
+        if let Some(view) = view_source(dir, &stem, drawn.remove(&stem))? {
+            views.insert(stem, view);
+        }
     }
     Ok(views)
+}
+
+/// The view `stem` rendered under `dir`, as [`view_sources`] reads each;
+/// `None` when there is no SVG for it.
+fn view_source(
+    dir: &Path,
+    stem: &str,
+    drawn: Option<likec4::Drawn>,
+) -> Result<Option<ViewSource>, CliError> {
+    let svg_path = dir.join(format!("{stem}.svg"));
+    if !svg_path.is_file() {
+        return Ok(None);
+    }
+    let svg = std::fs::read_to_string(&svg_path).map_err(|source| CliError::Read {
+        path: svg_path.clone(),
+        source,
+    })?;
+    let dot = std::fs::read_to_string(dir.join(format!("{stem}.dot"))).ok();
+    let drawn = drawn
+        .zip(dot.as_deref())
+        .and_then(|(drawn, dot)| drawn.for_dot(dot));
+    Ok(Some(ViewSource {
+        svg,
+        dot,
+        drawn,
+        marks: None,
+    }))
 }
 
 /// `rel`, a `/`-separated page path, under `dir` with the platform's
@@ -827,6 +858,308 @@ fn clear_docs_files(out: &Path, views_are_renders: bool) -> Result<(), CliError>
     Ok(())
 }
 
+/// Each `[[docs.diff]]` entry with the commit its revision names, and
+/// for each such commit the committed model there combined with the
+/// working tree's.
+struct Revisions<'a> {
+    entries: Vec<(&'a DocsDiff, String)>,
+    combined: BTreeMap<String, Combined>,
+}
+
+/// The `[[docs.diff]]` entries' revisions resolved and combined with
+/// `committed`, the working tree's model, before anything renders.
+fn combine_revisions<'a>(
+    root: &Path,
+    config: &'a Config,
+    target: &OutputTarget,
+    committed: &str,
+    noun: &dyn Fn(&str) -> String,
+) -> Result<Revisions<'a>, CliError> {
+    let mut revisions = Revisions {
+        entries: Vec::new(),
+        combined: BTreeMap::new(),
+    };
+    if config.docs.diff.is_empty() {
+        return Ok(revisions);
+    }
+    let Some(label) = &target.relative else {
+        return Err(CliError::ModelOutsideRoot {
+            path: target.path.clone(),
+        });
+    };
+    let after = read(committed)
+        .expect("the drift check found the committed model equal to the survey's, which reads");
+    for entry in &config.docs.diff {
+        let commit = git::commit(root, &entry.from)?;
+        if let Entry::Vacant(slot) = revisions.combined.entry(commit.clone()) {
+            let before =
+                diff::read_back(git::show(root, &commit, label)?.as_deref()).ok_or_else(|| {
+                    CliError::UnreadableModelAt {
+                        path: PathBuf::from(label),
+                        rev: entry.from.clone(),
+                    }
+                })?;
+            let combined =
+                combine(&before, &after, noun).ok_or_else(|| CliError::NoCombinedModel {
+                    path: PathBuf::from(label),
+                    rev: entry.from.clone(),
+                })?;
+            slot.insert(combined);
+        }
+        revisions.entries.push((entry, commit));
+    }
+    Ok(revisions)
+}
+
+/// Each entry of `revisions` drawn as its view marked by what changed,
+/// from `svg_dir/diff/<key>`, where the key names what LikeC4 reads for
+/// it (see [`staged_key`]): rendered there with `package`, or under
+/// `--no-render` (`None`) taken from what an earlier run rendered.
+fn draw_diffs(
+    config: &Config,
+    target: &OutputTarget,
+    model: &Model,
+    revisions: &Revisions<'_>,
+    svg_dir: &Path,
+    package: Option<&likec4::Package>,
+    err: &mut dyn Write,
+) -> Result<Vec<DiffView>, CliError> {
+    let stems = svg_stems(svg_dir);
+    let curated = curated_views(model, stems.iter().map(String::as_str));
+    let not_curated = |entry: &DocsDiff| !curated.contains(&entry.view);
+    if package.is_some() {
+        let mut entries = revisions.entries.iter().map(|(entry, _)| *entry);
+        if let Some(entry) = entries.find(|entry| not_curated(entry)) {
+            let names: Vec<String> = curated.iter().map(|v| format!("`{v}`")).collect();
+            return Err(CliError::NotACuratedView {
+                view: entry.view.clone(),
+                curated: if names.is_empty() {
+                    "none".to_string()
+                } else {
+                    names.join(", ")
+                },
+            });
+        }
+    }
+    let diff_dir = svg_dir.join("diff");
+    let mut keys: BTreeMap<&str, String> = BTreeMap::new();
+    let mut records: BTreeMap<String, BTreeMap<String, likec4::Drawn>> = BTreeMap::new();
+    for (commit, combined) in &revisions.combined {
+        let text = emit(&combined.model, &emit_options(config, target));
+        let staged = staged_inputs(&text, &target.path, &target.dir())?;
+        let key = staged_key(&staged);
+        if let Entry::Vacant(slot) = records.entry(key.clone()) {
+            let dir = diff_dir.join(&key);
+            if let Some(package) = package {
+                render_staged(package, &staged, &dir)?;
+            }
+            slot.insert(drawn_or_warn(
+                &dir,
+                "each edge of a diff is marked by every relation between its ends",
+                err,
+            ));
+        }
+        keys.insert(commit, key);
+    }
+    let mut diffs = Vec::new();
+    for (entry, commit) in &revisions.entries {
+        if not_curated(entry) {
+            let _ = writeln!(
+                err,
+                "asbuilt: no section for view {} since {}: the page draws no curated view {} (views/{}.svg)",
+                entry.view, entry.from, entry.view, entry.view
+            );
+            continue;
+        }
+        let key = &keys[commit.as_str()];
+        let combined = &revisions.combined[commit];
+        let drawn = records[key].get(&entry.view).cloned();
+        let source = match view_source(&diff_dir.join(key), &entry.view, drawn)? {
+            Some(view) => Some(ViewSource {
+                marks: Some(combined.marks.clone()),
+                ..view
+            }),
+            None => {
+                let why = if package.is_some() {
+                    "the render of the two revisions together did not draw it"
+                } else {
+                    "run `asbuilt docs` without --no-render"
+                };
+                let _ = writeln!(
+                    err,
+                    "asbuilt: no SVG for view {} since {} (views/diff/{key}/{}.svg); {why}",
+                    entry.view, entry.from, entry.view
+                );
+                None
+            }
+        };
+        diffs.push(DiffView {
+            view: entry.view.clone(),
+            from: entry.from.clone(),
+            source,
+            elements: combined.model.elements.clone(),
+        });
+    }
+    if package.is_some() {
+        let used: BTreeSet<&str> = keys.values().map(String::as_str).collect();
+        prune_drawings(&diff_dir, &used)?;
+    }
+    Ok(diffs)
+}
+
+/// Remove each drawing under `diff_dir` (a directory named as
+/// [`staged_key`] names one) whose key is not in `used`. Anything else
+/// there is left alone.
+fn prune_drawings(diff_dir: &Path, used: &BTreeSet<&str>) -> Result<(), CliError> {
+    let Ok(entries) = std::fs::read_dir(diff_dir) else {
+        return Ok(());
+    };
+    for entry in entries.filter_map(Result::ok) {
+        let path = entry.path();
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let a_key = name.len() == 16 && name.bytes().all(|b| b.is_ascii_hexdigit());
+        if path.is_dir() && a_key && !used.contains(name.as_str()) {
+            std::fs::remove_dir_all(&path).map_err(|source| CliError::Write { path, source })?;
+        }
+    }
+    Ok(())
+}
+
+/// Render `staged` (see [`staged_inputs`]) into `out_dir`, from a
+/// scratch directory outside the model's, so LikeC4 never reads the two
+/// models as one.
+fn render_staged(
+    package: &likec4::Package,
+    staged: &BTreeMap<PathBuf, String>,
+    out_dir: &Path,
+) -> Result<(), CliError> {
+    let scratch = ScratchDir::new_in(&std::env::temp_dir())?;
+    write_staged(staged, &scratch.path)?;
+    likec4::render(package, &scratch.path, out_dir)?;
+    Ok(())
+}
+
+/// What LikeC4 reads of `model_dir`, by relative path, with `model` in
+/// place of the working tree's model (`model_path`).
+fn staged_inputs(
+    model: &str,
+    model_path: &Path,
+    model_dir: &Path,
+) -> Result<BTreeMap<PathBuf, String>, CliError> {
+    let read_file = |path: &Path| {
+        std::fs::read_to_string(path).map_err(|source| CliError::Read {
+            path: path.to_path_buf(),
+            source,
+        })
+    };
+    let likec4_reads = |path: &Path| {
+        let name = path.file_name().unwrap_or_default().to_string_lossy();
+        path.extension()
+            .is_some_and(|ext| ext == "c4" || ext == "likec4" || ext == "like-c4")
+            || name.starts_with("likec4.config.")
+            || name == ".likec4rc"
+    };
+    let mut staged = BTreeMap::new();
+    let mut dirs = vec![model_dir.to_path_buf()];
+    while let Some(dir) = dirs.pop() {
+        let entries = std::fs::read_dir(&dir).map_err(|source| CliError::Read {
+            path: dir.clone(),
+            source,
+        })?;
+        for entry in entries {
+            let path = entry
+                .map_err(|source| CliError::Read {
+                    path: dir.clone(),
+                    source,
+                })?
+                .path();
+            if path.is_dir() {
+                dirs.push(path);
+            } else if likec4_reads(&path) && path != model_path {
+                let rel = path.strip_prefix(model_dir).unwrap_or(&path).to_path_buf();
+                staged.insert(rel, read_file(&path)?);
+            }
+        }
+    }
+    let name = model_path.file_name().unwrap_or_default();
+    staged.insert(PathBuf::from(name), model.to_string());
+    Ok(staged)
+}
+
+/// Write each staged text under `dir` at its path.
+fn write_staged(staged: &BTreeMap<PathBuf, String>, dir: &Path) -> Result<(), CliError> {
+    for (rel, text) in staged {
+        let path = dir.join(rel);
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent).map_err(|source| CliError::Write {
+                path: parent.to_path_buf(),
+                source,
+            })?;
+        }
+        std::fs::write(&path, text).map_err(|source| CliError::Write { path, source })?;
+    }
+    Ok(())
+}
+
+/// A name for what `staged` draws.
+fn staged_key(staged: &BTreeMap<PathBuf, String>) -> String {
+    let mut all = String::new();
+    for (rel, text) in staged {
+        let rel = slashes(rel);
+        all.push_str(&format!("{}:{rel}{}:{text}", rel.len(), text.len()));
+    }
+    likec4::fingerprint(&all)
+}
+
+/// A new directory, removed when dropped.
+struct ScratchDir {
+    path: PathBuf,
+}
+
+impl ScratchDir {
+    /// The first of this process's names under `base` that nothing holds
+    /// yet, created there: a name already taken (on a shared `/tmp`,
+    /// perhaps by a link another user made) is passed over, never reused.
+    fn new_in(base: &Path) -> Result<Self, CliError> {
+        let mut taken = None;
+        for n in 0..Self::NAMES {
+            let path = Self::named(base, n);
+            match Self::builder().create(&path) {
+                Ok(()) => return Ok(Self { path }),
+                Err(source) if source.kind() == io::ErrorKind::AlreadyExists => {
+                    taken.get_or_insert((path, source));
+                }
+                Err(source) => return Err(CliError::Write { path, source }),
+            }
+        }
+        let (path, source) = taken.expect("at least one name");
+        Err(CliError::Write { path, source })
+    }
+
+    /// A builder of directories only their owner may read.
+    fn builder() -> std::fs::DirBuilder {
+        let mut builder = std::fs::DirBuilder::new();
+        #[cfg(unix)]
+        std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+        builder
+    }
+
+    /// How many names [`ScratchDir::new_in`] tries before it gives up,
+    /// naming the first.
+    const NAMES: usize = 100;
+
+    /// This process's `n`th name under `base`.
+    fn named(base: &Path, n: usize) -> PathBuf {
+        base.join(format!("asbuilt-diff-{}-{n}", std::process::id()))
+    }
+}
+
+impl Drop for ScratchDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.path);
+    }
+}
+
 /// The inputs of `asbuilt docs` beyond the root.
 #[derive(Debug, Clone, Default)]
 pub struct DocsArgs<'a> {
@@ -874,7 +1207,12 @@ pub fn docs(root: &Path, args: &DocsArgs<'_>, err: &mut dyn Write) -> Result<i32
     } = *args;
     let config = load_config(root, config_path)?;
     let target = output_target(root, &config, None)?;
-    let Drift { model, outcome, .. } = drift(root, &config, &target)?;
+    let Drift {
+        model,
+        outcome,
+        committed,
+        ..
+    } = drift(root, &config, &target)?;
     if let Outcome::Drift(_) = outcome {
         let _ = writeln!(
             err,
@@ -883,11 +1221,7 @@ pub fn docs(root: &Path, args: &DocsArgs<'_>, err: &mut dyn Write) -> Result<i32
         );
         return Ok(EXIT_DRIFT);
     }
-    let model_dir = target
-        .path
-        .parent()
-        .map(Path::to_path_buf)
-        .unwrap_or_else(|| target.path.clone());
+    let model_dir = target.dir();
     let svg_dir = model_dir.join("views");
     let out = under_model_dir(root, &model_dir, override_path, "site");
     let out_views = out.join("views");
@@ -899,9 +1233,22 @@ pub fn docs(root: &Path, args: &DocsArgs<'_>, err: &mut dyn Write) -> Result<i32
     // pages are ready, so neither a refusal nor a failed render costs the
     // previous tree.
     check_output(&out, force, views_are_renders)?;
-    if !no_render {
-        likec4::render(&likec4_for(root, &config, err), &model_dir, &svg_dir)?;
+    let detected = detected(root);
+    let noun = |kind: &str| noun(&detected, kind);
+    let revisions = combine_revisions(root, &config, &target, &committed, &noun)?;
+    let package = (!no_render).then(|| likec4_for(root, &config, err));
+    if let Some(package) = &package {
+        likec4::render(package, &model_dir, &svg_dir)?;
     }
+    let diffs = draw_diffs(
+        &config,
+        &target,
+        &model,
+        &revisions,
+        &svg_dir,
+        package.as_ref(),
+        err,
+    )?;
     let root_name = root_name(root)?;
     let flag_or_config = |flag: Option<&str>, configured: &Option<String>| {
         flag.map(str::to_string).or_else(|| configured.clone())
@@ -909,7 +1256,11 @@ pub fn docs(root: &Path, args: &DocsArgs<'_>, err: &mut dyn Write) -> Result<i32
     // Only the viewer's popovers read what each edge draws.
     let viewer = !no_viewer && config.docs.viewer.unwrap_or(true);
     let drawn = if viewer {
-        drawn_or_warn(&svg_dir, err)
+        drawn_or_warn(
+            &svg_dir,
+            "each edge lists every relation between its ends",
+            err,
+        )
     } else {
         BTreeMap::new()
     };
@@ -927,8 +1278,8 @@ pub fn docs(root: &Path, args: &DocsArgs<'_>, err: &mut dyn Write) -> Result<i32
         scheme_toggle: !no_scheme_toggle && config.docs.scheme_toggle.unwrap_or(true),
         viewer,
         asbuilt_version: Some(env!("CRATE_VERSION_WITH_BUILD").to_string()),
+        diffs,
         nouns: {
-            let detected = detected(root);
             asbuilt_core::model::SURVEY_KINDS
                 .iter()
                 .filter_map(|kind| {
@@ -1207,6 +1558,150 @@ mod tests {
             page_path(Path::new("out"), "containers/app.html"),
             Path::new("out").join("containers").join("app.html")
         );
+    }
+
+    #[test]
+    fn a_diff_is_staged_as_its_model_beside_what_else_likec4_reads_of_the_model_directory() {
+        let model_dir = tempfile::tempdir().unwrap();
+        let write = |rel: &str, text: &str| {
+            let path = model_dir.path().join(rel);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, text).unwrap();
+        };
+        write("model.c4", "the committed model");
+        write("views.c4", "views");
+        write("curated/more.c4", "more views");
+        write("specs.likec4", "a spec");
+        write("more.like-c4", "a deployment");
+        write("likec4.config.json", "{}");
+        write("views/index.svg", "<svg/>");
+        write("README.md", "notes");
+
+        let staged = staged_inputs(
+            "the combined model",
+            &model_dir.path().join("model.c4"),
+            model_dir.path(),
+        )
+        .unwrap();
+
+        assert_eq!(
+            staged,
+            BTreeMap::from([
+                (
+                    PathBuf::from("curated").join("more.c4"),
+                    "more views".to_string()
+                ),
+                (PathBuf::from("likec4.config.json"), "{}".to_string()),
+                (PathBuf::from("model.c4"), "the combined model".to_string()),
+                (PathBuf::from("more.like-c4"), "a deployment".to_string()),
+                (PathBuf::from("specs.likec4"), "a spec".to_string()),
+                (PathBuf::from("views.c4"), "views".to_string()),
+            ])
+        );
+    }
+
+    #[test]
+    fn staged_files_are_written_at_their_paths() {
+        let scratch = tempfile::tempdir().unwrap();
+        let staged = BTreeMap::from([
+            (PathBuf::from("model.c4"), "a model".to_string()),
+            (
+                PathBuf::from("curated").join("more.c4"),
+                "views".to_string(),
+            ),
+        ]);
+
+        write_staged(&staged, scratch.path()).unwrap();
+
+        let read = |rel: &Path| std::fs::read_to_string(scratch.path().join(rel)).unwrap();
+        assert_eq!(
+            (
+                read(Path::new("model.c4")),
+                read(&Path::new("curated").join("more.c4"))
+            ),
+            ("a model".to_string(), "views".to_string())
+        );
+    }
+
+    #[test]
+    fn staged_files_differing_in_one_text_or_one_name_differ_in_key() {
+        let staged =
+            |name: &str, text: &str| BTreeMap::from([(PathBuf::from(name), text.to_string())]);
+
+        let keys = [
+            staged_key(&staged("model.c4", "a")),
+            staged_key(&staged("model.c4", "b")),
+            staged_key(&staged("views.c4", "a")),
+        ];
+
+        assert_eq!(BTreeSet::from(keys.clone()).len(), 3, "{keys:?}");
+    }
+
+    #[test]
+    fn a_scratch_directory_is_never_one_that_already_exists() {
+        let base = tempfile::tempdir().unwrap();
+        std::fs::create_dir(ScratchDir::named(base.path(), 0)).unwrap();
+
+        let scratch = ScratchDir::new_in(base.path()).unwrap();
+
+        assert_eq!(scratch.path, ScratchDir::named(base.path(), 1));
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn a_scratch_directory_is_its_owner_s_alone() {
+        use std::os::unix::fs::PermissionsExt;
+        let base = tempfile::tempdir().unwrap();
+
+        let scratch = ScratchDir::new_in(base.path()).unwrap();
+
+        let mode = std::fs::metadata(&scratch.path)
+            .unwrap()
+            .permissions()
+            .mode();
+        assert_eq!(mode & 0o777, 0o700, "{mode:o}");
+    }
+
+    #[test]
+    fn a_scratch_directory_that_cannot_be_made_is_an_error_naming_it() {
+        let base = tempfile::tempdir().unwrap();
+        let missing = base.path().join("missing");
+
+        let result = ScratchDir::new_in(&missing);
+
+        match result {
+            Err(CliError::Write { path, .. }) => assert_eq!(path, ScratchDir::named(&missing, 0)),
+            other => panic!("expected Write, got {:?}", other.map(|s| s.path.clone())),
+        }
+    }
+
+    #[test]
+    fn a_scratch_directory_with_every_name_taken_is_an_error_naming_the_first() {
+        let base = tempfile::tempdir().unwrap();
+        for n in 0..ScratchDir::NAMES {
+            std::fs::create_dir(ScratchDir::named(base.path(), n)).unwrap();
+        }
+
+        let result = ScratchDir::new_in(base.path());
+
+        match result {
+            Err(CliError::Write { path, .. }) => {
+                assert_eq!(path, ScratchDir::named(base.path(), 0))
+            }
+            other => panic!("expected Write, got {:?}", other.map(|s| s.path.clone())),
+        }
+    }
+
+    #[test]
+    fn a_scratch_directory_is_removed_when_dropped() {
+        let base = tempfile::tempdir().unwrap();
+        let scratch = ScratchDir::new_in(base.path()).unwrap();
+        let path = scratch.path.clone();
+        std::fs::write(path.join("model.c4"), "x").unwrap();
+
+        drop(scratch);
+
+        assert!(!path.exists(), "{} is still there", path.display());
     }
 
     #[test]

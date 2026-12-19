@@ -92,7 +92,8 @@ share), and one JSON object per change.'
     commands = component 'commands' {
       description 'The subcommands, as functions that return an exit code, so the binary
 is a thin `main` and the tests can drive each path. `survey`, `check`,
-`conform`, and `diff` need no Node (`diff` runs `git`); `validate`,
+`conform`, and `diff` need no Node (`diff` runs `git`, as `docs` does
+for a `[[docs.diff]]`); `validate`,
 `export json` and `render` shell out to the pinned LikeC4 (and `render`
 to its WebAssembly Graphviz).'
       metadata {
@@ -121,9 +122,9 @@ JSON, and pull request comment that name it.'
       link ../../crates/asbuilt/src/diff.rs
     }
     git = component 'git' {
-      description 'Every call `diff` makes to Git, each a `git` process run in the
-repository root: a revision resolved to its commit, the merge base of
-two commits, and a file as a commit has it.'
+      description 'Every call `diff` and `docs` make to Git, each a `git` process run in
+the repository root: a revision resolved to its commit, the merge base
+of two commits, and a file as a commit has it.'
       metadata {
         path 'crates/asbuilt/src/git.rs'
       }
@@ -575,17 +576,19 @@ to know that: every other asset path is relative.'
   asbuilt.changes -[calls]-> asbuilt_core.check 'Change, line'
   asbuilt.commands -[calls]-> asbuilt.changes 'changes, count, lines, report_fields'
   asbuilt.commands -[calls]-> asbuilt.conform 'json, text'
-  asbuilt.commands -[calls]-> asbuilt.diff 'Format, compare_models, diff, json, markdown, parse_range, text'
+  asbuilt.commands -[calls]-> asbuilt.diff 'Format, compare_models, diff, json, markdown, parse_range, read_back, text'
   asbuilt.commands -[calls]-> asbuilt.git 'GitError, commit, git, merge_base, show'
-  asbuilt.commands -[constructs]-> asbuilt.likec4 'Drawn, LikeC4Error, Package, export_json, likec4, read_drawn, render, validate'
+  asbuilt.commands -[constructs]-> asbuilt.likec4 'Drawn, LikeC4Error, Package, export_json, fingerprint, likec4, read_drawn, render, validate'
   asbuilt.commands -[calls]-> asbuilt_core.check 'Change, Outcome, compare, summarize'
-  asbuilt.commands -[calls]-> asbuilt_core.config 'ColorScheme, Config, Cycles, FILE_NAME'
+  asbuilt.commands -[calls]-> asbuilt_core.combine 'Combined, combine'
+  asbuilt.commands -[calls]-> asbuilt_core.config 'ColorScheme, Config, Cycles, DocsDiff, FILE_NAME'
   asbuilt.commands -[calls]-> asbuilt_core.conform 'conform'
-  asbuilt.commands -[constructs]-> asbuilt_core.docs 'DocsOptions, GENERATOR_META_PREFIX, generate'
+  asbuilt.commands -[constructs]-> asbuilt_core.docs 'DiffView, DocsOptions, GENERATOR_META_PREFIX, curated_views, generate'
   asbuilt.commands -[constructs]-> asbuilt_core.emit 'EmitOptions, emit'
   asbuilt.commands -[names]-> asbuilt_core.error 'Error'
   asbuilt.commands -[calls]-> asbuilt_core.frontend 'Frontend, survey'
   asbuilt.commands -[names]-> asbuilt_core.model 'Model, SURVEY_KINDS'
+  asbuilt.commands -[calls]-> asbuilt_core.read 'read'
   asbuilt.commands -[constructs]-> asbuilt_core.svg 'ViewSource'
   asbuilt.commands -[names]-> asbuilt_rust 'RustFrontend'
   asbuilt.conform -[names]-> asbuilt_core.conform 'ArchitectureReport, Breach, Cycle, CycleReport, Evidence, Exception, ExternalViolation, MappingProblem, Report, Rule, Severity, Violation'

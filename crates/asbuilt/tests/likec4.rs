@@ -11,7 +11,7 @@ use std::path::Path;
 use asbuilt::likec4::{self, Package};
 use asbuilt_core::model::{Element, ElementKind, Id, Model, Relation, RelationKind};
 use asbuilt_core::{Config, EmitOptions, emit};
-use common::Workspace;
+use common::{GitRepo, Workspace, isolated_from_git};
 
 fn id(s: &str) -> Id {
     s.split('.').map(str::to_string).collect()
@@ -256,11 +256,13 @@ fn consumer_with_a_long_description() -> Workspace {
 /// Run `asbuilt <args> <root>` on the workspace, and fail with its stderr
 /// unless it exits 0.
 fn asbuilt_ok(ws: &Workspace, args: &[&str]) {
-    let out = std::process::Command::new(env!("CARGO_BIN_EXE_asbuilt"))
-        .args(args)
-        .arg(ws.root())
-        .output()
-        .unwrap();
+    let out = isolated_from_git(&mut std::process::Command::new(env!(
+        "CARGO_BIN_EXE_asbuilt"
+    )))
+    .args(args)
+    .arg(ws.root())
+    .output()
+    .unwrap();
     assert_eq!(
         out.status.code(),
         Some(0),
@@ -648,6 +650,47 @@ fn likec4_docs_hover_reads_a_description_the_render_cuts_in_full() {
         app.contains(&format!("<title>app.server\n\n{LONG}</title>")),
         "{app}"
     );
+}
+
+#[test]
+#[ignore = "needs npx (Node) and network; run with: cargo nextest run --workspace --run-ignored only -E 'test(/^likec4_/)'"]
+fn likec4_docs_draws_a_declared_diff_on_the_curated_views_page() {
+    let repo = GitRepo::new();
+    let ws = repo.workspace();
+    ws.copy_from(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/consumer"));
+    ws.write(
+        "docs/architecture/views.c4",
+        "views {\n  view parts of app {\n    include *\n  }\n  view whole {\n    include *\n  }\n}\n",
+    );
+    repo.commit_all("the fixture and two curated views");
+    ws.write(
+        "app/src/lib.rs",
+        "//! The app.\n\npub mod client;\npub mod server;\npub mod store;\n",
+    );
+    ws.write("app/src/store.rs", "//! Keeps state.\n");
+    asbuilt_ok(ws, &["survey"]);
+    ws.append(
+        "asbuilt.toml",
+        "\n[docs]\n\n[[docs.diff]]\nview = \"parts\"\nfrom = \"HEAD\"\n",
+    );
+
+    asbuilt_ok(ws, &["docs", "-o", "out"]);
+
+    let page = std::fs::read_to_string(ws.root().join("out/views.html")).unwrap();
+    let (before, rest) = page
+        .split_once("<section class=\"view-diff\"")
+        .unwrap_or_else(|| panic!("no diff section: {page}"));
+    let (section, after) = rest.split_once("</section>").unwrap();
+    assert!(
+        section.contains("asbuilt-added\">\n<title>app.store"),
+        "{section}"
+    );
+    for outside in [before, after] {
+        assert!(
+            !outside.contains("asbuilt-"),
+            "a mark outside the diff: {outside}"
+        );
+    }
 }
 
 #[test]

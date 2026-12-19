@@ -46,10 +46,15 @@ pub enum Comparison {
     Unreadable { patch: String },
 }
 
+/// The model in `text`, `None` being a revision with no model, which
+/// reads as an empty one; `None` when asbuilt did not write it.
+pub(crate) fn read_back(text: Option<&str>) -> Option<Written> {
+    text.map_or_else(|| Some(Written::default()), read)
+}
+
 /// The model `before` and `after` compared, `None` being a revision with
 /// no model; `label` is the path in the patch's header.
 pub fn compare_models(before: Option<&str>, after: Option<&str>, label: &str) -> Comparison {
-    let read_back = |text: Option<&str>| text.map_or_else(|| Some(Written::default()), read);
     let models = read_back(before).zip(read_back(after));
     match (
         compare(before.unwrap_or(""), after.unwrap_or(""), label),

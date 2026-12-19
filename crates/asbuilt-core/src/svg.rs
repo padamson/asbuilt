@@ -347,7 +347,7 @@ fn is_active(key: &str, value: &str) -> bool {
 }
 
 /// The class a mark gives what it marks.
-fn mark_class(mark: Mark) -> &'static str {
+pub(crate) fn mark_class(mark: Mark) -> &'static str {
     match mark {
         Mark::Added => "asbuilt-added",
         Mark::Removed => "asbuilt-removed",

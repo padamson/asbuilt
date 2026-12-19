@@ -49,4 +49,8 @@ exclude_re = [
   # The trait's default body is `None`; replacing it with `None` is the
   # same function. Rust's own nouns are mutated and tested.
   "replace Frontend::noun -> Option<&'static str> with None",
+  # Retrying an error other than AlreadyExists ends in the same error,
+  # the first name's: it comes from the base directory (missing, or not
+  # writable), so it recurs at every name. Only the attempts differ.
+  "replace match guard source.kind\\(\\) == io::ErrorKind::AlreadyExists with true in ScratchDir::new_in",
 ]

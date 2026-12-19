@@ -32,10 +32,10 @@ pub mod theme;
 pub use check::{Change, ElementField, Outcome, compare, summarize};
 pub use config::{
     Allow, Architecture, ColorScheme, Config, ConformConfig, CycleAllow, Cycles, DocsConfig,
-    External, ExternalRelation, Layer, LikeC4Config, OutputConfig, ThemeColor,
+    DocsDiff, External, ExternalRelation, Layer, LikeC4Config, OutputConfig, ThemeColor,
 };
 pub use conform::{Report, conform};
-pub use docs::{DocsOptions, Site};
+pub use docs::{DiffView, DocsOptions, Site};
 pub use emit::{EmitOptions, emit, view_ids};
 pub use error::{Error, Result};
 pub use frontend::{Frontend, survey};

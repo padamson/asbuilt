@@ -248,6 +248,21 @@ pub struct DocsConfig {
     /// On when absent.
     #[serde(default)]
     pub viewer: Option<bool>,
+    /// `[[docs.diff]]`: curated views the Curated views page also draws
+    /// as a diff from an earlier revision.
+    #[serde(default)]
+    pub diff: Vec<DocsDiff>,
+}
+
+/// A curated view drawn as what changed between the committed model at
+/// `from` and the model the tree documents.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DocsDiff {
+    /// The curated view, by the name its `.c4` file declares.
+    pub view: String,
+    /// The earlier revision, as `git rev-parse` takes it.
+    pub from: String,
 }
 
 /// The color scheme the documentation pages show before a visitor
@@ -932,6 +947,40 @@ technology = "stdio"
         );
         let err = theme_error("{ light = 3 }");
         assert!(err.contains("light is an integer"), "{err}");
+    }
+
+    #[test]
+    fn each_docs_diff_entry_names_a_view_and_a_revision_in_order() {
+        let config: Config = "[[docs.diff]]\nview = \"core\"\nfrom = \"v0.4.0\"\n\n[[docs.diff]]\nview = \"context\"\nfrom = \"main~3\"\n"
+            .parse()
+            .unwrap();
+
+        assert_eq!(
+            config.docs.diff,
+            [
+                DocsDiff {
+                    view: "core".into(),
+                    from: "v0.4.0".into(),
+                },
+                DocsDiff {
+                    view: "context".into(),
+                    from: "main~3".into(),
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn a_docs_diff_entry_with_a_key_it_does_not_know_is_rejected() {
+        let result: std::result::Result<Config, _> =
+            "[[docs.diff]]\nview = \"core\"\nfrom = \"v0.4.0\"\nto = \"HEAD\"\n".parse();
+
+        assert!(
+            result
+                .as_ref()
+                .is_err_and(|e| e.to_string().contains("`to`")),
+            "got {result:?}"
+        );
     }
 
     #[test]

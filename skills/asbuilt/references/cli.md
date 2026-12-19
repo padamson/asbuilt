@@ -13,7 +13,7 @@ config from somewhere other than `<root>/asbuilt.toml`.
 | `asbuilt validate [root]` | `likec4 validate` over the model directory, which also checks curated `.c4` files beside the model | Node |
 | `asbuilt export json [root] [-o PATH]` | `likec4 export json`, normalized (the machine-specific `links[].relative` removed), to `<model dir>/model.json` by default | Node |
 | `asbuilt render [root] [-o DIR]` | `likec4 gen dot`, then every view laid out in one Node process by the WebAssembly Graphviz LikeC4 ships (before 0.5.0, `dot -Tsvg`), one SVG per view with its `.dot` beside it, and `.asbuilt-edges.json` (the relations each view's edges draw, from `likec4 export json`), into `<model dir>/views` by default; a view Graphviz cannot lay out fails the run, naming it; see "What `render` replaces" | Node (and Graphviz before 0.5.0) |
-| `asbuilt docs [root] [-o DIR] [--no-render] [--force] [--title TEXT] [--source-url URL] [--home-url URL] [--home-title TEXT] [--stylesheet URL] [--color-scheme SCHEME] [--no-scheme-toggle] [--no-viewer]` | a static HTML tree (index, one page per crate with modules and relations, the views inlined) into `<model dir>/site` by default; renders first unless `--no-render`; exits 1 on a stale model; see "What `docs` writes" | Node (and Graphviz before 0.5.0); neither with `--no-render` |
+| `asbuilt docs [root] [-o DIR] [--no-render] [--force] [--title TEXT] [--source-url URL] [--home-url URL] [--home-title TEXT] [--stylesheet URL] [--color-scheme SCHEME] [--no-scheme-toggle] [--no-viewer]` | a static HTML tree (index, one page per crate with modules and relations, the views inlined) into `<model dir>/site` by default; renders first unless `--no-render`; exits 1 on a stale model; see "What `docs` writes" | Node (and Graphviz before 0.5.0); neither with `--no-render`; git for a `[[docs.diff]]` |
 | `asbuilt --version` | the version, with the build commit when not a tagged release | |
 
 ## check's JSON
@@ -336,6 +336,28 @@ edges and labels follow `--fg`, `--bg`, and `--muted` (`--c4-edge`,
 its kind's color is `--c4-group-fill-mix` and `--c4-group-stroke-mix`.
 A host stylesheet can restate any of these.
 
+Each `[[docs.diff]]` entry adds a `<section class="view-diff">` to
+`views.html` after its view's figure, headed `<view> since <from>`. Its
+drawing is a render of one model: the committed model plus every element
+and relation only the model at `from` has, written into a scratch
+directory beside copies of everything else LikeC4 reads in the model
+directory (each `.c4`, `.likec4`, and `.like-c4` file at any depth,
+and its project config; what the config's `include` paths or image
+aliases name outside the model directory is not copied, and a view
+drawn from it comes out missing). It is rendered into `views/diff/<key>/` beside the other views,
+where the key is a fingerprint of those files, so `--no-render` reuses a
+drawing only while the two models and the curated files are the same,
+and names one it cannot find; a run that renders removes the drawings
+no entry uses any more. Under `--no-render`, an entry whose view the
+page draws no curated figure for is named on stderr and left out. Each node, group box, and edge
+is classed `asbuilt-added`, `asbuilt-removed`, `asbuilt-changed`, or
+`asbuilt-unchanged` (an edge by the relations it draws, changed when
+they differ), and its `<title>` adds the line `diff` prints for each
+change. Its ids are prefixed `<view>-since-<n>`, counting the entries
+from 1, and its figure has no popover. `theme.css` outlines an addition
+in `--accent`, fades and dashes a removal, draws a change heavier, and
+subdues the rest. `docs` runs `git` only for these entries.
+
 Every inlined view sits in a frame the viewer sizes: at the scale that
 fits the text column, held between 0.7 and 1, so a wide view scrolls
 inside its frame (at most three quarters of the window tall) instead
@@ -414,7 +436,11 @@ directory above the tree from every page.
   before anything runs), no model yet, no `Cargo.toml` at the root, a
   config typo, an externals `from` or a `[theme]` key naming nothing, a
   bin named like a module, `npx` missing (or, before 0.5.0, `dot`),
-  `docs` refusing tree files it did not write, `conform` with no `[conform]` table, no
+  `docs` refusing tree files it did not write, a `[[docs.diff]]` naming
+  a view the render did not draw from a curated file (not checked under
+  `--no-render`), a revision Git cannot resolve, a model at that
+  revision asbuilt did not write or cannot draw with the current one, or
+  a model outside the root, `conform` with no `[conform]` table, no
   `asbuilt.toml` at the root, or a `[conform]` that leaves nothing to
   check (no architecture and `cycles = "off"`), `diff` given an argument
   that is not a range, a revision Git cannot resolve, two revisions with

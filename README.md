@@ -140,6 +140,10 @@ title = "playwright-rust"
 source_url = "https://github.com/padamson/playwright-rust/blob/main/"
 home_url = "../"                                    # a link back to the hosting site on every page
 
+[[docs.diff]]                                       # from 0.5.0: a curated view drawn as what changed since a revision
+view = "core"
+from = "v0.4.0"
+
 [theme]
 container = "#f0a884"                               # the diagrams in your palette, per element kind
 
@@ -180,7 +184,11 @@ a pinch) and pans by drag, and carries a legend of the element and
 relation kinds it draws; `[docs] viewer = false` (or `--no-viewer`) leaves
 the viewer and its script out. Curated views go in
 a sibling `.c4` file that references generated ids; `asbuilt validate`
-catches a stale one. Rendered SVGs and the docs tree are build output:
+catches a stale one. From 0.5.0, a `[[docs.diff]]` entry draws a curated view a
+second time on the Curated views page, as what changed since `from` (a
+tag, a branch, or anything else `git rev-parse` takes): both revisions
+laid out once, with each element and edge marked added, removed, or
+changed. Rendered SVGs and the docs tree are build output:
 commit `model.c4` and the curated views, and ignore the rest.
 
 ### Architecture rules

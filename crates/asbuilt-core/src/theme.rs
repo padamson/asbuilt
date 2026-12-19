@@ -200,8 +200,24 @@ pub fn stylesheet(kinds: &BTreeSet<String>, theme: &BTreeMap<String, ThemeColor>
             ".legend-swatch.c4-k-{kind} {{ background: var(--c4-{kind}-fill); border-color: var(--c4-{kind}-stroke); }}"
         );
     }
+    out.push_str(MARKS);
     out
 }
+
+/// A view drawn from two revisions, as it shows what changed: an
+/// addition outlined in the accent, a removal faded and dashed, a change
+/// drawn heavier, and the rest subdued. Last, so a mark outranks the kind
+/// colors its selectors match at equal specificity.
+const MARKS: &str = "svg.c4 .asbuilt-unchanged { opacity: 0.4; }\n\
+svg.c4 .asbuilt-removed { opacity: 0.6; }\n\
+svg.c4 :is(.node, .cluster).asbuilt-added > :is(polygon, path, ellipse, polyline) { stroke: var(--accent); stroke-width: 3px; }\n\
+svg.c4 .edge.asbuilt-added path:not(.c4-hit) { stroke: var(--accent); stroke-width: 2px; }\n\
+svg.c4 .edge.asbuilt-added :is(polygon, ellipse):not(.c4-label-bg):not([fill=\"none\"]) { fill: var(--accent); stroke: var(--accent); }\n\
+svg.c4 .edge.asbuilt-added :is(polygon, ellipse)[fill=\"none\"] { stroke: var(--accent); }\n\
+svg.c4 :is(.node, .cluster).asbuilt-removed > :is(polygon, path, ellipse, polyline) { stroke-dasharray: 6 4; stroke-width: 2px; }\n\
+svg.c4 .edge.asbuilt-removed path:not(.c4-hit) { stroke-dasharray: 6 4; }\n\
+svg.c4 :is(.node, .cluster).asbuilt-changed > :is(polygon, path, ellipse, polyline) { stroke-width: 3px; }\n\
+svg.c4 .edge.asbuilt-changed path:not(.c4-hit) { stroke-width: 2.5px; }\n";
 
 #[cfg(test)]
 mod tests {
@@ -434,6 +450,36 @@ mod tests {
             css.contains(".legend-swatch.c4-k-container { background: var(--c4-container-fill); border-color: var(--c4-container-stroke); }"),
             "{css}"
         );
+    }
+
+    #[test]
+    fn each_mark_s_class_is_styled() {
+        use crate::combine::Mark;
+        let css = stylesheet(&kinds(&["container"]), &BTreeMap::new());
+
+        let unstyled: Vec<&str> = [Mark::Added, Mark::Removed, Mark::Changed, Mark::Unchanged]
+            .into_iter()
+            .map(crate::svg::mark_class)
+            .filter(|class| {
+                !css.contains(&format!(".{class} {{"))
+                    && !css.contains(&format!(".{class} >"))
+                    && !css.contains(&format!(".{class} path"))
+            })
+            .collect();
+        assert_eq!(unstyled, Vec::<&str>::new(), "{css}");
+    }
+
+    #[test]
+    fn the_marks_follow_the_kind_colors_they_outrank_at_equal_specificity() {
+        let css = stylesheet(&kinds(&["container"]), &BTreeMap::new());
+
+        let kind = css
+            .find("svg.c4 .node.c4-k-container >")
+            .expect("kind rule");
+        let mark = css
+            .find("svg.c4 :is(.node, .cluster).asbuilt-added >")
+            .expect("mark rule");
+        assert!(kind < mark, "{css}");
     }
 
     #[test]
