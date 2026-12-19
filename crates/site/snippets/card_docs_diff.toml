@@ -1,0 +1,5 @@
+# asbuilt.toml: the Curated views page draws `programs` again, as what
+# changed since 0.4.0 (`asbuilt docs --diff-from <rev>` draws every view)
+[[docs.diff]]
+view = "programs"
+from = "v0.4.0"

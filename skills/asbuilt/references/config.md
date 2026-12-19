@@ -58,8 +58,9 @@ viewer = true
 # is anything `git rev-parse` takes, so CI checks out the history it
 # names. One entry per drawing; an entry naming any other view, or a
 # revision Git cannot resolve, fails `docs`. `render` does not draw it:
-# `docs --no-render` reuses the drawing an earlier `docs` run left. From
-# 0.5.0; an earlier release rejects the key.
+# `docs --no-render` reuses the drawing an earlier `docs` run left.
+# `docs --diff-from <rev>` draws every curated view from `<rev>` in place
+# of these entries. From 0.5.0; an earlier release rejects the key.
 [[docs.diff]]
 view = "core"
 from = "v0.4.0"

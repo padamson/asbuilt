@@ -143,10 +143,14 @@ async fn shot(page: &Page, dir: &Path, file: &str, selector: &str) {
     std::fs::write(dir.join(file), bytes).unwrap_or_else(|e| panic!("write {file}: {e:?}"));
 }
 
-/// The six feature cards and a token unique to each snippet. The count
-/// check makes adding a card without adding it here a failure.
-const CARDS: [(&str, &str); 7] = [
+/// The feature cards the dev build shows and a token unique to each
+/// snippet. The count check makes adding a card without adding it here a
+/// failure.
+const CARDS: [(&str, &str); 10] = [
     ("#feature-drift-check", "is stale"),
+    ("#feature-diff-review", "asbuilt diff"),
+    ("#feature-diff-drawn", "[[docs.diff]]"),
+    ("#feature-conform", "[[conform.architecture]]"),
     ("#feature-reexports", "pub use"),
     ("#feature-externals", "[[externals]]"),
     ("#feature-views", "view context"),
@@ -376,6 +380,27 @@ async fn site_version_switcher_lists_versions_and_warns_on_dev() {
         .await
         .expect("the banner links the latest release under the site prefix");
 
+    browser.close().await.expect("close browser");
+}
+
+/// The drawn-diff card carries the tree's drawing with its toggle: Before
+/// switches the figure to the earlier revision.
+#[tokio::test]
+#[ignore = "needs a Trunk-built site and Chromium; run with: cargo nextest run --manifest-path crates/site-e2e/Cargo.toml --config-file .config/nextest.toml --run-ignored only -E 'test(/^site_/)'"]
+async fn site_landing_page_s_drawn_diff_toggles_to_the_earlier_revision() {
+    let dist = dist();
+    let (_pw, browser, page) = open_site_in_process(&dist, None).await;
+    let figure = "#feature-diff-drawn figure[data-diff-state]";
+
+    page.locator(format!("{figure} [data-diff-show='before']"))
+        .click(None)
+        .await
+        .expect("press Before");
+
+    expect(page.locator(figure))
+        .to_have_attribute("data-diff-state", "before")
+        .await
+        .expect("the card's drawing shows the earlier revision");
     browser.close().await.expect("close browser");
 }
 

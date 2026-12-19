@@ -20,4 +20,10 @@ views {
     include *, asbuilt.commands
     autoLayout TopBottom
   }
+
+  view programs {
+    title 'asbuilt: the programs the CLI runs'
+    include asbuilt.commands, asbuilt.git, asbuilt.likec4, git, likec4
+    autoLayout TopBottom
+  }
 }

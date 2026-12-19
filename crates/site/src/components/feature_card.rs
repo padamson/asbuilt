@@ -11,6 +11,9 @@ use leptos::prelude::*;
 /// `links` are `(label, href)` pairs rendered under the blurb, for a card that
 /// has somewhere deeper to send the reader: a walkthrough anchor on this page,
 /// the reference on docs.rs.
+///
+/// Set `wide` for a card that spans both columns, for a drawing too wide to
+/// read at half the width.
 #[component]
 pub fn FeatureCard(
     /// Stable id so the dogfood test can assert the card rendered.
@@ -23,6 +26,9 @@ pub fn FeatureCard(
     /// `(label, href)` pairs shown under the blurb.
     #[prop(optional)]
     links: Vec<(&'static str, String)>,
+    /// Span both columns of the grid.
+    #[prop(optional)]
+    wide: bool,
     children: Children,
 ) -> impl IntoView {
     // An unreleased card only appears on the dev build.
@@ -47,8 +53,13 @@ pub fn FeatureCard(
         }
     });
 
+    let span = if wide { "md:col-span-2" } else { "" };
+
     view! {
-        <div id=id class="flex flex-col rounded-xl border border-rust-700/30 bg-ink-800 p-5">
+        <div
+            id=id
+            class=format!("flex flex-col rounded-xl border border-rust-700/30 bg-ink-800 p-5 {span}")
+        >
             <div class="flex items-center gap-2">
                 <h3 class="text-lg font-semibold text-rust-300">{title}</h3>
                 {unreleased.then(|| view! { <super::UnreleasedBadge /> })}

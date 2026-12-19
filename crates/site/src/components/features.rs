@@ -3,8 +3,9 @@ use leptos::prelude::*;
 use super::{CodeBlock, FeatureCard};
 use crate::snippets;
 
-/// Seven cards. The dogfood test counts them (`[id^='feature-']`), so an
-/// addition here needs its count bumped there.
+/// Ten cards on the dev build, seven on a release before 0.5.0. The
+/// dogfood test counts them (`[id^='feature-']`), so an addition here needs
+/// its count bumped there.
 #[component]
 pub fn Features() -> impl IntoView {
     view! {
@@ -17,6 +18,41 @@ pub fn Features() -> impl IntoView {
                     blurb="check surveys in memory and diffs against the committed model. Exit 1 is a stale model, with the diff and a line for each element or relation that changed; --format json gives tools the same."
                 >
                     <CodeBlock html=snippets::CARD_DRIFT_DIFF/>
+                </FeatureCard>
+                <FeatureCard
+                    id="feature-diff-review"
+                    title="Architecture changes in review"
+                    blurb="diff names each element and relation a branch adds, removes, or changes between two revisions, read from the committed model. The GitHub Action posts it on the pull request as one comment it keeps current, ending with the command that draws it."
+                    unreleased=true
+                >
+                    <CodeBlock html=snippets::CARD_DIFF_REVIEW_DIFF/>
+                </FeatureCard>
+                <FeatureCard
+                    id="feature-diff-drawn"
+                    title="What changed, drawn"
+                    blurb="A curated view drawn as what changed since a revision: both revisions laid out once, an addition in the accent color, a removal faded and dashed, a change drawn heavier. Before and After leave out what each revision lacks, and nothing moves. Here, the programs asbuilt's CLI runs, since 0.4.0."
+                    unreleased=true
+                    wide=true
+                    links=vec![("See it in the architecture tree", "architecture/views.html".to_string())]
+                >
+                    {(!snippets::PROGRAMS_DIFF_FIGURE.is_empty())
+                        .then(|| {
+                            view! {
+                                <div
+                                    class="mb-4 rounded-xl border border-rust-700/30 p-3"
+                                    inner_html=snippets::PROGRAMS_DIFF_FIGURE
+                                ></div>
+                            }
+                        })}
+                    <CodeBlock html=snippets::CARD_DOCS_DIFF_TOML/>
+                </FeatureCard>
+                <FeatureCard
+                    id="feature-conform"
+                    title="Architecture rules"
+                    blurb="Declare layers in asbuilt.toml, and conform fails on a reference or a Cargo.toml dependency that runs up a layer, or on a crates.io package a layer may not declare, naming the items behind each one. It reports cycles among sibling modules too."
+                    unreleased=true
+                >
+                    <CodeBlock html=snippets::CARD_CONFORM_TOML/>
                 </FeatureCard>
                 <FeatureCard
                     id="feature-reexports"

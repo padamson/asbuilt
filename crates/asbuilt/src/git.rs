@@ -1,6 +1,7 @@
 //! Every call `diff` and `docs` make to Git, each a `git` process run in
 //! the repository root: a revision resolved to its commit, the merge base
-//! of two commits, and a file as a commit has it.
+//! of two commits, a file as a commit has it, and where the root sits in
+//! its repository.
 
 use std::io;
 use std::path::Path;
@@ -91,9 +92,44 @@ pub fn show(root: &Path, commit: &str, path: &str) -> Result<Option<String>, Git
     stdout_of(root, &["cat-file", "blob", &blob]).map(Some)
 }
 
+/// `root`'s path from the top of its repository, `/`-separated, empty
+/// at the top.
+pub fn prefix(root: &Path) -> Result<String, GitError> {
+    let prefix = stdout_of(root, &["rev-parse", "--show-prefix"])?;
+    Ok(prefix.trim_end_matches(['\n', '/']).to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A new repository in a temporary directory.
+    fn repository() -> tempfile::TempDir {
+        let dir = tempfile::tempdir().unwrap();
+        let init = Command::new("git")
+            .args(["init", "--quiet"])
+            .current_dir(dir.path())
+            .status()
+            .unwrap();
+        assert!(init.success());
+        dir
+    }
+
+    #[test]
+    fn a_directory_below_the_top_is_named_by_its_path_from_there() {
+        let dir = repository();
+        let below = dir.path().join("services/api");
+        std::fs::create_dir_all(&below).unwrap();
+
+        assert_eq!(prefix(&below).unwrap(), "services/api");
+    }
+
+    #[test]
+    fn the_top_of_a_repository_has_an_empty_prefix() {
+        let dir = repository();
+
+        assert_eq!(prefix(dir.path()).unwrap(), "");
+    }
 
     #[test]
     fn a_revision_outside_a_repository_is_a_failure_of_git_not_of_the_revision() {
@@ -109,13 +145,7 @@ mod tests {
 
     #[test]
     fn a_revision_a_repository_does_not_have_is_named() {
-        let dir = tempfile::tempdir().unwrap();
-        let init = Command::new("git")
-            .args(["init", "--quiet"])
-            .current_dir(dir.path())
-            .status()
-            .unwrap();
-        assert!(init.success());
+        let dir = repository();
 
         let result = commit(dir.path(), "HEAD");
 

@@ -46,6 +46,13 @@ pub enum Comparison {
     Unreadable { patch: String },
 }
 
+impl Comparison {
+    /// Whether it names an element or relation that changed.
+    pub fn lists_changes(&self) -> bool {
+        matches!(self, Self::Changes { changes, .. } if !changes.is_empty())
+    }
+}
+
 /// The model in `text`, `None` being a revision with no model, which
 /// reads as an empty one; `None` when asbuilt did not write it.
 pub(crate) fn read_back(text: Option<&str>) -> Option<Written> {
@@ -98,6 +105,7 @@ pub fn markdown(
     model: &str,
     commits: (&str, &str),
     comparison: &Comparison,
+    drawn_at: Option<&str>,
     noun: &dyn Fn(&str) -> String,
 ) -> String {
     let span = format!("`{}..{}`", short(commits.0), short(commits.1));
@@ -154,8 +162,39 @@ pub fn markdown(
             changes::count(lines.len() - shown.len())
         ));
     }
+    if let Some(root) = drawn_at {
+        let (arg, page) = if root.is_empty() {
+            (String::new(), format!("{DRAWN_IN}/views.html"))
+        } else {
+            (
+                format!(" {}", shell_word(root)),
+                format!("{root}/{DRAWN_IN}/views.html"),
+            )
+        };
+        let command = format!("asbuilt docs{arg} --diff-from {} -o {DRAWN_IN}", commits.0);
+        out.push_str(&format!(
+            "\nTo draw it, check out `{}` and run {} at the top of the repository: each curated view is drawn as this diff on {}.\n",
+            commits.1,
+            code_span(&command),
+            code_span(&page)
+        ));
+    }
     out
 }
+
+/// `word` as one word to a POSIX shell: as it is when every character is
+/// one a shell leaves alone, else single-quoted.
+fn shell_word(word: &str) -> String {
+    let plain = |c: char| c.is_ascii_alphanumeric() || "._/-+=:@,%".contains(c);
+    if !word.is_empty() && word.chars().all(plain) {
+        word.to_string()
+    } else {
+        format!("'{}'", word.replace('\'', "'\\''"))
+    }
+}
+
+/// Where the comment's command writes the tree it draws, from the root.
+const DRAWN_IN: &str = "asbuilt-diff";
 
 /// The changes the comment lists before it folds the rest away.
 const LISTED_OPEN: usize = 50;
@@ -167,8 +206,8 @@ const LIST_BYTES: usize = 60_000;
 /// counts fewer.
 const COMMENT_BYTES: usize = 65_536;
 
-/// Room for what wraps the list: its fences, the fold, and the line that
-/// counts what was left out.
+/// Room for what wraps the list: its fences, the fold, the line that
+/// counts what was left out, and the command that draws it.
 const WRAPPING_BYTES: usize = 512;
 
 /// What a heading says changed, and what follows it: for `None`, the
@@ -629,7 +668,17 @@ mod tests {
     }
 
     fn comment(comparison: &Comparison) -> String {
-        markdown("m.c4", ("1234567890", "abcdefabcd"), comparison, &noun)
+        comment_drawn_at(comparison, Some(""))
+    }
+
+    fn comment_drawn_at(comparison: &Comparison, drawn_at: Option<&str>) -> String {
+        markdown(
+            "m.c4",
+            ("1234567890", "abcdefabcd"),
+            comparison,
+            drawn_at,
+            &noun,
+        )
     }
 
     /// The lines inside the comment's fenced blocks, one per change.
@@ -773,6 +822,13 @@ mod tests {
         changed((0..400).map(|i| added(&format!("{long}{i}"))).collect())
     }
 
+    /// What the comment's line counting the changes it left out counts.
+    fn left_out(comment: &str) -> Option<&str> {
+        comment
+            .lines()
+            .find_map(|line| line.split_once(" not shown").map(|(count, _)| count))
+    }
+
     #[test]
     fn a_list_past_github_s_limit_is_cut_to_fit_in_a_comment() {
         let comment = comment(&too_many());
@@ -786,11 +842,10 @@ mod tests {
         let comment = comment(&too_many());
 
         let shown = listed(&comment).len();
-        let last = comment.lines().last().unwrap_or_default();
         assert_eq!(
-            last.split_once(" not shown").map(|(count, _)| count),
+            left_out(&comment),
             Some(changes::count(400 - shown).as_str()),
-            "{shown} shown; last line: {last}"
+            "{shown} shown"
         );
     }
 
@@ -829,6 +884,7 @@ mod tests {
             &"m".repeat(10_000),
             ("1234567890", "abcdefabcd"),
             &too_many(),
+            Some(""),
             &noun,
         );
 
@@ -857,24 +913,14 @@ mod tests {
     fn a_list_that_fills_the_budget_exactly_is_listed_whole() {
         let comment = comment(&at_the_budget(250));
 
-        assert_eq!(
-            comment.lines().last(),
-            Some("</details>"),
-            "{}",
-            comment.len()
-        );
+        assert_eq!(listed(&comment).len(), 250, "{}", comment.len());
     }
 
     #[test]
     fn a_list_one_line_past_the_budget_leaves_that_line_out() {
         let comment = comment(&at_the_budget(251));
 
-        let last = comment.lines().last().unwrap_or_default();
-        assert_eq!(
-            last.split_once(" not shown").map(|(n, _)| n),
-            Some("1 change"),
-            "{last}"
-        );
+        assert_eq!(left_out(&comment), Some("1 change"));
     }
 
     #[test]
@@ -938,6 +984,96 @@ mod tests {
         );
     }
 
+    /// The code spans in `line`, in order.
+    fn code_spans(line: &str) -> Vec<&str> {
+        line.split('`').skip(1).step_by(2).collect()
+    }
+
+    const DRAW: &str = "asbuilt docs --diff-from 1234567890 -o asbuilt-diff";
+
+    #[test]
+    fn only_a_comparison_that_names_a_change_lists_changes() {
+        let lists: Vec<bool> = [SAME, changed(Vec::new()), unreadable(), many(1)]
+            .iter()
+            .map(Comparison::lists_changes)
+            .collect();
+
+        assert_eq!(lists, [false, false, false, true]);
+    }
+
+    #[test]
+    fn a_comment_that_lists_changes_ends_with_the_command_that_draws_them() {
+        for comparison in [many(1), many(LISTED_OPEN + 1), too_many()] {
+            let comment = comment(&comparison);
+
+            let last = comment.lines().last().unwrap_or_default();
+            assert!(code_spans(last).contains(&DRAW), "{comment}");
+        }
+    }
+
+    #[test]
+    fn a_comment_that_lists_no_change_gives_no_command() {
+        for comparison in [SAME, changed(Vec::new()), unreadable()] {
+            let comment = comment(&comparison);
+
+            assert!(!comment.contains("--diff-from"), "{comment}");
+        }
+    }
+
+    /// The code spans of the comment's last line.
+    fn last_spans(comment: &str) -> Vec<&str> {
+        code_spans(comment.lines().last().unwrap_or_default())
+    }
+
+    #[test]
+    fn the_command_names_where_it_writes_the_curated_views_page() {
+        let comment = comment(&many(1));
+
+        assert!(
+            last_spans(&comment).contains(&"asbuilt-diff/views.html"),
+            "{comment}"
+        );
+    }
+
+    #[test]
+    fn the_command_is_run_with_the_later_commit_checked_out() {
+        let comment = comment(&many(1));
+
+        assert!(last_spans(&comment).contains(&"abcdefabcd"), "{comment}");
+    }
+
+    #[test]
+    fn the_command_names_a_root_below_the_repository_s_top() {
+        let comment = comment_drawn_at(&many(1), Some("services/api"));
+
+        assert_eq!(
+            last_spans(&comment)[1..],
+            [
+                "asbuilt docs services/api --diff-from 1234567890 -o asbuilt-diff",
+                "services/api/asbuilt-diff/views.html"
+            ],
+            "{comment}"
+        );
+    }
+
+    #[test]
+    fn a_root_a_shell_would_split_is_quoted_in_the_command() {
+        let comment = comment_drawn_at(&many(1), Some("my app's"));
+
+        assert_eq!(
+            last_spans(&comment)[1],
+            "asbuilt docs 'my app'\\''s' --diff-from 1234567890 -o asbuilt-diff",
+            "{comment}"
+        );
+    }
+
+    #[test]
+    fn a_comment_whose_later_commit_has_no_model_gives_no_command() {
+        let comment = comment_drawn_at(&many(1), None);
+
+        assert!(!comment.contains("--diff-from"), "{comment}");
+    }
+
     #[test]
     fn an_unreadable_model_s_comment_is_its_marker_and_one_line() {
         let comment = comment(&unreadable());
@@ -993,6 +1129,7 @@ mod tests {
             "m`@someone`.c4",
             ("1234567890", "abcdefabcd"),
             &many(1),
+            Some(""),
             &noun,
         );
 

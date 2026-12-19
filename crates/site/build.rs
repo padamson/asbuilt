@@ -11,19 +11,31 @@ use syntect::html::highlighted_html_for_string;
 use syntect::parsing::SyntaxSet;
 
 /// The `context` figure of the tree's views page: its caption dropped (the
-/// page has its own heading) and every link into the tree, in the markup
-/// and in the edge data, re-based from the tree's root to `architecture/`.
+/// page has its own heading) and every link into the tree re-based.
 fn context_figure(views_html: &str) -> Option<String> {
     let caption = "<figcaption>context</figcaption>";
     let at = views_html.find(caption)?;
     let start = views_html[..at].rfind("<figure ")?;
     let end = at + views_html[at..].find("</figure>")? + "</figure>".len();
-    Some(
-        views_html[start..end]
-            .replacen(caption, "", 1)
-            .replace("\"containers/", "\"architecture/containers/")
-            .replace("\"index.html", "\"architecture/index.html"),
-    )
+    Some(rebased(&views_html[start..end].replacen(caption, "", 1)))
+}
+
+/// The figure of the views page's section drawing `view` as a diff (a
+/// `[[docs.diff]]` entry), toggle and all, with every link into the tree
+/// re-based.
+fn diff_figure(views_html: &str, view: &str) -> Option<String> {
+    let at = views_html.find(&format!("<h2>{view} since "))?;
+    let start = at + views_html[at..].find("<figure ")?;
+    let end = start + views_html[start..].find("</figure>")? + "</figure>".len();
+    Some(rebased(&views_html[start..end]))
+}
+
+/// `figure` with every link into the tree, in the markup and in the edge
+/// data, re-based from the tree's root to `architecture/`.
+fn rebased(figure: &str) -> String {
+    figure
+        .replace("\"containers/", "\"architecture/containers/")
+        .replace("\"index.html", "\"architecture/index.html")
 }
 
 fn main() {
@@ -77,12 +89,17 @@ fn main() {
     // rendered image instead.
     let views_page = Path::new("public/architecture/views.html");
     println!("cargo:rerun-if-changed={}", views_page.display());
-    let figure = fs::read_to_string(views_page)
-        .ok()
-        .and_then(|html| context_figure(&html))
-        .unwrap_or_default();
+    let views_html = fs::read_to_string(views_page).unwrap_or_default();
+    let figure = context_figure(&views_html).unwrap_or_default();
     generated.push_str(&format!(
         "pub const CONTEXT_FIGURE: &str = r####\"{figure}\"####;\n"
+    ));
+    // The `programs` view drawn as what changed since 0.4.0 (asbuilt.toml's
+    // `[[docs.diff]]`), for the drawn-diff feature card; empty without a
+    // tree, as above.
+    let figure = diff_figure(&views_html, "programs").unwrap_or_default();
+    generated.push_str(&format!(
+        "pub const PROGRAMS_DIFF_FIGURE: &str = r####\"{figure}\"####;\n"
     ));
 
     let dest = Path::new(&env::var("OUT_DIR").unwrap()).join("snippets.rs");

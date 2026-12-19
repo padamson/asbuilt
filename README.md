@@ -189,7 +189,8 @@ second time on the Curated views page, as what changed since `from` (a
 tag, a branch, or anything else `git rev-parse` takes): both revisions
 laid out once, with each element and edge marked added, removed, or
 changed, and a toggle that leaves out what was added (Before) or what
-was removed (After). Rendered SVGs and the docs tree are build output:
+was removed (After); `asbuilt docs --diff-from <rev>` draws every curated
+view that way from `<rev>`, without an entry. Rendered SVGs and the docs tree are build output:
 commit `model.c4` and the curated views, and ignore the rest.
 
 ### Architecture rules
@@ -342,7 +343,10 @@ legs running side by side would each post one. A pull request that changes no el
 relation gets no comment, and one posted earlier is edited to say so. A
 fork's pull request gets a read-only token, so there the diff is in the
 job summary only, and the step still passes. The concurrency group stops
-a slower run for an earlier push from overwriting a newer diff.
+a slower run for an earlier push from overwriting a newer diff. The
+comment ends with the `asbuilt docs --diff-from` command that draws each
+curated view as the pull request's diff, to run with its head checked
+out.
 
 ## Brand
 

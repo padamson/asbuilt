@@ -16,9 +16,14 @@ source_url = "https://github.com/padamson/asbuilt/blob/main/"
 stylesheet = "../architecture.css"
 
 # The Curated views page draws `core` a second time, as what changed in
-# asbuilt-core since 0.4.0. The Pages job fetches the tags.
+# asbuilt-core since 0.4.0, and `programs`, which the landing page lifts
+# into its feature card. The Pages job fetches the tags.
 [[docs.diff]]
 view = "core"
+from = "v0.4.0"
+
+[[docs.diff]]
+view = "programs"
 from = "v0.4.0"
 
 # The landing site's ink-and-rust palette on every element kind: white

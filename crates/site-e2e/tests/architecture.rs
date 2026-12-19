@@ -1170,9 +1170,9 @@ async fn site_architecture_the_hint_offers_a_pan_when_the_view_overflows() {
     v.session.browser.close().await.expect("close browser");
 }
 
-/// The drawing `[[docs.diff]]` in asbuilt.toml puts on the Curated views
-/// page: `core` since `v0.4.0`.
-const DIFF_FIGURE: &str = "section.view-diff figure";
+/// The drawing of `core` since `v0.4.0` that a `[[docs.diff]]` entry in
+/// asbuilt.toml puts on the Curated views page.
+const DIFF_FIGURE: &str = "section.view-diff:has([id^='core-since-']) figure";
 
 /// A node, group box, or edge of the diff's drawing: its id, its mark
 /// (`added`, `removed`, `changed`, `unchanged`), whether it is drawn (a

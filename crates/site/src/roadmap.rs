@@ -206,6 +206,12 @@ impl Criterion {
 /// (`cfg_attr(..., ignore)`) or not.
 #[cfg(test)]
 fn has_active_test(source: &str, name: &str) -> bool {
+    has_test(source, name, false)
+}
+
+/// [`has_active_test`], with an ignored test counted when `ignored_runs`.
+#[cfg(test)]
+fn has_test(source: &str, name: &str, ignored_runs: bool) -> bool {
     let is_test = |attr: &str| {
         let path = attr
             .trim_start_matches("#[")
@@ -226,8 +232,20 @@ fn has_active_test(source: &str, name: &str) -> bool {
             .take_while(|l| l.starts_with("#[") || l.starts_with("//"))
             .filter(|l| l.starts_with("#["))
             .collect();
-        attrs.iter().any(|a| is_test(a)) && !attrs.iter().any(|a| a.contains("ignore"))
+        attrs.iter().any(|a| is_test(a))
+            && (ignored_runs || !attrs.iter().any(|a| a.contains("ignore")))
     })
+}
+
+/// Whether CI runs the test `name` in `path` on every pull request though
+/// it is `#[ignore]`d: a `likec4_` test in a workspace crate (the Test
+/// workflow's LikeC4 job runs `--workspace`), or a `site_` test in
+/// `crates/site-e2e` (the Pages workflow).
+#[cfg(test)]
+fn in_a_lane(path: &str, name: &str) -> bool {
+    let in_workspace = path.starts_with("crates/") && !path.starts_with("crates/site");
+    (name.starts_with("likec4_") && in_workspace)
+        || (name.starts_with("site_") && path.starts_with("crates/site-e2e/"))
 }
 
 #[cfg(test)]
@@ -318,9 +336,8 @@ mod tests {
     #[test]
     fn every_done_criterion_names_a_test_that_exists() {
         // "Done" is the claim the page's popover makes; the test it names
-        // has to be in the tree and run by default, or the claim is a
-        // promise. A `#[ignore]`d test (a `likec4_` or `site_` one) runs
-        // only in its own CI lane, so it does not count.
+        // has to be in the tree and run, or the claim is a promise. An
+        // `#[ignore]`d test counts only in a lane CI runs.
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let missing: Vec<String> = Roadmap::built()
             .items
@@ -332,7 +349,7 @@ mod tests {
                     return true;
                 };
                 let source = std::fs::read_to_string(root.join(path)).unwrap_or_default();
-                !has_active_test(&source, function)
+                !has_test(&source, function, in_a_lane(path, function))
             })
             .map(|c| c.test.clone())
             .collect();
@@ -393,6 +410,37 @@ mod tests {
     fn an_ignored_test_does_not_count() {
         let src = "#[tokio::test]\n#[ignore = \"needs Chromium\"]\nasync fn proves_it() {}\n";
         assert!(!has_active_test(src, "proves_it"));
+    }
+
+    #[test]
+    fn an_ignored_test_counts_where_ci_runs_it() {
+        let src = "#[test]\n#[ignore = \"needs npx\"]\nfn proves_it() {}\n";
+        assert!(has_test(src, "proves_it", true));
+    }
+
+    #[test]
+    fn a_likec4_test_in_a_workspace_crate_is_in_a_lane() {
+        assert!(in_a_lane("crates/asbuilt/tests/likec4.rs", "likec4_x"));
+    }
+
+    #[test]
+    fn a_likec4_test_outside_the_workspace_is_in_no_lane() {
+        assert!(!in_a_lane("crates/site-e2e/tests/a.rs", "likec4_x"));
+    }
+
+    #[test]
+    fn a_site_test_in_the_site_e2e_crate_is_in_a_lane() {
+        assert!(in_a_lane("crates/site-e2e/tests/architecture.rs", "site_x"));
+    }
+
+    #[test]
+    fn a_site_test_outside_the_site_e2e_crate_is_in_no_lane() {
+        assert!(!in_a_lane("crates/asbuilt/tests/cli.rs", "site_x"));
+    }
+
+    #[test]
+    fn a_name_that_only_contains_a_lane_s_prefix_is_in_no_lane() {
+        assert!(!in_a_lane("crates/asbuilt/tests/cli.rs", "x_likec4_"));
     }
 
     #[test]

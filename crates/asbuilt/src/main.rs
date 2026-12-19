@@ -121,6 +121,9 @@ enum Command {
         /// Leave out the diagram viewer (Fit, 1:1, Wide, Legend, Fullscreen) and its script.
         #[arg(long)]
         no_viewer: bool,
+        /// Draw every curated view as a diff from this revision, in place of the `[[docs.diff]]` entries (needs git).
+        #[arg(long, value_name = "REV")]
+        diff_from: Option<String>,
     },
     /// Render every view to an SVG (needs Node).
     Render {
@@ -239,6 +242,7 @@ fn main() {
             color_scheme,
             no_scheme_toggle,
             no_viewer,
+            diff_from,
         } => commands::docs(
             root.as_deref().unwrap_or(".".as_ref()),
             &commands::DocsArgs {
@@ -254,6 +258,7 @@ fn main() {
                 color_scheme: *color_scheme,
                 no_scheme_toggle: *no_scheme_toggle,
                 no_viewer: *no_viewer,
+                diff_from: diff_from.as_deref(),
             },
             &mut std::io::stderr().lock(),
         ),

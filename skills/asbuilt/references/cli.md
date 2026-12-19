@@ -13,7 +13,7 @@ config from somewhere other than `<root>/asbuilt.toml`.
 | `asbuilt validate [root]` | `likec4 validate` over the model directory, which also checks curated `.c4` files beside the model | Node |
 | `asbuilt export json [root] [-o PATH]` | `likec4 export json`, normalized (the machine-specific `links[].relative` removed), to `<model dir>/model.json` by default | Node |
 | `asbuilt render [root] [-o DIR]` | `likec4 gen dot`, then every view laid out in one Node process by the WebAssembly Graphviz LikeC4 ships (before 0.5.0, `dot -Tsvg`), one SVG per view with its `.dot` beside it, and `.asbuilt-edges.json` (the relations each view's edges draw, from `likec4 export json`), into `<model dir>/views` by default; a view Graphviz cannot lay out fails the run, naming it; see "What `render` replaces" | Node (and Graphviz before 0.5.0) |
-| `asbuilt docs [root] [-o DIR] [--no-render] [--force] [--title TEXT] [--source-url URL] [--home-url URL] [--home-title TEXT] [--stylesheet URL] [--color-scheme SCHEME] [--no-scheme-toggle] [--no-viewer]` | a static HTML tree (index, one page per crate with modules and relations, the views inlined) into `<model dir>/site` by default; renders first unless `--no-render`; exits 1 on a stale model; see "What `docs` writes" | Node (and Graphviz before 0.5.0); neither with `--no-render`; git for a `[[docs.diff]]` |
+| `asbuilt docs [root] [-o DIR] [--no-render] [--force] [--title TEXT] [--source-url URL] [--home-url URL] [--home-title TEXT] [--stylesheet URL] [--color-scheme SCHEME] [--no-scheme-toggle] [--no-viewer] [--diff-from REV]` | a static HTML tree (index, one page per crate with modules and relations, the views inlined) into `<model dir>/site` by default; renders first unless `--no-render`; exits 1 on a stale model; `--diff-from` (0.5.0 and later) draws every curated view as a diff from `REV`, in place of the `[[docs.diff]]` entries; see "What `docs` writes" | Node (and Graphviz before 0.5.0); neither with `--no-render`; git for a `[[docs.diff]]` or `--diff-from` |
 | `asbuilt --version` | the version, with the build commit when not a tagged release | |
 
 ## check's JSON
@@ -98,19 +98,27 @@ the branch left its base.
 
 ````markdown
 <!-- asbuilt-diff -->
-**`docs/architecture/model.c4`: 3 changes in `4e8009d..9a1c3e5`**
+**`docs/architecture/model.c4`: 3 changes in `4e8009d..d6c3cf0`**
 
 ```diff
 + module app.store
 - e2e.tests -[calls]-> app.client
 ~ app.client -> app.server: + PORT
 ```
+
+To draw it, check out `d6c3cf06d5ff65fbbbfeb519368bac6aaa67bc4b` and run `asbuilt docs --diff-from 4e8009df175dcf98b83429db48f1e2a0ca829318 -o asbuilt-diff` at the top of the repository: each curated view is drawn as this diff on `asbuilt-diff/views.html`.
 ````
 
 The lines are the text format's, elements before relations, and within
 each added, then removed, then changed. After 50 the rest sit in a
 `<details>` block. Lines that would take the comment past GitHub's limit
-are left out, and a last line says how many changes are not shown. In
+are left out, and a line after the list says how many changes are not
+shown. The last line gives the `docs --diff-from` command that draws the
+diff, with the full SHA of the earlier commit compared (for
+`<base>...<head>`, the merge base), to run at the top of the repository
+with the later one checked out. A root below the top is named in the
+command and in the page's path, and a later commit with no model gets no
+command. In
 these lines and the text format's, a backslash, a control character, a
 line separator, and a bidirectional override are written as escapes
 (`\\`, `\n`, `\u{2028}`, `\u{202e}`), so each change stays on its own line
@@ -364,8 +372,11 @@ which hides what was removed, each drawn without the marks; every node
 stays where the one layout put it, and a changed element shows its
 later title and description throughout. The toggle ships hidden, so
 without the script the figure shows the changes. A host page that
-embeds the figure keeps its attribute. `docs` runs `git` only for these
-entries.
+embeds the figure keeps its attribute. `docs --diff-from <rev>` (0.5.0
+and later) draws such a section for every curated view, from `<rev>` as
+typed, in place of the entries, and says so on stderr when there is no
+curated view to draw. `docs` runs `git` only for these entries and
+`--diff-from`.
 
 Every inlined view sits in a frame the viewer sizes: at the scale that
 fits the text column, held between 0.7 and 1, so a wide view scrolls

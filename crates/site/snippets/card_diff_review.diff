@@ -1,0 +1,8 @@
+$ asbuilt diff v0.4.0..HEAD
+docs/architecture/model.c4: 58 changes in v0.4.0..HEAD (490c44c..d6c3cf0)
+  + module asbuilt.git
+  + process git
+  ~ process graphviz: title, description, technology
+  + asbuilt.commands -[calls]-> asbuilt.git
+  + asbuilt.git -[uses]-> git
+  ~ asbuilt.likec4 -> graphviz: + lays out with, - renders with

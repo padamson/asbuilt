@@ -301,7 +301,11 @@ step is not a no-op.
      `metadata.version` with them);
    - in `crates/site/public/roadmap.json`, delete the done items, move
      `milestone` and `next_milestone` on, and add a `themes` entry for
-     the new `next_milestone`.
+     the new `next_milestone`;
+   - in `crates/site/src/components/features.rs`, drop `unreleased=true`
+     from each card whose feature the release ships, since an unreleased
+     card shows only on the dev build and the release's snapshot would
+     hide it.
 3. `./scripts/check-release-refs.sh X.Y.Z` must pass; the release
    workflow runs it on the tag and stops before building anything if it
    does not

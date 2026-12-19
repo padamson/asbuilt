@@ -20,10 +20,9 @@ slices below.
 
 **Approach:** Vertical slicing with outside-in TDD.
 
-**Status:** Accepted. Slices 1 to 4 are done, the comment proven on
-#36 (posted, then updated by a second push). Slice 5 lands in three
-commits: the drawn diff and its toggle are done, and `docs --diff-from`
-with the comment's last line is next.
+**Status:** Accepted. Slices 1 to 5 are done, the comment proven on
+#36 (posted, then updated by a second push), and both roadmap items are
+`done`.
 
 ---
 

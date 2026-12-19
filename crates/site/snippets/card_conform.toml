@@ -1,0 +1,12 @@
+[[conform.architecture]]
+name = "crates"
+layers = ["cli", "rust", "core"]   # each layer uses only those below it
+exempt = ["asbuilt_site", "asbuilt_site_e2e"]
+
+[conform.architecture.groups]
+cli = ["asbuilt"]
+rust = ["asbuilt_rust"]
+core = ["asbuilt_core"]
+
+[conform.architecture.externals]  # the only crates.io packages core may declare
+core = ["pulldown-cmark", "serde", "similar", "thiserror", "toml"]

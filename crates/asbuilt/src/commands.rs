@@ -540,7 +540,10 @@ pub fn diff(
             let _ = writeln!(out, "{report:#}");
         }
         diff::Format::Markdown => {
-            let comment = diff::markdown(label, commits, &comparison, &noun);
+            let drawn_at = (comparison.lists_changes() && after.is_some())
+                .then(|| git::prefix(root))
+                .transpose()?;
+            let comment = diff::markdown(label, commits, &comparison, drawn_at.as_deref(), &noun);
             let _ = write!(out, "{comment}");
         }
         diff::Format::Text => {
@@ -858,28 +861,37 @@ fn clear_docs_files(out: &Path, views_are_renders: bool) -> Result<(), CliError>
     Ok(())
 }
 
-/// Each `[[docs.diff]]` entry with the commit its revision names, and
+/// The revisions `docs` draws from, each with the commit it names, and
 /// for each such commit the committed model there combined with the
-/// working tree's.
-struct Revisions<'a> {
-    entries: Vec<(&'a DocsDiff, String)>,
+/// working tree's; with `--diff-from`'s revision, which draws every
+/// curated view in place of the `[[docs.diff]]` entries.
+struct Revisions {
+    diff_from: Option<String>,
+    commits: BTreeMap<String, String>,
     combined: BTreeMap<String, Combined>,
 }
 
-/// The `[[docs.diff]]` entries' revisions resolved and combined with
-/// `committed`, the working tree's model, before anything renders.
-fn combine_revisions<'a>(
+/// The revisions `docs` draws from (`diff_from`, else the `[[docs.diff]]`
+/// entries') resolved and combined with `committed`, the working tree's
+/// model, before anything renders.
+fn combine_revisions(
     root: &Path,
-    config: &'a Config,
+    config: &Config,
     target: &OutputTarget,
     committed: &str,
+    diff_from: Option<&str>,
     noun: &dyn Fn(&str) -> String,
-) -> Result<Revisions<'a>, CliError> {
+) -> Result<Revisions, CliError> {
     let mut revisions = Revisions {
-        entries: Vec::new(),
+        diff_from: diff_from.map(str::to_string),
+        commits: BTreeMap::new(),
         combined: BTreeMap::new(),
     };
-    if config.docs.diff.is_empty() {
+    let revs: Vec<&str> = match diff_from {
+        Some(rev) => vec![rev],
+        None => config.docs.diff.iter().map(|e| e.from.as_str()).collect(),
+    };
+    if revs.is_empty() {
         return Ok(revisions);
     }
     let Some(label) = &target.relative else {
@@ -889,62 +901,83 @@ fn combine_revisions<'a>(
     };
     let after = read(committed)
         .expect("the drift check found the committed model equal to the survey's, which reads");
-    for entry in &config.docs.diff {
-        let commit = git::commit(root, &entry.from)?;
+    for rev in revs {
+        let commit = git::commit(root, rev)?;
         if let Entry::Vacant(slot) = revisions.combined.entry(commit.clone()) {
             let before =
                 diff::read_back(git::show(root, &commit, label)?.as_deref()).ok_or_else(|| {
                     CliError::UnreadableModelAt {
                         path: PathBuf::from(label),
-                        rev: entry.from.clone(),
+                        rev: rev.to_string(),
                     }
                 })?;
             let combined =
                 combine(&before, &after, noun).ok_or_else(|| CliError::NoCombinedModel {
                     path: PathBuf::from(label),
-                    rev: entry.from.clone(),
+                    rev: rev.to_string(),
                 })?;
             slot.insert(combined);
         }
-        revisions.entries.push((entry, commit));
+        revisions.commits.insert(rev.to_string(), commit);
     }
     Ok(revisions)
 }
 
-/// Each entry of `revisions` drawn as its view marked by what changed,
-/// from `svg_dir/diff/<key>`, where the key names what LikeC4 reads for
-/// it (see [`staged_key`]): rendered there with `package`, or under
+/// Each `[[docs.diff]]` entry, or under `--diff-from` each curated view
+/// from that revision, drawn as its view marked by what changed, from
+/// `svg_dir/diff/<key>`, where the key names what LikeC4 reads for it
+/// (see [`staged_key`]): rendered there with `package`, or under
 /// `--no-render` (`None`) taken from what an earlier run rendered.
 fn draw_diffs(
     config: &Config,
     target: &OutputTarget,
     model: &Model,
-    revisions: &Revisions<'_>,
+    revisions: &Revisions,
     svg_dir: &Path,
     package: Option<&likec4::Package>,
     err: &mut dyn Write,
 ) -> Result<Vec<DiffView>, CliError> {
     let stems = svg_stems(svg_dir);
     let curated = curated_views(model, stems.iter().map(String::as_str));
-    let not_curated = |entry: &DocsDiff| !curated.contains(&entry.view);
-    if package.is_some() {
-        let mut entries = revisions.entries.iter().map(|(entry, _)| *entry);
-        if let Some(entry) = entries.find(|entry| not_curated(entry)) {
-            let names: Vec<String> = curated.iter().map(|v| format!("`{v}`")).collect();
-            return Err(CliError::NotACuratedView {
-                view: entry.view.clone(),
-                curated: if names.is_empty() {
-                    "none".to_string()
-                } else {
-                    names.join(", ")
-                },
+    let entries: Vec<DocsDiff> = match &revisions.diff_from {
+        Some(rev) => {
+            if curated.is_empty() {
+                let _ = writeln!(
+                    err,
+                    "asbuilt: --diff-from {rev} draws nothing: no view a .c4 file beside the model declares has a drawing in views/"
+                );
+            }
+            let every = curated.iter().map(|view| DocsDiff {
+                view: view.clone(),
+                from: rev.clone(),
             });
+            every.collect()
         }
+        None => config.docs.diff.clone(),
+    };
+    let not_curated = |entry: &DocsDiff| !curated.contains(&entry.view);
+    if package.is_some()
+        && let Some(entry) = entries.iter().find(|entry| not_curated(entry))
+    {
+        let names: Vec<String> = curated.iter().map(|v| format!("`{v}`")).collect();
+        return Err(CliError::NotACuratedView {
+            view: entry.view.clone(),
+            curated: if names.is_empty() {
+                "none".to_string()
+            } else {
+                names.join(", ")
+            },
+        });
     }
+    let commit_of = |entry: &DocsDiff| revisions.commits[&entry.from].as_str();
     let diff_dir = svg_dir.join("diff");
     let mut keys: BTreeMap<&str, String> = BTreeMap::new();
     let mut records: BTreeMap<String, BTreeMap<String, likec4::Drawn>> = BTreeMap::new();
-    for (commit, combined) in &revisions.combined {
+    for commit in entries.iter().map(commit_of) {
+        if keys.contains_key(commit) {
+            continue;
+        }
+        let combined = &revisions.combined[commit];
         let text = emit(&combined.model, &emit_options(config, target));
         let staged = staged_inputs(&text, &target.path, &target.dir())?;
         let key = staged_key(&staged);
@@ -962,7 +995,8 @@ fn draw_diffs(
         keys.insert(commit, key);
     }
     let mut diffs = Vec::new();
-    for (entry, commit) in &revisions.entries {
+    for entry in &entries {
+        let commit = commit_of(entry);
         if not_curated(entry) {
             let _ = writeln!(
                 err,
@@ -971,7 +1005,7 @@ fn draw_diffs(
             );
             continue;
         }
-        let key = &keys[commit.as_str()];
+        let key = &keys[commit];
         let combined = &revisions.combined[commit];
         let drawn = records[key].get(&entry.view).cloned();
         let source = match view_source(&diff_dir.join(key), &entry.view, drawn)? {
@@ -1182,6 +1216,9 @@ pub struct DocsArgs<'a> {
     pub no_scheme_toggle: bool,
     /// Leave out the diagram viewer and its script.
     pub no_viewer: bool,
+    /// Draw every curated view as a diff from this revision, in place of
+    /// the `[[docs.diff]]` entries.
+    pub diff_from: Option<&'a str>,
 }
 
 /// Write the documentation tree: survey, refuse to write when the
@@ -1204,6 +1241,7 @@ pub fn docs(root: &Path, args: &DocsArgs<'_>, err: &mut dyn Write) -> Result<i32
         color_scheme,
         no_scheme_toggle,
         no_viewer,
+        diff_from,
     } = *args;
     let config = load_config(root, config_path)?;
     let target = output_target(root, &config, None)?;
@@ -1235,7 +1273,7 @@ pub fn docs(root: &Path, args: &DocsArgs<'_>, err: &mut dyn Write) -> Result<i32
     check_output(&out, force, views_are_renders)?;
     let detected = detected(root);
     let noun = |kind: &str| noun(&detected, kind);
-    let revisions = combine_revisions(root, &config, &target, &committed, &noun)?;
+    let revisions = combine_revisions(root, &config, &target, &committed, diff_from, &noun)?;
     let package = (!no_render).then(|| likec4_for(root, &config, err));
     if let Some(package) = &package {
         likec4::render(package, &model_dir, &svg_dir)?;

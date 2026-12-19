@@ -124,7 +124,8 @@ JSON, and pull request comment that name it.'
     git = component 'git' {
       description 'Every call `diff` and `docs` make to Git, each a `git` process run in
 the repository root: a revision resolved to its commit, the merge base
-of two commits, and a file as a commit has it.'
+of two commits, a file as a commit has it, and where the root sits in
+its repository.'
       metadata {
         path 'crates/asbuilt/src/git.rs'
       }
@@ -577,11 +578,11 @@ to know that: every other asset path is relative.'
   asbuilt.commands -[calls]-> asbuilt.changes 'changes, count, lines, report_fields'
   asbuilt.commands -[calls]-> asbuilt.conform 'json, text'
   asbuilt.commands -[calls]-> asbuilt.diff 'Format, compare_models, diff, json, markdown, parse_range, read_back, text'
-  asbuilt.commands -[calls]-> asbuilt.git 'GitError, commit, git, merge_base, show'
+  asbuilt.commands -[calls]-> asbuilt.git 'GitError, commit, git, merge_base, prefix, show'
   asbuilt.commands -[constructs]-> asbuilt.likec4 'Drawn, LikeC4Error, Package, export_json, fingerprint, likec4, read_drawn, render, validate'
   asbuilt.commands -[calls]-> asbuilt_core.check 'Change, Outcome, compare, summarize'
   asbuilt.commands -[calls]-> asbuilt_core.combine 'Combined, combine'
-  asbuilt.commands -[calls]-> asbuilt_core.config 'ColorScheme, Config, Cycles, DocsDiff, FILE_NAME'
+  asbuilt.commands -[constructs]-> asbuilt_core.config 'ColorScheme, Config, Cycles, DocsDiff, FILE_NAME'
   asbuilt.commands -[calls]-> asbuilt_core.conform 'conform'
   asbuilt.commands -[constructs]-> asbuilt_core.docs 'DiffView, DocsOptions, GENERATOR_META_PREFIX, curated_views, generate'
   asbuilt.commands -[constructs]-> asbuilt_core.emit 'EmitOptions, emit'

@@ -718,20 +718,33 @@ fn docs_no_render_copies_the_svgs_render_left_and_not_the_dot_files() {
 /// The fixture with a curated view `whole`, rendered (as are the
 /// generated views), and `[[docs.diff]]` naming `view` from `from`.
 fn with_a_diff_of(ws: &Workspace, view: &str, from: &str) {
+    with_curated_views(ws, &["whole"]);
+    ws.append("asbuilt.toml", &diff_entry(view, from));
+}
+
+/// A `[[docs.diff]]` entry naming `view` from `from`, to append to
+/// `asbuilt.toml`.
+fn diff_entry(view: &str, from: &str) -> String {
+    format!("\n[[docs.diff]]\nview = \"{view}\"\nfrom = \"{from}\"\n")
+}
+
+/// The fixture with the curated views `views`, each rendered, as are the
+/// generated views.
+fn with_curated_views(ws: &Workspace, views: &[&str]) {
+    let declared: String = views
+        .iter()
+        .map(|view| format!("  view {view} {{\n    include *\n  }}\n"))
+        .collect();
     ws.write(
         "docs/architecture/views.c4",
-        "views {\n  view whole {\n    include *\n  }\n}\n",
+        &format!("views {{\n{declared}}}\n"),
     );
-    for rendered in ["index", "view_app", "view_e2e", "whole"] {
+    for rendered in ["index", "view_app", "view_e2e"].iter().chain(views) {
         ws.write(
             &format!("docs/architecture/views/{rendered}.svg"),
             "<svg xmlns=\"http://www.w3.org/2000/svg\"/>",
         );
     }
-    ws.append(
-        "asbuilt.toml",
-        &format!("\n[[docs.diff]]\nview = \"{view}\"\nfrom = \"{from}\"\n"),
-    );
 }
 
 #[test]
@@ -840,9 +853,20 @@ fn docs_fails_on_a_diff_of_a_model_outside_the_root() {
 /// The fixture committed with a curated view `whole` and a diff of it
 /// from `HEAD`, then `app.store` added and surveyed.
 fn repo_with_a_module() -> GitRepo {
+    repo_with_a_module_and(&["whole"])
+}
+
+/// The fixture committed with the curated view `whole` and a
+/// `[[docs.diff]]` of each of `diffs` from `HEAD`, then a module added
+/// and surveyed.
+fn repo_with_a_module_and(diffs: &[&str]) -> GitRepo {
     let repo = fixture_repo();
-    with_a_diff_of(repo.workspace(), "whole", "HEAD");
-    repo.commit_all("a curated view to draw as a diff");
+    with_curated_views(repo.workspace(), &["whole"]);
+    for view in diffs {
+        repo.workspace()
+            .append("asbuilt.toml", &diff_entry(view, "HEAD"));
+    }
+    repo.commit_all("a curated view");
     add_a_store_module(repo.workspace(), "");
     survey_ok(repo.root());
     repo
@@ -883,7 +907,12 @@ fn views_page(root: &Path) -> String {
 /// A drawing of `whole` where `docs --no-render` looks for one: one
 /// node titled `title`, drawn from the element `likec4_id`.
 fn leave_a_drawing(repo: &GitRepo, title: &str, likec4_id: &str) {
-    let drawing = where_docs_looks_for_whole(repo);
+    leave_a_drawing_with(repo, &[], title, likec4_id);
+}
+
+/// [`leave_a_drawing`] where `docs --no-render` with `extra` looks.
+fn leave_a_drawing_with(repo: &GitRepo, extra: &[&str], title: &str, likec4_id: &str) {
+    let drawing = where_docs_looks_for_whole_with(repo, extra);
     repo.workspace().write(
         &format!("{drawing}/whole.svg"),
         &format!("<svg width=\"10pt\" height=\"10pt\" viewBox=\"0 0 10 10\" xmlns=\"http://www.w3.org/2000/svg\">\n<g id=\"node1\" class=\"node\">\n<title>{title}</title>\n<polygon fill=\"#3b82f6\" points=\"0,0 1,1\"/>\n</g>\n</svg>\n"),
@@ -906,24 +935,164 @@ fn docs_in(root: &Path, npx: &Workspace, extra: &[&str]) -> Output {
 /// The keys of the drawings `docs --no-render` looks for, as its
 /// warnings name them (`views/diff/<key>/<view>.svg`), sorted.
 fn keys_docs_looks_for(repo: &GitRepo) -> Vec<String> {
-    let out = docs_in(repo.root(), &fake_npx(), &["--no-render"]);
+    keys_docs_looks_for_with(repo, &[])
+}
+
+/// [`keys_docs_looks_for`], with `extra` after `--no-render`.
+fn keys_docs_looks_for_with(repo: &GitRepo, extra: &[&str]) -> Vec<String> {
+    let args: Vec<&str> = ["--no-render"].iter().chain(extra).copied().collect();
+    let out = docs_in(repo.root(), &fake_npx(), &args);
     let stderr = text(&out.stderr);
-    let mut keys: Vec<String> = stderr
-        .split("views/diff/")
-        .skip(1)
-        .map(|rest| rest[..rest.find('/').unwrap()].to_string())
+    let mut keys: Vec<String> = drawings_named(&stderr)
+        .into_iter()
+        .map(|(key, _)| key.to_string())
         .collect();
     assert!(!keys.is_empty(), "no drawing named: {stderr}");
     keys.sort();
     keys
 }
 
+/// Each drawing `stderr` names as `views/diff/<key>/<view>.svg`, as its
+/// key and view.
+fn drawings_named(stderr: &str) -> Vec<(&str, &str)> {
+    stderr
+        .split("views/diff/")
+        .skip(1)
+        .filter_map(|rest| rest.split_once(".svg"))
+        .filter_map(|(path, _)| path.split_once('/'))
+        .collect()
+}
+
 /// Where `docs --no-render` looks for the drawing of `whole`.
 fn where_docs_looks_for_whole(repo: &GitRepo) -> String {
+    where_docs_looks_for_whole_with(repo, &[])
+}
+
+/// [`where_docs_looks_for_whole`], with `extra` after `--no-render`.
+fn where_docs_looks_for_whole_with(repo: &GitRepo, extra: &[&str]) -> String {
     format!(
         "docs/architecture/views/diff/{}",
-        keys_docs_looks_for(repo)[0]
+        keys_docs_looks_for_with(repo, extra)[0]
     )
+}
+
+#[test]
+fn docs_diff_from_draws_a_curated_view_as_a_diff_from_that_revision() {
+    let repo = repo_with_a_module_and(&[]);
+    let diff_from = ["--diff-from", "HEAD"];
+    leave_a_drawing_with(&repo, &diff_from, "store", "app.store");
+
+    let out = docs_in(
+        repo.root(),
+        &fake_npx(),
+        &["--no-render", diff_from[0], diff_from[1]],
+    );
+
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let views = views_page(repo.root());
+    assert!(
+        views.contains("asbuilt-added\">\n<title>app.store"),
+        "{views}"
+    );
+}
+
+#[test]
+fn docs_diff_from_draws_every_curated_view() {
+    let repo = fixture_repo();
+    with_curated_views(repo.workspace(), &["parts", "whole"]);
+
+    let out = docs_in(
+        repo.root(),
+        &fake_npx(),
+        &["--no-render", "--diff-from", "HEAD"],
+    );
+
+    let stderr = text(&out.stderr);
+    let mut drawn: Vec<&str> = drawings_named(&stderr)
+        .into_iter()
+        .map(|(_, view)| view)
+        .collect();
+    drawn.sort_unstable();
+    assert_eq!(
+        (out.status.code(), drawn, stderr.contains("draws nothing")),
+        (Some(0), vec!["parts", "whole"], false),
+        "{stderr}"
+    );
+}
+
+#[test]
+#[cfg(unix)]
+fn docs_diff_from_renders_the_drawing_of_its_revision() {
+    let repo = repo_with_a_module_and(&[]);
+    let diff_from = ["--diff-from", "HEAD"];
+
+    let out = docs_in(repo.root(), &fake_likec4(Diffs::Draw), &diff_from);
+
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    assert_eq!(
+        drawings_left(&repo),
+        keys_docs_looks_for_with(&repo, &diff_from)
+    );
+}
+
+#[test]
+#[cfg(unix)]
+fn docs_diff_from_with_no_curated_view_renders_no_diff() {
+    let repo = fixture_repo();
+
+    let out = docs_in(
+        repo.root(),
+        &fake_likec4(Diffs::Fail),
+        &["--diff-from", "HEAD"],
+    );
+
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+}
+
+#[test]
+fn docs_diff_from_draws_in_place_of_the_declared_diffs() {
+    let repo = fixture_repo();
+    with_a_diff_of(repo.workspace(), "whole", "no-such-tag");
+
+    let out = docs_in(
+        repo.root(),
+        &fake_npx(),
+        &["--no-render", "--diff-from", "HEAD"],
+    );
+
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+}
+
+#[test]
+fn docs_fails_on_a_diff_from_flag_git_cannot_resolve() {
+    let repo = fixture_repo();
+    with_curated_views(repo.workspace(), &["whole"]);
+
+    let out = docs_in(
+        repo.root(),
+        &fake_npx(),
+        &["--no-render", "--diff-from", "no-such-tag"],
+    );
+
+    assert_refused(&out, repo.root(), "`no-such-tag`");
+}
+
+#[test]
+fn docs_diff_from_with_no_curated_view_says_it_draws_nothing() {
+    let repo = fixture_repo();
+
+    let out = docs_in(
+        repo.root(),
+        &fake_npx(),
+        &["--no-render", "--diff-from", "HEAD"],
+    );
+
+    let stderr = text(&out.stderr);
+    assert_eq!(out.status.code(), Some(0), "{stderr}");
+    assert!(
+        stderr.lines().any(|line| line.contains("--diff-from HEAD")),
+        "{stderr}"
+    );
 }
 
 #[test]
@@ -1054,10 +1223,8 @@ fn docs_removes_a_drawing_no_entry_uses_and_nothing_else_there() {
 #[cfg(unix)]
 fn docs_keeps_the_drawing_of_every_entry() {
     let repo = repo_with_a_module_removed();
-    repo.workspace().append(
-        "asbuilt.toml",
-        "\n[[docs.diff]]\nview = \"whole\"\nfrom = \"HEAD~1\"\n",
-    );
+    repo.workspace()
+        .append("asbuilt.toml", &diff_entry("whole", "HEAD~1"));
     let keys = keys_docs_looks_for(&repo);
     assert_eq!(keys.len(), 2, "{keys:?}");
 
@@ -1102,10 +1269,8 @@ fn docs_says_when_the_render_of_a_diff_did_not_draw_its_view() {
 fn docs_renders_a_drawing_two_entries_share_once() {
     let repo = repo_with_a_module();
     repo.commit_all("add a store module");
-    repo.workspace().append(
-        "asbuilt.toml",
-        "\n[[docs.diff]]\nview = \"whole\"\nfrom = \"HEAD~1\"\n",
-    );
+    repo.workspace()
+        .append("asbuilt.toml", &diff_entry("whole", "HEAD~1"));
     let keys = keys_docs_looks_for(&repo);
     assert_eq!(keys[0], keys[1], "the two entries draw one drawing");
     let npx = fake_likec4(Diffs::Draw);
@@ -1147,10 +1312,8 @@ fn docs_names_a_revision_git_cannot_resolve_before_it_renders() {
 #[test]
 fn docs_no_render_names_a_diff_of_a_view_the_page_does_not_draw() {
     let repo = repo_with_a_module();
-    repo.workspace().append(
-        "asbuilt.toml",
-        "\n[[docs.diff]]\nview = \"view_app\"\nfrom = \"HEAD\"\n",
-    );
+    repo.workspace()
+        .append("asbuilt.toml", &diff_entry("view_app", "HEAD"));
     let drawing = repo.root().join(where_docs_looks_for_whole(&repo));
     leave_a_drawing(&repo, "store", "app.store");
     std::fs::copy(drawing.join("whole.svg"), drawing.join("view_app.svg")).unwrap();
@@ -2121,6 +2284,60 @@ fn diff_markdown_is_the_pull_request_comment() {
                 "~ app.client -> app.server: + PORT",
             ]
         ),
+        "{comment}"
+    );
+}
+
+/// The code spans of the comment's last line, in order.
+fn last_spans(comment: &str) -> Vec<&str> {
+    let last = comment.lines().last().unwrap_or_default();
+    last.split('`').skip(1).step_by(2).collect()
+}
+
+#[test]
+fn diff_markdown_ends_with_the_command_that_draws_it() {
+    let (repo, [base, _]) = diverged_repo();
+
+    let out = diff_markdown(repo.root(), "main...feature");
+
+    let comment = text(&out.stdout);
+    let command = format!("asbuilt docs --diff-from {base} -o asbuilt-diff");
+    assert!(
+        last_spans(&comment).contains(&command.as_str()),
+        "{command}\n{comment}"
+    );
+}
+
+#[test]
+fn diff_markdown_s_command_names_a_root_below_the_repository_s_top() {
+    let repo = GitRepo::new();
+    repo.workspace().copy_into(&fixture(), "sub");
+    let from = repo.commit_all("the fixture below the top");
+    add_a_store_module(repo.workspace(), "sub/");
+    survey_and_commit(&repo, &repo.root().join("sub"), "add a module");
+
+    let out = diff_markdown(&repo.root().join("sub"), "HEAD~1..HEAD");
+
+    let comment = text(&out.stdout);
+    let command = format!("asbuilt docs sub --diff-from {from} -o asbuilt-diff");
+    assert!(
+        last_spans(&comment).contains(&command.as_str()),
+        "{command}\n{comment}"
+    );
+}
+
+#[test]
+fn diff_markdown_gives_no_command_when_the_later_commit_has_no_model() {
+    let repo = fixture_repo();
+    std::fs::remove_file(repo.root().join("docs/architecture/model.c4")).unwrap();
+    repo.commit_all("drop the model");
+
+    let out = diff_markdown(repo.root(), "HEAD~1..HEAD");
+
+    let comment = text(&out.stdout);
+    assert_eq!(
+        (out.status.code(), comment.contains("--diff-from")),
+        (Some(0), false),
         "{comment}"
     );
 }
