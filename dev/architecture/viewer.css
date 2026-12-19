@@ -5,10 +5,10 @@
    tokens (--bg, --fg, --muted, --accent, --rule) the host defines. */
 /* The bar ships hidden and the frame only scrolls once the script sizes
    the view. Wide is measured by the script. */
-.viewer-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-bottom: 0.3rem; font-size: 0.8em; color: var(--muted); }
-.viewer-bar[hidden] { display: none; }
-.viewer-bar button { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; padding: 0.1em 0.5em; cursor: pointer; }
-.viewer-bar button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.viewer-bar, .diff-toggle { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-bottom: 0.3rem; font-size: 0.8em; color: var(--muted); }
+.viewer-bar[hidden], .diff-toggle[hidden] { display: none; }
+.viewer-bar button, .diff-toggle button { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; padding: 0.1em 0.5em; cursor: pointer; }
+.viewer-bar button[aria-pressed="true"], .diff-toggle button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .viewer-scale { min-width: 3em; font-variant-numeric: tabular-nums; }
 .viewer-hint { margin-left: auto; }
 .viewer-hint[hidden] { display: none; }
@@ -43,3 +43,9 @@ figure[data-viewer-active] .legend { padding: 0.3rem 0.55rem; border: 1px solid 
 figure[data-viewer-active] .legend ul { margin: 0; }
 figure:fullscreen .legend { border: 0; }
 .legend[hidden] { display: none; }
+/* A diff's toggle, above the controls, and its states: the figure opens
+   on the changes, which theme.css marks; Before hides what was added and
+   After what was removed, and both draw the rest plain. A hidden node's
+   link goes with it, so the keyboard cannot reach it. */
+[data-diff-state="before"] svg.c4 :is(.asbuilt-added, a:has(> .asbuilt-added)),
+[data-diff-state="after"] svg.c4 :is(.asbuilt-removed, a:has(> .asbuilt-removed)) { display: none; }

@@ -18,7 +18,8 @@
 // keeps the position. Wide lets every figure on the site take the
 // window's width, remembered like the color scheme; Legend shows or hides
 // every figure's legend, remembered the same way; Fullscreen takes one
-// figure to the screen.
+// figure to the screen. A view drawn as a diff also gets Before, Changes,
+// and After, which set its figure's state for viewer.css.
 (function () {
   var WIDE_KEY = "asbuilt-docs-wide";
   var LEGEND_KEY = "asbuilt-docs-legend";
@@ -421,6 +422,25 @@
     // The frame's width changes with the column; the window's with Wide
     // (which sizes the figure itself, so the frame alone would not tell).
     if (window.ResizeObserver) new ResizeObserver(layout).observe(frame);
+
+    var toggle = figure.querySelector(".diff-toggle");
+    if (toggle) {
+      var shows = toggle.querySelectorAll("[data-diff-show]");
+      var show = function (state) {
+        figure.setAttribute("data-diff-state", state);
+        shows.forEach(function (button) {
+          button.setAttribute("aria-pressed", String(button.getAttribute("data-diff-show") === state));
+        });
+      };
+      shows.forEach(function (button) {
+        button.addEventListener("click", function () {
+          show(button.getAttribute("data-diff-show"));
+        });
+      });
+      // A host page may hand the figure a state other than the generator's.
+      show(figure.getAttribute("data-diff-state") || "changes");
+      toggle.hidden = false;
+    }
 
     figure.setAttribute("data-viewer-active", "");
     frame.setAttribute("tabindex", "0");

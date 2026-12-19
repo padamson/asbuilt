@@ -184,8 +184,8 @@
   - listitem [box=173,6206,270,270]:
     - heading "A curated view of what changed" [level=4] [box=173,6206,163,48]
     - text: In progress
-    - paragraph [box=173,6258,270,180]: "A curated view drawn as a diff from an earlier revision you name in asbuilt.toml: both revisions laid out once, with a toggle between the earlier one, the later one, and the changes marked, on the docs tree's Curated views page. The pull request comment ends with the command that draws it."
-    - button "6 criteria for A curated view of what changed" [box=173,6446,104,30]: 6 criteria
+    - paragraph [box=173,6258,270,180]: "A curated view drawn as a diff from an earlier revision you name in asbuilt.toml: both revisions laid out once and the changes marked, with a toggle that leaves out what was added or what was removed, on the docs tree's Curated views page. The pull request comment ends with the command that draws it."
+    - button "8 criteria for A curated view of what changed" [box=173,6446,104,30]: 8 criteria
   - listitem [box=173,6492,270,226]:
     - heading "Architecture rules" [level=4] [box=173,6492,163,24]
     - text: Done

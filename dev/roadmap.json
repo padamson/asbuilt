@@ -34,7 +34,7 @@
     {
       "id": "roadmap-now-compare-view",
       "title": "A curated view of what changed",
-      "blurb": "A curated view drawn as a diff from an earlier revision you name in asbuilt.toml: both revisions laid out once, with a toggle between the earlier one, the later one, and the changes marked, on the docs tree's Curated views page. The pull request comment ends with the command that draws it.",
+      "blurb": "A curated view drawn as a diff from an earlier revision you name in asbuilt.toml: both revisions laid out once and the changes marked, with a toggle that leaves out what was added or what was removed, on the docs tree's Curated views page. The pull request comment ends with the command that draws it.",
       "horizon": "now",
       "status": "in-progress",
       "acceptance": [
@@ -55,8 +55,16 @@
           "test": "crates/asbuilt/tests/likec4.rs::likec4_docs_draws_a_declared_diff_on_the_curated_views_page"
         },
         {
-          "criterion": "The toggle hides what the earlier or later revision lacks and keeps every other node in place, and a page without its script shows the changes",
+          "criterion": "The toggle's Before hides what was added since, and its After what was removed",
+          "test": "crates/site-e2e/tests/architecture.rs::site_architecture_diff_toggle_hides_what_each_revision_lacks"
+        },
+        {
+          "criterion": "Every node the toggle leaves keeps its place",
           "test": "crates/site-e2e/tests/architecture.rs::site_architecture_diff_toggle_keeps_every_node_in_place"
+        },
+        {
+          "criterion": "A page without its script shows the changes",
+          "test": "crates/site-e2e/tests/architecture.rs::site_architecture_diff_without_its_script_shows_the_changes"
         },
         {
           "criterion": "The pull request comment ends with the command that draws the diff",
