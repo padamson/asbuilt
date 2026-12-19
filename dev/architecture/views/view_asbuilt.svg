@@ -71,7 +71,7 @@
 <text xml:space="preserve" text-anchor="start" x="1003.29" y="-738" font-family="Arial" font-size="15.00" fill="#6d6d6d">each a `git` process run in</text>
 <text xml:space="preserve" text-anchor="start" x="954.52" y="-720" font-family="Arial" font-size="15.00" fill="#6d6d6d">the repository root: a revision resolved to</text>
 <text xml:space="preserve" text-anchor="start" x="999.97" y="-702" font-family="Arial" font-size="15.00" fill="#6d6d6d">its commit, the merge base</text>
-<text xml:space="preserve" text-anchor="start" x="956.62" y="-684" font-family="Arial" font-size="15.00" fill="#6d6d6d">of two commits, and a file as a commit…</text>
+<text xml:space="preserve" text-anchor="start" x="949.13" y="-684" font-family="Arial" font-size="15.00" fill="#6d6d6d">of two commits, a file as a commit has it,…</text>
 </g>
 <!-- likec4 -->
 <g id="node7" class="node">
@@ -209,10 +209,10 @@
 <!-- commands&#45;&gt;conform -->
 <g id="edge8" class="edge">
 <title>commands&#45;&gt;conform</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1210.64,-1009.06C1271.33,-956.48 1348.17,-889.89 1410.09,-836.23"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="1415.73,-831.35 1412.27,-838.82 1415.06,-832.59 1410.39,-836.64 1410.06,-836.26 1409.73,-835.89 1414.41,-831.84 1407.85,-833.71 1415.73,-831.35"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1338.67,-907 1338.67,-932 1408.67,-932 1408.67,-907 1338.67,-907"/>
-<text xml:space="preserve" text-anchor="start" x="1338.67" y="-918" font-family="Arial" font-size="14.00" fill="#c9c9c9">json, text</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1214.13,-1009.39C1237.56,-989.63 1262.2,-968.69 1285,-949 1327.22,-912.55 1373.26,-871.99 1413.31,-836.43"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="1418.89,-831.47 1415.52,-838.98 1418.24,-832.72 1413.61,-836.83 1413.28,-836.45 1412.95,-836.08 1417.58,-831.97 1411.04,-833.93 1418.89,-831.47"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1349.98,-907 1349.98,-932 1419.98,-932 1419.98,-907 1349.98,-907"/>
+<text xml:space="preserve" text-anchor="start" x="1349.98" y="-918" font-family="Arial" font-size="14.00" fill="#c9c9c9">json, text</text>
 </g>
 <!-- commands&#45;&gt;diff -->
 <g id="edge9" class="edge">
@@ -227,11 +227,11 @@
 <!-- commands&#45;&gt;git -->
 <g id="edge10" class="edge">
 <title>commands&#45;&gt;git</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1103.53,-1009.29C1100.93,-957.78 1097.65,-892.77 1094.97,-839.64"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="1094.6,-832.3 1098.35,-839.62 1095.17,-833.59 1095.48,-839.77 1094.98,-839.79 1094.48,-839.82 1094.17,-833.64 1091.61,-839.96 1094.6,-832.3"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1100.08,-898.5 1100.08,-940.5 1242.08,-940.5 1242.08,-898.5 1100.08,-898.5"/>
-<text xml:space="preserve" text-anchor="start" x="1100.08" y="-926.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">GitError, commit, git,</text>
-<text xml:space="preserve" text-anchor="start" x="1100.08" y="-909.7" font-family="Arial" font-size="14.00" fill="#c9c9c9">merge_base, show</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1094.8,-1009.14C1092.38,-989.39 1090.24,-968.52 1089,-949 1086.74,-913.34 1086.37,-874.17 1086.78,-839.54"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="1086.88,-832.33 1090.15,-839.88 1087.36,-833.65 1087.27,-839.84 1086.77,-839.83 1086.27,-839.82 1086.36,-833.64 1083.4,-839.78 1086.88,-832.33"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1089,-898.5 1089,-940.5 1262,-940.5 1262,-898.5 1089,-898.5"/>
+<text xml:space="preserve" text-anchor="start" x="1089" y="-926.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">GitError, commit, git,</text>
+<text xml:space="preserve" text-anchor="start" x="1089" y="-909.7" font-family="Arial" font-size="14.00" fill="#c9c9c9">merge_base, prefix, show</text>
 </g>
 <!-- commands&#45;&gt;likec4 -->
 <g id="edge11" class="edge">

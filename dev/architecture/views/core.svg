@@ -219,8 +219,8 @@
 <!-- commands&#45;&gt;config -->
 <g id="edge7" class="edge">
 <title>commands&#45;&gt;config</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M2356.36,-2899.71C1868.46,-2887.5 418.59,-2844 227,-2754.4 94.47,-2692.42 0,-2662.3 0,-2516 0,-2516 0,-2516 0,-838 0,-695.95 97.72,-671.87 227,-613 393.41,-537.23 1622.34,-486.26 2078.35,-469.78"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2085.55,-469.52 2078.17,-473.16 2084.25,-470.07 2078.07,-470.29 2078.05,-469.79 2078.03,-469.29 2084.22,-469.07 2077.93,-466.42 2085.55,-469.52"/>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M2356.36,-2899.71C1868.46,-2887.5 418.59,-2844 227,-2754.4 94.47,-2692.42 0,-2662.3 0,-2516 0,-2516 0,-2516 0,-838 0,-695.95 97.72,-671.87 227,-613 393.25,-537.3 1619.93,-486.36 2077,-469.83"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2077.19,-469.82 2081.58,-466.66 2086.18,-469.5 2081.79,-472.66 2077.19,-469.82"/>
 <polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="0,-1656 0,-1698 195,-1698 195,-1656 0,-1656"/>
 <text xml:space="preserve" text-anchor="start" x="0" y="-1684" font-family="Arial" font-size="14.00" fill="#c9c9c9">ColorScheme, Config, Cycles,</text>
 <text xml:space="preserve" text-anchor="start" x="0" y="-1667.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">DocsDiff, FILE_NAME</text>
