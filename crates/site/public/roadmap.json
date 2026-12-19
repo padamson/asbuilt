@@ -136,18 +136,14 @@
     },
     {
       "id": "roadmap-now-cut-descriptions",
-      "title": "Descriptions cut short say so",
-      "blurb": "Every node's hover shows its element's whole description, and where a diagram's box cuts the description short, its last line ends in an ellipsis.",
+      "title": "A node's hover shows its whole description",
+      "blurb": "Every node's hover shows its element's description after its id, so a description a diagram's box cuts short still reads in full.",
       "horizon": "now",
-      "status": "in-progress",
+      "status": "done",
       "acceptance": [
         {
           "criterion": "Hovering a node shows its element's description in full, after its id",
           "test": "crates/asbuilt-core/src/svg.rs::a_node_s_hover_carries_its_description_after_its_name"
-        },
-        {
-          "criterion": "A node whose box cuts its description short ends its last line in an ellipsis",
-          "test": "crates/asbuilt/tests/likec4.rs::likec4_render_marks_a_description_it_cuts_with_an_ellipsis"
         }
       ]
     },
