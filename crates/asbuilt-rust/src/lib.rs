@@ -38,7 +38,7 @@ pub use error::RustFrontendError;
 
 use aggregate::{EXAMPLES_COMPONENT, TESTS_COMPONENT, element_id};
 use discover::{CrateSpec, Table, TargetKind, discover};
-use resolve::{Location, ResolveTree, TargetKey, TargetRole};
+use resolve::{Import, Location, ResolveTree, TargetKey, TargetRole};
 use source::FsSource;
 use visit::ModuleFacts;
 
@@ -348,15 +348,20 @@ pub fn analyze(root: &Path, config: &RustConfig) -> Result<Model, RustFrontendEr
                         if u.glob {
                             node.globs.push((u.path.clone(), u.reexport));
                         } else if u.alias != "_" {
-                            node.imports.insert(u.alias.clone(), u.path.clone());
-                            if u.module_only {
-                                node.module_only.insert(u.alias.clone());
+                            let imports = if u.module_only {
+                                node.module_imports_later.insert(u.alias.clone());
+                                &mut node.module_imports
                             } else {
-                                node.module_only.remove(&u.alias);
-                            }
-                            if u.reexport {
-                                node.reexports.insert(u.alias.clone());
-                            }
+                                node.module_imports_later.remove(&u.alias);
+                                &mut node.imports
+                            };
+                            imports.insert(
+                                u.alias.clone(),
+                                Import {
+                                    path: u.path.clone(),
+                                    reexport: u.reexport,
+                                },
+                            );
                         }
                     }
                     let entry = facts

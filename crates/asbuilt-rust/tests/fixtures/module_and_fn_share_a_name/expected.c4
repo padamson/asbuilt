@@ -76,12 +76,27 @@ module `tool`.'
       }
       link ./app/src/calls_through_glob.rs
     }
+    emit_self_and_fn = component 'emit_self_and_fn' {
+      description 'Imports the module `emit` alone and the function `emit` in one group,
+and calls the function with the module\'s `Options`.'
+      metadata {
+        path 'app/src/emit_self_and_fn.rs'
+      }
+      link ./app/src/emit_self_and_fn.rs
+    }
     facade = component 'facade' {
       description 'Re-exports `x`, the module and the function.'
       metadata {
         path 'app/src/facade.rs'
       }
       link ./app/src/facade.rs
+    }
+    facade_of_self = component 'facade_of_self' {
+      description 'Re-exports the `x` that `reexports_self_beside_fn` makes public.'
+      metadata {
+        path 'app/src/facade_of_self.rs'
+      }
+      link ./app/src/facade_of_self.rs
     }
     fallback = component 'fallback' {
       description 'Stands in for `switch::backend` without the feature.'
@@ -112,6 +127,14 @@ module `tool`.'
       }
       link ./app/src/imports_self.rs
     }
+    named_then_self = component 'named_then_self' {
+      description 'Imports the function `x` by name, then the module `x` alone, and calls
+the function and into the module.'
+      metadata {
+        path 'app/src/named_then_self.rs'
+      }
+      link ./app/src/named_then_self.rs
+    }
     reexports_beside_std = component 'reexports_beside_std' {
       description 'Re-exports the module `spawn`, beside a function from `std`.'
       metadata {
@@ -125,6 +148,14 @@ module `tool`.'
         path 'app/src/reexports_glob_fn.rs'
       }
       link ./app/src/reexports_glob_fn.rs
+    }
+    reexports_self_beside_fn = component 'reexports_self_beside_fn' {
+      description 'Re-exports the module `x` alone, beside a private import of the
+function `x`.'
+      metadata {
+        path 'app/src/reexports_self_beside_fn.rs'
+      }
+      link ./app/src/reexports_self_beside_fn.rs
     }
     reexports_shadowed = component 'reexports_shadowed' {
       description 'Re-exports modules beside a macro and a function-local item.'
@@ -143,7 +174,7 @@ in.'
     }
     self_then_named = component 'self_then_named' {
       description 'Imports the module `x` alone, then the function `x` by name, and calls
-the function.'
+the function and into the module.'
       metadata {
         path 'app/src/self_then_named.rs'
       }
@@ -244,19 +275,25 @@ and a function `x` beside the module `x`.'
   app.calls_module -[calls]-> dep.x 'thing'
   app.calls_past_private -[calls]-> dep.other 'shared'
   app.calls_through_glob -[calls]-> dep.helpers 'tool'
+  app.emit_self_and_fn -[calls]-> dep.emit 'Options, emit'
   app.facade -[uses]-> dep.inner 'x'
   app.facade -[uses]-> dep.x 'x'
+  app.facade_of_self -[uses]-> dep.x 'x'
   app.glob_beside_child -[calls]-> dep.helpers 'tool'
   app.imports_self -[uses]-> dep.x 'x'
+  app.named_then_self -[calls]-> dep.inner 'x'
+  app.named_then_self -[calls]-> dep.x 'thing, x'
   app.reexports_beside_std -[uses]-> dep.spawn 'spawn'
   app.reexports_glob_fn -[uses]-> dep.helpers 'tool'
   app.reexports_glob_fn -[uses]-> dep.tool 'tool'
+  app.reexports_self_beside_fn -[calls]-> dep.inner 'x'
+  app.reexports_self_beside_fn -[uses]-> dep.x 'x'
   app.reexports_shadowed -[uses]-> dep.config 'config'
   app.reexports_shadowed -[uses]-> dep.error 'error'
   app.self_beside_glob -[calls]-> dep.other 'x'
   app.self_beside_glob -[uses]-> dep.x 'x'
   app.self_then_named -[calls]-> dep.inner 'x'
-  app.self_then_named -[uses]-> dep.x 'x'
+  app.self_then_named -[calls]-> dep.x 'thing, x'
   app.switch -[calls]-> app.fallback 'fallback, go'
 }
 

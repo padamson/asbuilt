@@ -695,6 +695,48 @@ fn a_call_after_an_import_of_a_module_alone_and_one_of_a_function_by_name_calls_
 }
 
 #[test]
+fn a_path_after_an_import_of_a_module_alone_and_one_of_a_function_by_name_lands_on_the_module() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    assert_eq!(
+        relation(&model, "app.self_then_named", "dep.x").items,
+        ["thing", "x"]
+    );
+}
+
+#[test]
+fn a_call_after_an_import_of_a_function_by_name_and_one_of_a_module_alone_calls_the_function() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    assert_eq!(
+        relation(&model, "app.named_then_self", "dep.inner").kind,
+        RelationKind::Calls
+    );
+}
+
+#[test]
+fn a_path_after_an_import_of_a_function_by_name_and_one_of_a_module_alone_lands_on_the_module() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    assert_eq!(
+        relation(&model, "app.named_then_self", "dep.x").items,
+        ["thing", "x"]
+    );
+}
+
+#[test]
+fn a_group_importing_a_module_alone_and_a_function_of_its_name_reaches_the_module() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    assert_eq!(
+        relation(&model, "app.emit_self_and_fn", "dep.emit").items,
+        ["Options", "emit"]
+    );
+}
+
+#[test]
+fn a_reexport_of_a_name_whose_function_import_is_private_relates_to_the_module_alone() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    assert_eq!(targets_of(&model, "app.facade_of_self"), ["dep.x"]);
+}
+
+#[test]
 fn the_module_and_fn_share_a_name_snapshot_is_current() {
     let (_, text) = survey("module_and_fn_share_a_name");
     assert_snapshot("module_and_fn_share_a_name", &text);

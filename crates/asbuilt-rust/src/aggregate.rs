@@ -248,8 +248,7 @@ mod tests {
         let app = TargetKey::main("app");
         t.add_target(app.clone());
         let root = t.module_mut(&app, &[]);
-        root.imports.insert("x".into(), p("inner::x"));
-        root.reexports.insert("x".into());
+        root.reexport("x", p("inner::x"));
         t.module_mut(&app, &m("inner")).define("x");
         t.module_mut(&app, &m("x"));
         t.module_mut(&app, &m("b"));
@@ -318,8 +317,7 @@ mod tests {
     fn a_bare_import_alias_strengthens_the_kind() {
         let (mut t, app, _) = tree();
         t.module_mut(&app, &m("b"))
-            .imports
-            .insert("Thing".into(), p("crate::a::Thing"));
+            .import("Thing", p("crate::a::Thing"));
         let mut facts = BTreeMap::new();
         facts.insert(
             location(&app, &m("b")),
