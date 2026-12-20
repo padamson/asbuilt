@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="asbuilt docs 0.4.0 (fc89097)">
+<meta name="generator" content="asbuilt docs 0.4.0 (a59f66e)">
 <title>asbuilt · Architecture · asbuilt-rust</title>
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="../theme.css">
@@ -53,11 +53,13 @@ its own ancestors or descendants.</title>
 
 Path resolution over an in-memory tree of targets and modules: which
 module, and which item in it, a path written in some module refers
-to. Pure functions; the tests build trees by hand. Re-exports are
-followed by substitution to a fixed point, globs are consulted when
-a direct lookup fails, and a path that stops at a segment that is
-neither module nor re-export is attributed to the module reached
-(the lenient stop), which is what keeps derive-generated names
+to. Pure functions; the tests build trees by hand. A name is looked up
+in both of Rust&#39;s namespaces at once, types (modules among them) and
+values: first what the module defines and imports, then what its
+globs bring in, each import followed to what it names. A segment with
+more after it takes the type, the last takes what the path means, and
+a path that stops at a name nothing binds is attributed to the module
+reached (the lenient stop), which is what keeps derive-generated names
 resolvable.</title>
 <polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="589.02,-1547 268.98,-1547 268.98,-1367 589.02,-1367 589.02,-1547"/>
 <text xml:space="preserve" text-anchor="start" x="396.76" y="-1496" font-family="Arial" font-size="20.00" fill="#5b5b5b">resolve</text>
@@ -419,11 +421,13 @@ module involved.</p>
 <p class="meta"><a href="https://github.com/padamson/asbuilt/blob/main/crates/asbuilt-rust/src/resolve.rs"><code>crates/asbuilt-rust/src/resolve.rs</code></a></p>
 <p>Path resolution over an in-memory tree of targets and modules: which
 module, and which item in it, a path written in some module refers
-to. Pure functions; the tests build trees by hand. Re-exports are
-followed by substitution to a fixed point, globs are consulted when
-a direct lookup fails, and a path that stops at a segment that is
-neither module nor re-export is attributed to the module reached
-(the lenient stop), which is what keeps derive-generated names
+to. Pure functions; the tests build trees by hand. A name is looked up
+in both of Rust's namespaces at once, types (modules among them) and
+values: first what the module defines and imports, then what its
+globs bring in, each import followed to what it names. A segment with
+more after it takes the type, the last takes what the path means, and
+a path that stops at a name nothing binds is attributed to the module
+reached (the lenient stop), which is what keeps derive-generated names
 resolvable.</p>
 <h3>Uses</h3>
 <table><thead><tr><th>Kind</th><th>Target</th><th>Items</th><th>Technology</th></tr></thead><tbody>
@@ -504,6 +508,6 @@ directory listing, so discovery order is out of the picture.</p>
 </tbody></table>
 </section>
 </main>
-<footer>Built with <a href="https://padamson.github.io/asbuilt/">asbuilt</a> v0.4.0 (fc89097)</footer>
+<footer>Built with <a href="https://padamson.github.io/asbuilt/">asbuilt</a> v0.4.0 (a59f66e)</footer>
 </body>
 </html>
