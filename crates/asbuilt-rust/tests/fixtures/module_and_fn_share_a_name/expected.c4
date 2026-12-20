@@ -47,12 +47,34 @@ model {
       }
       link ./app/src/calls_fn.rs
     }
+    calls_glob_fn = component 'calls_glob_fn' {
+      description 'Calls the function `tool`, which `dep` brings in by a glob beside its
+module `tool`.'
+      metadata {
+        path 'app/src/calls_glob_fn.rs'
+      }
+      link ./app/src/calls_glob_fn.rs
+    }
     calls_module = component 'calls_module' {
       description 'Calls into the module `x`.'
       metadata {
         path 'app/src/calls_module.rs'
       }
       link ./app/src/calls_module.rs
+    }
+    calls_past_private = component 'calls_past_private' {
+      description 'Calls `shared` through two globs, the first of which keeps it private.'
+      metadata {
+        path 'app/src/calls_past_private.rs'
+      }
+      link ./app/src/calls_past_private.rs
+    }
+    calls_through_glob = component 'calls_through_glob' {
+      description 'Calls the function `tool` through a glob of `dep`.'
+      metadata {
+        path 'app/src/calls_through_glob.rs'
+      }
+      link ./app/src/calls_through_glob.rs
     }
     facade = component 'facade' {
       description 'Re-exports `x`, the module and the function.'
@@ -68,6 +90,21 @@ model {
       }
       link ./app/src/fallback.rs
     }
+    glob_beside_child = component 'glob_beside_child' {
+      description 'Calls the function `tool`, brought in by a glob, beside a child module
+`tool`.'
+      metadata {
+        path 'app/src/glob_beside_child.rs'
+      }
+      link ./app/src/glob_beside_child.rs
+      tool = component 'tool' {
+        description 'A child module named like the function its parent calls.'
+        metadata {
+          path 'app/src/glob_beside_child/tool.rs'
+        }
+        link ./app/src/glob_beside_child/tool.rs
+      }
+    }
     imports_self = component 'imports_self' {
       description 'Imports the module `x` alone.'
       metadata {
@@ -82,12 +119,35 @@ model {
       }
       link ./app/src/reexports_beside_std.rs
     }
+    reexports_glob_fn = component 'reexports_glob_fn' {
+      description 'Re-exports `tool`, the module and the function a glob brings in.'
+      metadata {
+        path 'app/src/reexports_glob_fn.rs'
+      }
+      link ./app/src/reexports_glob_fn.rs
+    }
     reexports_shadowed = component 'reexports_shadowed' {
       description 'Re-exports modules beside a macro and a function-local item.'
       metadata {
         path 'app/src/reexports_shadowed.rs'
       }
       link ./app/src/reexports_shadowed.rs
+    }
+    self_beside_glob = component 'self_beside_glob' {
+      description 'Imports the module `x` alone and calls the function `x` a glob brings
+in.'
+      metadata {
+        path 'app/src/self_beside_glob.rs'
+      }
+      link ./app/src/self_beside_glob.rs
+    }
+    self_then_named = component 'self_then_named' {
+      description 'Imports the module `x` alone, then the function `x` by name, and calls
+the function.'
+      metadata {
+        path 'app/src/self_then_named.rs'
+      }
+      link ./app/src/self_then_named.rs
     }
     switch = component 'switch' {
       description 'Calls a backend that a feature switches.'
@@ -133,6 +193,13 @@ from outside the crate.'
       }
       link ./dep/src/error.rs
     }
+    helpers = component 'helpers' {
+      description 'Defines the function `tool`, which the crate root brings in by a glob.'
+      metadata {
+        path 'dep/src/helpers.rs'
+      }
+      link ./dep/src/helpers.rs
+    }
     inner = component 'inner' {
       description 'Defines the function `x`.'
       metadata {
@@ -140,12 +207,27 @@ from outside the crate.'
       }
       link ./dep/src/inner.rs
     }
+    other = component 'other' {
+      description 'Defines the public function `shared`, which `helpers` keeps private,
+and a function `x` beside the module `x`.'
+      metadata {
+        path 'dep/src/other.rs'
+      }
+      link ./dep/src/other.rs
+    }
     spawn = component 'spawn' {
       description 'The module `spawn`.'
       metadata {
         path 'dep/src/spawn.rs'
       }
       link ./dep/src/spawn.rs
+    }
+    tool = component 'tool' {
+      description 'The module `tool`.'
+      metadata {
+        path 'dep/src/tool.rs'
+      }
+      link ./dep/src/tool.rs
     }
     x = component 'x' {
       description 'The module `x`.'
@@ -158,13 +240,23 @@ from outside the crate.'
 
   app.calls_emit -[calls]-> dep.emit 'Options, emit'
   app.calls_fn -[calls]-> dep.inner 'x'
+  app.calls_glob_fn -[calls]-> dep.helpers 'tool'
   app.calls_module -[calls]-> dep.x 'thing'
+  app.calls_past_private -[calls]-> dep.other 'shared'
+  app.calls_through_glob -[calls]-> dep.helpers 'tool'
   app.facade -[uses]-> dep.inner 'x'
   app.facade -[uses]-> dep.x 'x'
+  app.glob_beside_child -[calls]-> dep.helpers 'tool'
   app.imports_self -[uses]-> dep.x 'x'
   app.reexports_beside_std -[uses]-> dep.spawn 'spawn'
+  app.reexports_glob_fn -[uses]-> dep.helpers 'tool'
+  app.reexports_glob_fn -[uses]-> dep.tool 'tool'
   app.reexports_shadowed -[uses]-> dep.config 'config'
   app.reexports_shadowed -[uses]-> dep.error 'error'
+  app.self_beside_glob -[calls]-> dep.other 'x'
+  app.self_beside_glob -[uses]-> dep.x 'x'
+  app.self_then_named -[calls]-> dep.inner 'x'
+  app.self_then_named -[uses]-> dep.x 'x'
   app.switch -[calls]-> app.fallback 'fallback, go'
 }
 
@@ -177,6 +269,12 @@ views {
 
   view view_app of app {
     title 'app'
+    include *
+    autoLayout TopBottom
+  }
+
+  view view_app_glob_beside_child of app.glob_beside_child {
+    title 'app.glob_beside_child'
     include *
     autoLayout TopBottom
   }

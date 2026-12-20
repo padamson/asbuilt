@@ -3,7 +3,7 @@ name: asbuilt
 description: Use when a repo has an `asbuilt.toml` or a `docs/architecture/model.c4`, when `asbuilt check` or `asbuilt conform` fails in a pre-commit hook or CI, or when asked to draw, update, or explain a code base's architecture with LikeC4. Covers survey, check, diff between two revisions, conform and its architecture rules, externals and theme config, curated views, the documentation tree, and what the model does and does not record.
 license: MIT OR Apache-2.0
 metadata:
-  version: "0.13.0"
+  version: "0.13.1"
 ---
 
 # asbuilt
@@ -74,12 +74,13 @@ saying so.
   filled triangle marks an edge merging relations of several kinds; its
   line is theirs when they share one, dashed when they do not. Paths
   resolve through `pub use` chains and glob re-exports to the defining
-  module. Where a module shares its name with a function defined or
-  imported by name beside it, a call lands on the function and a path
-  through the name (`x::thing()`) on the module. A `use` of that name
-  relates to both, except a private one that a path in its module goes
-  through, which leaves the choice to that path; `x::{self}` names the
-  module alone. An edge between a module and its own ancestor or
+  module. Where a module shares its name with a function defined,
+  imported by name, or brought in by a glob beside it, a call lands on
+  the function and a path through the name (`x::thing()`) on the
+  module. A `use` of that name relates to both, except a private one
+  that a path in its module goes through, which leaves the choice to
+  that path; `x::{self}` names the module alone. An edge between a
+  module and its own ancestor or
   descendant is never recorded: `mod x;` is structure, not coupling. A path enters
   another surveyed crate only through a `path` dependency the referring
   crate declares (or one the workspace's `[patch]` points at it), under

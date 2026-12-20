@@ -641,6 +641,60 @@ fn a_call_through_an_alias_beside_a_cfg_switched_module_of_the_same_name_lands_o
 }
 
 #[test]
+fn a_call_of_a_function_a_glob_brings_in_beside_a_module_of_the_same_name_lands_on_the_function() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    assert_eq!(targets_of(&model, "app.calls_glob_fn"), ["dep.helpers"]);
+}
+
+#[test]
+fn a_bare_call_through_a_glob_of_a_crate_lands_on_the_function_it_brings_in() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    assert_eq!(
+        targets_of(&model, "app.calls_through_glob"),
+        ["dep.helpers"]
+    );
+}
+
+#[test]
+fn a_bare_call_of_a_function_a_glob_brings_in_beside_a_child_module_lands_on_the_function() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    assert_eq!(targets_of(&model, "app.glob_beside_child"), ["dep.helpers"]);
+}
+
+#[test]
+fn a_reexport_of_a_name_that_is_a_module_and_a_function_a_glob_brings_in_relates_to_both() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    assert_eq!(
+        targets_of(&model, "app.reexports_glob_fn"),
+        ["dep.helpers", "dep.tool"]
+    );
+}
+
+#[test]
+fn a_call_through_two_globs_lands_on_the_one_that_brings_the_function_in_publicly() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    assert_eq!(targets_of(&model, "app.calls_past_private"), ["dep.other"]);
+}
+
+#[test]
+fn a_call_beside_an_import_of_a_module_alone_lands_on_the_function_a_glob_brings_in() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    assert_eq!(
+        targets_of(&model, "app.self_beside_glob"),
+        ["dep.other", "dep.x"]
+    );
+}
+
+#[test]
+fn a_call_after_an_import_of_a_module_alone_and_one_of_a_function_by_name_calls_the_function() {
+    let (model, _) = survey("module_and_fn_share_a_name");
+    assert_eq!(
+        relation(&model, "app.self_then_named", "dep.inner").kind,
+        RelationKind::Calls
+    );
+}
+
+#[test]
 fn the_module_and_fn_share_a_name_snapshot_is_current() {
     let (_, text) = survey("module_and_fn_share_a_name");
     assert_snapshot("module_and_fn_share_a_name", &text);

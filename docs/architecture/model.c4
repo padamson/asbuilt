@@ -340,11 +340,13 @@ module involved.'
     resolve = component 'resolve' {
       description 'Path resolution over an in-memory tree of targets and modules: which
 module, and which item in it, a path written in some module refers
-to. Pure functions; the tests build trees by hand. Re-exports are
-followed by substitution to a fixed point, globs are consulted when
-a direct lookup fails, and a path that stops at a segment that is
-neither module nor re-export is attributed to the module reached
-(the lenient stop), which is what keeps derive-generated names
+to. Pure functions; the tests build trees by hand. A name is looked up
+in both of Rust\'s namespaces at once, types (modules among them) and
+values: first what the module defines and imports, then what its
+globs bring in, each import followed to what it names. A segment with
+more after it takes the type, the last takes what the path means, and
+a path that stops at a name nothing binds is attributed to the module
+reached (the lenient stop), which is what keeps derive-generated names
 resolvable.'
       metadata {
         path 'crates/asbuilt-rust/src/resolve.rs'
@@ -604,7 +606,7 @@ to know that: every other asset path is relative.'
   asbuilt.likec4 -[uses]-> likec4 'runs'
   asbuilt.tests -[calls]-> asbuilt.commands 'CliError, Format, commands, conform'
   asbuilt.tests -[uses]-> asbuilt.conform 'CYCLE_PASTE_HEADER, PASTE_HEADER'
-  asbuilt.tests -[constructs]-> asbuilt.likec4 'LAYOUT_MODULE, LAYOUT_MODULE_FILE, LikeC4Error, Package, RENDER_SCRATCH, export_json, layout_args, likec4, npx_program, read_drawn, render, run_program, validate'
+  asbuilt.tests -[constructs]-> asbuilt.likec4 'DRAWN_FILE, LAYOUT_MODULE, LAYOUT_MODULE_FILE, LikeC4Error, Package, RENDER_SCRATCH, export_json, fingerprint, layout_args, likec4, npx_program, read_drawn, render, run_program, validate'
   asbuilt.tests -[calls]-> asbuilt_core.config 'Config'
   asbuilt.tests -[calls]-> asbuilt_core.emit 'EmitOptions, emit'
   asbuilt.tests -[constructs]-> asbuilt_core.model 'Element, ElementKind, Id, Model, Relation, RelationKind'

@@ -121,10 +121,22 @@ pub struct RawRef {
 pub struct ModuleFacts {
     /// Items this module defines, by name.
     pub defines: BTreeSet<String>,
+    /// The structs, enums, unions, traits, and type aliases among
+    /// `defines` outside any function body: the items a path can name in
+    /// the namespace modules share.
+    pub types: BTreeSet<String>,
     /// The functions, constants, and statics among `defines` outside any
     /// function body: the items a path can name beside a module of the
     /// same name.
     pub values: BTreeSet<String>,
+    /// The modules and items in the namespace types share whose
+    /// visibility stops at a module, to that module: their own for no
+    /// `pub` or `pub(self)`, the crate root for `pub(crate)`, the parent
+    /// for `pub(super)`. Under several `#[cfg]`s, the widest counts.
+    pub restricted_types: BTreeMap<String, ModulePath>,
+    /// The items among `values` whose visibility stops at a module, the
+    /// same way.
+    pub restricted_values: BTreeMap<String, ModulePath>,
     pub uses: Vec<UseEntry>,
     pub refs: Vec<RawRef>,
 }
@@ -158,6 +170,16 @@ struct Collector {
     /// How many blocks (function bodies and the like) enclose the item
     /// being visited.
     block_depth: usize,
+    /// The names declared `pub` somewhere, so that a private declaration
+    /// of the same name under another `#[cfg]` leaves them public.
+    public: BTreeSet<(ModulePath, Namespace, String)>,
+}
+
+/// Which of the namespaces a path can name an item in holds it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Namespace {
+    Type,
+    Value,
 }
 
 impl Collector {
@@ -175,12 +197,62 @@ impl Collector {
         self.here().defines.insert(ident.to_string());
     }
 
-    fn define_value(&mut self, ident: &syn::Ident) {
+    fn define_item(&mut self, ident: &syn::Ident, vis: &Visibility, namespace: Namespace) {
         self.define(ident);
         if self.block_depth == 0 {
-            self.here().values.insert(ident.to_string());
+            let name = ident.to_string();
+            self.declare(&name, vis, namespace);
+            let here = self.here();
+            match namespace {
+                Namespace::Type => here.types.insert(name),
+                Namespace::Value => here.values.insert(name),
+            };
         }
     }
+
+    /// Record where the visibility of `name`, declared here in
+    /// `namespace`, stops.
+    fn declare(&mut self, name: &str, vis: &Visibility, namespace: Namespace) {
+        let key = (self.module.clone(), namespace, name.to_string());
+        let scope = scope(&self.module, vis);
+        if scope.is_none() {
+            self.public.insert(key.clone());
+        }
+        let public = self.public.contains(&key);
+        let here = self.here();
+        let restricted = match namespace {
+            Namespace::Type => &mut here.restricted_types,
+            Namespace::Value => &mut here.restricted_values,
+        };
+        match scope {
+            Some(scope) if !public => {
+                // Every scope is this module or one of its ancestors, so
+                // the wider of two is the shorter.
+                let len = scope.len();
+                restricted.entry(key.2).or_insert(scope).truncate(len);
+            }
+            _ => {
+                restricted.remove(&key.2);
+            }
+        }
+    }
+}
+
+/// The module where `vis`, written on an item in `module`, stops its
+/// visibility, or `None` for `pub`.
+fn scope(module: &ModulePath, vis: &Visibility) -> Option<ModulePath> {
+    let path = match vis {
+        Visibility::Public(_) => return None,
+        Visibility::Inherited => return Some(module.clone()),
+        Visibility::Restricted(r) => RawPath::from_syn(&r.path)?,
+    };
+    let start = match path.anchor {
+        Anchor::SelfMod => module.clone(),
+        Anchor::Super(n) => module[..module.len().saturating_sub(n)].to_vec(),
+        // A 2015 `pub(in a::b)` starts at the crate root.
+        Anchor::Crate | Anchor::Bare | Anchor::Extern => vec![],
+    };
+    Some([start, path.segments].concat())
 }
 
 /// One name a use tree brings in.
@@ -278,15 +350,18 @@ impl<'ast> Visit<'ast> for Collector {
             return;
         }
         match item {
-            Item::Struct(i) => self.define(&i.ident),
-            Item::Enum(i) => self.define(&i.ident),
-            Item::Union(i) => self.define(&i.ident),
-            Item::Trait(i) => self.define(&i.ident),
-            Item::TraitAlias(i) => self.define(&i.ident),
-            Item::Type(i) => self.define(&i.ident),
-            Item::Fn(i) => self.define_value(&i.sig.ident),
-            Item::Const(i) => self.define_value(&i.ident),
-            Item::Static(i) => self.define_value(&i.ident),
+            Item::Struct(i) => self.define_item(&i.ident, &i.vis, Namespace::Type),
+            Item::Enum(i) => self.define_item(&i.ident, &i.vis, Namespace::Type),
+            Item::Union(i) => self.define_item(&i.ident, &i.vis, Namespace::Type),
+            Item::Trait(i) => self.define_item(&i.ident, &i.vis, Namespace::Type),
+            Item::TraitAlias(i) => self.define_item(&i.ident, &i.vis, Namespace::Type),
+            Item::Type(i) => self.define_item(&i.ident, &i.vis, Namespace::Type),
+            Item::Fn(i) => self.define_item(&i.sig.ident, &i.vis, Namespace::Value),
+            Item::Const(i) => self.define_item(&i.ident, &i.vis, Namespace::Value),
+            Item::Static(i) => self.define_item(&i.ident, &i.vis, Namespace::Value),
+            Item::Mod(i) if self.block_depth == 0 => {
+                self.declare(&i.ident.to_string(), &i.vis, Namespace::Type)
+            }
             Item::Macro(i) => {
                 if let Some(ident) = &i.ident {
                     self.define(ident);
@@ -452,6 +527,7 @@ pub fn collect(file: &syn::File, module: &ModulePath) -> BTreeMap<ModulePath, Mo
         module: module.clone(),
         facts: BTreeMap::new(),
         block_depth: 0,
+        public: BTreeSet::new(),
     };
     c.here();
     for item in &file.items {
@@ -465,8 +541,14 @@ mod tests {
     use super::*;
 
     fn facts(src: &str) -> ModuleFacts {
+        facts_at(src, &[])
+    }
+
+    /// The facts of the module at `module`, whose file's items are `src`.
+    fn facts_at(src: &str, module: &[&str]) -> ModuleFacts {
         let file = syn::parse_file(src).unwrap();
-        collect(&file, &vec![]).remove(&vec![]).unwrap()
+        let here: ModulePath = module.iter().map(|s| s.to_string()).collect();
+        collect(&file, &here).remove(&here).unwrap()
     }
 
     fn refs(src: &str) -> Vec<(String, RelationKind)> {
@@ -732,20 +814,123 @@ mod tests {
         assert_eq!(names, ["A", "C", "E", "G", "S", "T", "TA", "U", "f", "m"]);
     }
 
+    const EVERY_NAMED_ITEM: &str = "struct S; enum E {} union U { x: u8 } trait T {} trait TA = T; type A = u8; fn f() {} const C: u8 = 0; static G: u8 = 0; macro_rules! m { () => {} }";
+
     #[test]
-    fn a_function_a_constant_and_a_static_are_values_and_other_items_are_not() {
-        let f = facts(
-            "struct S; enum E {} trait T {} type A = u8; fn f() {} const C: u8 = 0; static G: u8 = 0; macro_rules! m { () => {} }",
-        );
+    fn a_struct_an_enum_a_union_a_trait_and_a_type_alias_are_types() {
+        let f = facts(EVERY_NAMED_ITEM);
+        let names: Vec<&str> = f.types.iter().map(String::as_str).collect();
+        assert_eq!(names, ["A", "E", "S", "T", "TA", "U"]);
+    }
+
+    #[test]
+    fn a_function_a_constant_and_a_static_are_values() {
+        let f = facts(EVERY_NAMED_ITEM);
         let names: Vec<&str> = f.values.iter().map(String::as_str).collect();
         assert_eq!(names, ["C", "G", "f"]);
     }
 
     #[test]
-    fn an_item_inside_a_function_body_is_no_value() {
+    fn an_item_inside_a_function_body_is_no_value_a_path_can_name() {
         let f = facts("fn outer() { fn inner() {} const C: u8 = 0; }");
         let names: Vec<&str> = f.values.iter().map(String::as_str).collect();
         assert_eq!(names, ["outer"]);
+    }
+
+    #[test]
+    fn a_type_inside_a_function_body_is_no_type_a_path_can_name() {
+        let f = facts("fn outer() { struct Inner; }");
+        assert!(f.types.is_empty(), "types: {:?}", f.types);
+    }
+
+    fn facts_in_a_b(src: &str) -> ModuleFacts {
+        facts_at(src, &["a", "b"])
+    }
+
+    fn scopes(restricted: &BTreeMap<String, ModulePath>) -> Vec<(&str, String)> {
+        restricted
+            .iter()
+            .map(|(name, scope)| (name.as_str(), scope.join("::")))
+            .collect()
+    }
+
+    #[test]
+    fn a_restricted_visibility_stops_at_the_module_it_names() {
+        let f = facts_in_a_b(
+            "pub fn p() {} fn g() {} pub(self) fn s() {} pub(in self) fn t() {} pub(super) fn h() {} pub(crate) fn c() {} pub(in crate::a) fn i() {} pub(in super::super) fn j() {}",
+        );
+        assert_eq!(
+            scopes(&f.restricted_values),
+            [
+                ("c", "".to_string()),
+                ("g", "a::b".to_string()),
+                ("h", "a".to_string()),
+                ("i", "a".to_string()),
+                ("j", "".to_string()),
+                ("s", "a::b".to_string()),
+                ("t", "a::b".to_string()),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_type_and_a_module_are_restricted_in_the_type_namespace() {
+        let f = facts_in_a_b("pub struct S; struct P; mod m; pub mod n; pub(crate) mod o {}");
+        assert_eq!(
+            scopes(&f.restricted_types),
+            [
+                ("P", "a::b".to_string()),
+                ("m", "a::b".to_string()),
+                ("o", "".to_string()),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_public_value_leaves_a_private_type_of_the_same_name_private() {
+        let f = facts("pub fn x() {} struct x;");
+        assert_eq!(scopes(&f.restricted_types), [("x", "".to_string())]);
+    }
+
+    #[test]
+    fn a_private_type_leaves_a_public_value_of_the_same_name_public() {
+        let f = facts("struct x; pub fn x() {}");
+        assert!(f.restricted_values.is_empty(), "{:?}", f.restricted_values);
+    }
+
+    #[test]
+    fn a_name_declared_pub_under_one_cfg_and_private_under_another_is_public() {
+        let f = facts(
+            "#[cfg(unix)] pub fn open() {} #[cfg(not(unix))] fn open() {} #[cfg(a)] fn close() {} #[cfg(b)] pub fn close() {}",
+        );
+        assert!(f.restricted_values.is_empty(), "{:?}", f.restricted_values);
+    }
+
+    #[test]
+    fn a_name_restricted_differently_under_two_cfgs_takes_the_wider_scope() {
+        let f = facts_in_a_b(
+            "#[cfg(a)] fn x() {} #[cfg(b)] pub(crate) fn x() {} #[cfg(a)] pub(super) fn y() {} #[cfg(b)] fn y() {}",
+        );
+        assert_eq!(
+            scopes(&f.restricted_values),
+            [("x", "".to_string()), ("y", "a".to_string())]
+        );
+    }
+
+    #[test]
+    fn a_name_public_in_one_module_is_still_restricted_in_another() {
+        let file = syn::parse_file("pub fn f() {} mod m { fn f() {} }").unwrap();
+        let facts = collect(&file, &vec![]);
+        assert_eq!(
+            scopes(&facts[&vec!["m".to_string()]].restricted_values),
+            [("f", "m".to_string())]
+        );
+    }
+
+    #[test]
+    fn a_module_inside_a_function_body_is_not_recorded_as_restricted() {
+        let f = facts("pub fn f() { mod m {} }");
+        assert!(f.restricted_types.is_empty(), "{:?}", f.restricted_types);
     }
 
     #[test]

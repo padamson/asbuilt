@@ -167,9 +167,9 @@ mod tests {
         t.add_target(app.clone());
         t.add_target(tests.clone());
         t.add_extern(&tests, "app", app.clone());
-        t.module_mut(&app, &m("a"))
-            .defines
-            .extend(["Thing".to_string(), "make".to_string()]);
+        let a = t.module_mut(&app, &m("a"));
+        a.define("Thing");
+        a.define("make");
         t.module_mut(&app, &m("b.c"));
         t.module_mut(&tests, &m("common"));
         (t, app, tests)
@@ -250,7 +250,7 @@ mod tests {
         let root = t.module_mut(&app, &[]);
         root.imports.insert("x".into(), p("inner::x"));
         root.reexports.insert("x".into());
-        t.module_mut(&app, &m("inner")).defines.insert("x".into());
+        t.module_mut(&app, &m("inner")).define("x");
         t.module_mut(&app, &m("x"));
         t.module_mut(&app, &m("b"));
         let mut facts = BTreeMap::new();

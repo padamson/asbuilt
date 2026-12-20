@@ -340,12 +340,20 @@ pub fn analyze(root: &Path, config: &RustConfig) -> Result<Model, RustFrontendEr
                 for (module, collected) in visit::collect(&file.ast, &file.module) {
                     let node = tree.module_mut(&key, &module);
                     node.defines.extend(collected.defines.iter().cloned());
-                    node.values.extend(collected.values.iter().cloned());
+                    node.types.extend(collected.types);
+                    node.values.extend(collected.values);
+                    node.restricted_types.extend(collected.restricted_types);
+                    node.restricted_values.extend(collected.restricted_values);
                     for u in &collected.uses {
                         if u.glob {
                             node.globs.push((u.path.clone(), u.reexport));
                         } else if u.alias != "_" {
                             node.imports.insert(u.alias.clone(), u.path.clone());
+                            if u.module_only {
+                                node.module_only.insert(u.alias.clone());
+                            } else {
+                                node.module_only.remove(&u.alias);
+                            }
                             if u.reexport {
                                 node.reexports.insert(u.alias.clone());
                             }

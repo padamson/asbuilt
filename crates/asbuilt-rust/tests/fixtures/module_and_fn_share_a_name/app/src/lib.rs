@@ -2,10 +2,17 @@
 
 pub mod calls_emit;
 pub mod calls_fn;
+pub mod calls_glob_fn;
 pub mod calls_module;
+pub mod calls_past_private;
+pub mod calls_through_glob;
 pub mod facade;
 pub mod fallback;
+pub mod glob_beside_child;
 pub mod imports_self;
 pub mod reexports_beside_std;
+pub mod reexports_glob_fn;
 pub mod reexports_shadowed;
+pub mod self_beside_glob;
+pub mod self_then_named;
 pub mod switch;
