@@ -1380,16 +1380,22 @@ mod tests {
 
     #[test]
     fn another_likec4_is_named_with_the_file_that_asks_for_it() {
-        let config: Config = "[likec4]\npackage = \"likec4@1.0.0\"\nversion = \"1.0.0\"\n"
+        let file = Path::new("sub").join("asbuilt.toml");
+        let mut config: Config = "[likec4]\npackage = \"likec4@1.0.0\"\nversion = \"1.0.0\"\n"
             .parse()
             .unwrap();
+        config.path = Some(file.clone());
         let mut err = Vec::new();
 
         likec4_for(Path::new("."), &config, &mut err);
 
         let said = String::from_utf8(err).unwrap();
-        assert!(
-            said.contains("likec4@1.0.0") && said.contains("asbuilt.toml"),
+        assert_eq!(
+            (
+                said.contains("likec4@1.0.0"),
+                said.contains(&file.display().to_string())
+            ),
+            (true, true),
             "{said}"
         );
     }
@@ -1397,11 +1403,11 @@ mod tests {
     #[test]
     fn another_likec4_s_name_is_said_with_its_control_characters_escaped() {
         // A newline or an escape sequence in the config could blank the
-        // notice in a terminal or forge a line in a CI log.
-        let config: Config =
-            "[likec4]\npackage = \"likec4@1.0.0\"\nversion = \"1\\u001b[2K\\n::warning::x\"\n"
-                .parse()
-                .unwrap();
+        // notice in a terminal or forge a line in a CI log. Both fields
+        // carry one, so either printed raw adds a line.
+        let config: Config = "[likec4]\npackage = \"likec4@1\\u001b[2K\\n::warning::y\"\nversion = \"1\\u001b[2K\\n::warning::x\"\n"
+            .parse()
+            .unwrap();
         let mut err = Vec::new();
 
         likec4_for(Path::new("."), &config, &mut err);
@@ -1412,6 +1418,17 @@ mod tests {
             (1, false),
             "{said:?}"
         );
+    }
+
+    #[test]
+    fn a_likec4_tarball_in_a_config_with_no_file_is_found_in_the_root() {
+        let config: Config = "[likec4]\npackage = \"./x.tgz\"\nversion = \"1.0.0-fork.1\"\n"
+            .parse()
+            .unwrap();
+
+        let package = likec4_for(Path::new("repo"), &config, &mut Vec::new());
+
+        assert_eq!(Path::new(&package.spec), Path::new("repo/x.tgz"));
     }
 
     fn root() -> tempfile::TempDir {
