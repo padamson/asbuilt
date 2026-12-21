@@ -1,178 +1,16 @@
 {
-  "milestone": "0.5.0",
-  "next_milestone": "0.6.0",
+  "milestone": "0.6.0",
+  "next_milestone": "0.7.0",
   "themes": {
-    "0.5.0": "Architecture review",
-    "0.6.0": "Reach beyond Rust users"
+    "0.6.0": "Reach beyond Rust users",
+    "0.7.0": "Architecture insight"
   },
   "items": [
     {
-      "id": "roadmap-now-diff",
-      "title": "Architecture diff between revisions",
-      "blurb": "asbuilt diff main..HEAD names how the architecture changed between two commits (modules added, relations moved), and the action can post it on a pull request.",
-      "horizon": "now",
-      "status": "done",
-      "acceptance": [
-        {
-          "criterion": "asbuilt diff <a>..<b> names each element and relation added, removed, or changed between the two revisions",
-          "test": "crates/asbuilt/tests/cli.rs::diff_names_what_changed_between_two_revisions"
-        },
-        {
-          "criterion": "Two revisions with the same architecture report no change",
-          "test": "crates/asbuilt/tests/cli.rs::diff_between_revisions_with_one_architecture_reports_no_change"
-        },
-        {
-          "criterion": "--format json names the changes in the shape check --format json does",
-          "test": "crates/asbuilt/tests/cli.rs::diff_json_names_changes_as_check_json_does"
-        },
-        {
-          "criterion": "--format markdown writes the comment the action posts on a pull request",
-          "test": "crates/asbuilt/tests/cli.rs::diff_markdown_is_the_pull_request_comment"
-        }
-      ]
-    },
-    {
-      "id": "roadmap-now-compare-view",
-      "title": "A curated view of what changed",
-      "blurb": "A curated view drawn as a diff from an earlier revision you name in asbuilt.toml: both revisions laid out once and the changes marked, with a toggle that leaves out what was added or what was removed, on the docs tree's Curated views page. The pull request comment ends with the command that draws it.",
-      "horizon": "now",
-      "status": "done",
-      "acceptance": [
-        {
-          "criterion": "Every element and relation in either revision is in the combined model once, marked added, removed, changed, or unchanged",
-          "test": "crates/asbuilt-core/src/combine.rs::each_element_and_relation_is_drawn_once_with_its_change"
-        },
-        {
-          "criterion": "An edge takes its mark from the relations it draws",
-          "test": "crates/asbuilt-core/src/svg.rs::an_edge_takes_its_mark_from_the_relations_it_draws"
-        },
-        {
-          "criterion": "A marked node's tooltip names what changed",
-          "test": "crates/asbuilt-core/src/svg.rs::a_marked_node_s_tooltip_names_what_changed"
-        },
-        {
-          "criterion": "A [[docs.diff]] entry puts a marked drawing of its view, and only that view, on the Curated views page",
-          "test": "crates/asbuilt/tests/likec4.rs::likec4_docs_draws_a_declared_diff_on_the_curated_views_page"
-        },
-        {
-          "criterion": "The toggle's Before hides what was added since, and its After what was removed",
-          "test": "crates/site-e2e/tests/architecture.rs::site_architecture_diff_toggle_hides_what_each_revision_lacks"
-        },
-        {
-          "criterion": "Every node the toggle leaves keeps its place",
-          "test": "crates/site-e2e/tests/architecture.rs::site_architecture_diff_toggle_keeps_every_node_in_place"
-        },
-        {
-          "criterion": "A page without its script shows the changes",
-          "test": "crates/site-e2e/tests/architecture.rs::site_architecture_diff_without_its_script_shows_the_changes"
-        },
-        {
-          "criterion": "The pull request comment ends with the command that draws the diff",
-          "test": "crates/asbuilt/tests/cli.rs::diff_markdown_ends_with_the_command_that_draws_it"
-        },
-        {
-          "criterion": "That command draws every curated view as a diff from the revision it names",
-          "test": "crates/asbuilt/tests/cli.rs::docs_diff_from_draws_every_curated_view"
-        }
-      ]
-    },
-    {
-      "id": "roadmap-now-rules",
-      "title": "Architecture rules",
-      "blurb": "Groups and layers you declare in asbuilt.toml, checked by asbuilt conform beside check: a relation or a declared Cargo dependency that points up a layer fails it, a group of crates keeps to a listed set of external crates, and cycles among modules are reported.",
-      "horizon": "now",
-      "status": "done",
-      "acceptance": [
-        {
-          "criterion": "asbuilt conform exits 1 and names each relation that breaks a rule declared in asbuilt.toml",
-          "test": "crates/asbuilt/tests/conform.rs::conform_names_each_relation_that_breaks_a_rule"
-        },
-        {
-          "criterion": "A model that keeps every declared rule passes with exit 0",
-          "test": "crates/asbuilt/tests/conform.rs::conform_passes_a_model_that_keeps_its_rules"
-        },
-        {
-          "criterion": "asbuilt check still reports drift alone: a broken rule does not fail it",
-          "test": "crates/asbuilt/tests/conform.rs::check_does_not_fail_on_a_broken_rule"
-        },
-        {
-          "criterion": "asbuilt conform reports each cycle of calls, constructions, or implementations among sibling modules, and fails on one only when the config says to",
-          "test": "crates/asbuilt/tests/conform.rs::conform_reports_a_module_cycle_without_failing"
-        },
-        {
-          "criterion": "Between crates, a dependency declared in Cargo.toml that breaks a rule fails before any code uses it",
-          "test": "crates/asbuilt/tests/conform.rs::conform_fails_on_a_declared_dependency_no_code_uses"
-        },
-        {
-          "criterion": "Inside a crate, a module that uses one in a higher layer fails asbuilt conform",
-          "test": "crates/asbuilt/tests/conform.rs::a_module_that_uses_a_higher_layer_under_within_is_a_violation"
-        },
-        {
-          "criterion": "An exception with a reason excuses its edge and is listed on every run; one that excuses nothing fails",
-          "test": "crates/asbuilt/tests/conform.rs::a_pasted_exception_with_a_reason_excuses_the_edge_and_lists_it"
-        },
-        {
-          "criterion": "A group of crates can be held to a listed set of external crates",
-          "test": "crates/asbuilt/tests/conform.rs::conform_fails_on_an_external_crate_not_in_the_list"
-        }
-      ]
-    },
-    {
-      "id": "roadmap-now-popover",
-      "title": "Edges that list only what they draw",
-      "blurb": "An edge's popover lists the relations that edge draws, not every relation between its endpoints, so a filtered view stays filtered.",
-      "horizon": "now",
-      "status": "done",
-      "acceptance": [
-        {
-          "criterion": "In a view that draws only some of the relations between two elements, an edge's popover lists only the ones it draws",
-          "test": "crates/asbuilt-core/src/docs.rs::a_filtered_view_s_edge_lists_only_the_relations_it_draws"
-        },
-        {
-          "criterion": "In a view that draws every relation between them, the popover lists them all",
-          "test": "crates/asbuilt-core/src/docs.rs::a_view_that_draws_every_relation_lists_them_all"
-        }
-      ]
-    },
-    {
-      "id": "roadmap-now-cut-descriptions",
-      "title": "A node's hover shows its whole description",
-      "blurb": "Every node's hover shows its element's description after its id, so a description a diagram's box cuts short still reads in full.",
-      "horizon": "now",
-      "status": "done",
-      "acceptance": [
-        {
-          "criterion": "Hovering a node shows its element's description in full, after its id",
-          "test": "crates/asbuilt-core/src/svg.rs::a_node_s_hover_carries_its_description_after_its_name"
-        }
-      ]
-    },
-    {
-      "id": "roadmap-now-wasm-graphviz",
-      "title": "Rendering without a system Graphviz",
-      "blurb": "`render` and `docs` lay views out with the WebAssembly Graphviz that LikeC4 already ships, so they need Node and nothing else, every machine draws with the same Graphviz release, and the action installs one only for a release before 0.5.0.",
-      "horizon": "now",
-      "status": "done",
-      "acceptance": [
-        {
-          "criterion": "`render` lays every view out with the WebAssembly Graphviz at the version LikeC4 pins, run through npx, and never runs a system `dot`",
-          "test": "crates/asbuilt/src/likec4.rs::render_lays_out_with_the_pinned_wasm_graphviz"
-        },
-        {
-          "criterion": "All of a model's views are laid out in one Node process, not one per view",
-          "test": "crates/asbuilt/src/likec4.rs::every_view_is_laid_out_in_one_run"
-        },
-        {
-          "criterion": "A view Graphviz cannot lay out fails `render` and `docs`, and the error names that view",
-          "test": "crates/asbuilt/src/likec4.rs::a_view_that_fails_to_lay_out_fails_render_and_is_named"
-        }
-      ]
-    },
-    {
-      "id": "roadmap-next-python",
+      "id": "roadmap-now-python",
       "title": "A second language: Python",
       "blurb": "A Python front-end, dogfooded on a FastAPI code base: packages to containers, modules to components, imports to relations, and the docs pages in Python's own words.",
-      "horizon": "next",
+      "horizon": "now",
       "acceptance": [
         {
           "criterion": "A Python project surveys to a model: packages to containers, modules to components, and imports to relations",
@@ -185,10 +23,10 @@
       ]
     },
     {
-      "id": "roadmap-next-install",
+      "id": "roadmap-now-install",
       "title": "Installing without cargo",
       "blurb": "An install script that checks the release's attestation, and a Homebrew tap, for teams without a Rust toolchain.",
-      "horizon": "next",
+      "horizon": "now",
       "acceptance": [
         {
           "criterion": "The install script refuses an archive whose attestation does not verify, and installs nothing",
@@ -299,9 +137,15 @@
       "horizon": "later"
     },
     {
+      "id": "roadmap-later-typescript",
+      "title": "A TypeScript front-end",
+      "blurb": "Packages and modules from TypeScript code bases, alongside Rust and Python in the same model.",
+      "horizon": "later"
+    },
+    {
       "id": "roadmap-later-deployment",
       "title": "A deployment front-end",
-      "blurb": "Infrastructure as the model's deployment section, which is empty today.",
+      "blurb": "Infrastructure, starting with Docker Compose, as the model's deployment section, which is empty today.",
       "horizon": "later"
     },
     {

@@ -117,17 +117,15 @@
       - listitem [box=318,2315,76,19]: names
       - listitem [box=408,2315,63,19]: uses
       - listitem [box=485,2315,118,19]: several kinds
-- text: "asbuilt.toml: the release pin, and the externals a survey of the code cannot find # The release the model is surveyed by: any other one stops with its # install line. A top-level key, so above the first table. asbuilt = \"0.4.0\" # What a survey of the code cannot find: the processes and the browser # asbuilt itself talks to (asbuilt's own externals). [[externals]] id = \"cargo\" kind = \"process\" title = \"cargo metadata\" technology = \"cargo subprocess\" description = \"Lists the workspace's packages and targets; `--no-deps --offline`, so no lockfile is touched.\" [[externals.relations]] from = \"asbuilt_rust.discover\" title = \"runs\" [[externals]] id = \"likec4\" kind = \"process\" title = \"LikeC4 CLI\" technology = \"Node.js via npx, pinned version\" description = \"Validates, exports, and lays out the model. Only `validate`, `export json`, `render`, and `docs` reach it.\" [[externals.relations]] from = \"asbuilt.likec4\" title = \"runs\" [[externals]] id = \"graphviz\" kind = \"process\" title = \"Graphviz (WebAssembly)\" technology = \"@hpcc-js/wasm-graphviz, the pinned LikeC4's own, via npx\" description = \"Lays out the Graphviz files LikeC4 generates as SVG, every view in one Node process: the build LikeC4 ships.\" [[externals.relations]] from = \"asbuilt.likec4\" title = \"lays out with\" [[externals]] id = \"chromium\" kind = \"process\" title = \"Chromium\" technology = \"Playwright driver, via playwright-rs\" description = \"The browser the site's end-to-end tests drive against the built landing page.\" [[externals.relations]] from = \"asbuilt_site_e2e.tests\" title = \"drives\" the pre-commit hook and CI step # .pre-commit-config.yaml (pre-commit or prek) repos: - repo: https://github.com/padamson/asbuilt rev: v0.4.0 hooks: - id: asbuilt-check # .github/workflows/test.yml, on every platform steps: - uses: padamson/asbuilt@v0.4.0"
+- text: "asbuilt.toml: the release pin, and the externals a survey of the code cannot find # The release the model is surveyed by: any other one stops with its # install line. A top-level key, so above the first table. asbuilt = \"0.5.0\" # What a survey of the code cannot find: the processes and the browser # asbuilt itself talks to (asbuilt's own externals). [[externals]] id = \"cargo\" kind = \"process\" title = \"cargo metadata\" technology = \"cargo subprocess\" description = \"Lists the workspace's packages and targets; `--no-deps --offline`, so no lockfile is touched.\" [[externals.relations]] from = \"asbuilt_rust.discover\" title = \"runs\" [[externals]] id = \"likec4\" kind = \"process\" title = \"LikeC4 CLI\" technology = \"Node.js via npx, pinned version\" description = \"Validates, exports, and lays out the model. Only `validate`, `export json`, `render`, and `docs` reach it.\" [[externals.relations]] from = \"asbuilt.likec4\" title = \"runs\" [[externals]] id = \"graphviz\" kind = \"process\" title = \"Graphviz (WebAssembly)\" technology = \"@hpcc-js/wasm-graphviz, the pinned LikeC4's own, via npx\" description = \"Lays out the Graphviz files LikeC4 generates as SVG, every view in one Node process: the build LikeC4 ships.\" [[externals.relations]] from = \"asbuilt.likec4\" title = \"lays out with\" [[externals]] id = \"chromium\" kind = \"process\" title = \"Chromium\" technology = \"Playwright driver, via playwright-rs\" description = \"The browser the site's end-to-end tests drive against the built landing page.\" [[externals.relations]] from = \"asbuilt_site_e2e.tests\" title = \"drives\" the pre-commit hook and CI step # .pre-commit-config.yaml (pre-commit or prek) repos: - repo: https://github.com/padamson/asbuilt rev: v0.5.0 hooks: - id: asbuilt-check # .github/workflows/test.yml, on every platform steps: - uses: padamson/asbuilt@v0.5.0"
 - heading "What you get" [level=2] [box=152,3669,976,32]
 - heading "A drift check, not a diagram" [level=3] [box=173,3746,285,28]
 - paragraph [box=173,3778,436,80]: check surveys in memory and diffs against the committed model. Exit 1 is a stale model, with the diff and a line for each element or relation that changed; --format json gives tools the same.
 - text: "$ asbuilt check --- a/docs/architecture/model.c4 +++ b/docs/architecture/model.c4 + app.client -[calls]-> app.server 'Driver, spawn' docs/architecture/model.c4: 1 change + app.client -[calls]-> app.server asbuilt: docs/architecture/model.c4 is stale; run `asbuilt survey` and commit the result"
 - heading "Architecture changes in review" [level=3] [box=671,3746,316,28]
-- text: Unreleased
 - paragraph [box=671,3778,436,100]: diff names each element and relation a branch adds, removes, or changes between two revisions, read from the committed model. The GitHub Action posts it on the pull request as one comment it keeps current, ending with the command that draws it.
 - text: "$ asbuilt diff v0.4.0..HEAD docs/architecture/model.c4: 58 changes in v0.4.0..HEAD (490c44c..d6c3cf0) + module asbuilt.git + process git ~ process graphviz: title, description, technology + asbuilt.commands -[calls]-> asbuilt.git + asbuilt.git -[uses]-> git ~ asbuilt.likec4 -> graphviz: + lays out with, - renders with"
 - heading "What changed, drawn" [level=3] [box=173,4172,223,28]
-- text: Unreleased
 - paragraph [box=173,4204,934,60]: "A curated view drawn as what changed since a revision: both revisions laid out once, an addition in the accent color, a removal faded and dashed, a change drawn heavier. Before and After leave out what each revision lacks, and nothing moves. Here, the programs asbuilt's CLI runs, since 0.4.0."
 - paragraph [box=173,4280,934,16]:
   - link "See it in the architecture tree" [box=173,4280,202,16]:
@@ -175,7 +173,6 @@
       - listitem [box=608,4928,63,19]: uses
 - text: "# asbuilt.toml: the Curated views page draws `programs` again, as what # changed since 0.4.0 (`asbuilt docs --diff-from <rev>` draws every view) [[docs.diff]] view = \"programs\" from = \"v0.4.0\""
 - heading "Architecture rules" [level=3] [box=173,5192,184,28]
-- text: Unreleased
 - paragraph [box=173,5224,436,100]: Declare layers in asbuilt.toml, and conform fails on a reference or a Cargo.toml dependency that runs up a layer, or on a crates.io package a layer may not declare, naming the items behind each one. It reports cycles among sibling modules too.
 - text: "[[conform.architecture]] name = \"crates\" layers = [\"cli\", \"rust\", \"core\"] # each layer uses only those below it exempt = [\"asbuilt_site\", \"asbuilt_site_e2e\"] [conform.architecture.groups] cli = [\"asbuilt\"] rust = [\"asbuilt_rust\"] core = [\"asbuilt_core\"] [conform.architecture.externals] # the only crates.io packages core may declare core = [\"pulldown-cmark\", \"serde\", \"similar\", \"thiserror\", \"toml\"]"
 - heading "Re-exports resolved" [level=3] [box=671,5192,204,28]
@@ -223,75 +220,47 @@
     - /url: https://github.com/padamson/asbuilt/blob/main/crates/site-e2e/tests/landing_page.rs
 - heading "Roadmap" [level=2] [box=152,7356,976,32]
 - paragraph [box=152,7396,768,40]:
-  - text: Now is 0.5.0, Next is 0.6.0, and Later is under consideration beyond that. What already shipped is in the
+  - text: Now is 0.6.0, Next is 0.7.0, and Later is under consideration beyond that. What already shipped is in the
   - link "changelog" [box=152,7418,73,16]:
     - /url: https://github.com/padamson/asbuilt/blob/main/CHANGELOG.md
   - text: .
-- heading "Now · 0.5.0" [level=3] [box=173,7481,270,28]
-- paragraph [box=173,7513,270,16]: Architecture review
-- progressbar "0.5.0 progress" [box=173,7537,270,6]
-- paragraph [box=173,7547,270,16]: 6 of 6 done
-- list [box=173,7579,270,1356]:
+- heading "Now · 0.6.0" [level=3] [box=173,7481,270,28]
+- paragraph [box=173,7513,270,16]: Reach beyond Rust users
+- progressbar "0.6.0 progress" [box=173,7537,270,6]
+- paragraph [box=173,7547,270,16]: 0 of 2 done
+- list [box=173,7579,270,376]:
   - listitem [box=173,7579,270,190]:
-    - heading "Architecture diff between revisions" [level=4] [box=173,7579,210,48]
-    - text: Done
-    - paragraph [box=173,7631,270,100]: asbuilt diff main..HEAD names how the architecture changed between two commits (modules added, relations moved), and the action can post it on a pull request.
-    - button "4 criteria for Architecture diff between revisions" [box=173,7739,104,30]: 4 criteria
-  - listitem [box=173,7785,270,270]:
-    - heading "A curated view of what changed" [level=4] [box=173,7785,210,48]
-    - text: Done
-    - paragraph [box=173,7837,270,180]: "A curated view drawn as a diff from an earlier revision you name in asbuilt.toml: both revisions laid out once and the changes marked, with a toggle that leaves out what was added or what was removed, on the docs tree's Curated views page. The pull request comment ends with the command that draws it."
-    - button "9 criteria for A curated view of what changed" [box=173,8025,104,30]: 9 criteria
-  - listitem [box=173,8071,270,226]:
-    - heading "Architecture rules" [level=4] [box=173,8071,163,24]
-    - text: Done
-    - paragraph [box=173,8099,270,160]: "Groups and layers you declare in asbuilt.toml, checked by asbuilt conform beside check: a relation or a declared Cargo dependency that points up a layer fails it, a group of crates keeps to a listed set of external crates, and cycles among modules are reported."
-    - button "8 criteria for Architecture rules" [box=173,8267,104,30]: 8 criteria
-  - listitem [box=173,8313,270,170]:
-    - heading "Edges that list only what they draw" [level=4] [box=173,8313,210,48]
-    - text: Done
-    - paragraph [box=173,8365,270,80]: An edge's popover lists the relations that edge draws, not every relation between its endpoints, so a filtered view stays filtered.
-    - button "2 criteria for Edges that list only what they draw" [box=173,8453,104,30]: 2 criteria
-  - listitem [box=173,8499,270,170]:
-    - heading "A node's hover shows its whole description" [level=4] [box=173,8499,210,48]
-    - text: Done
-    - paragraph [box=173,8551,270,80]: Every node's hover shows its element's description after its id, so a description a diagram's box cuts short still reads in full.
-    - button "1 criterion for A node's hover shows its whole description" [box=173,8639,112,30]: 1 criterion
-  - listitem [box=173,8685,270,250]:
-    - heading "Rendering without a system Graphviz" [level=4] [box=173,8685,210,48]
-    - text: Done
-    - paragraph [box=173,8737,270,160]: "`render` and `docs` lay views out with the WebAssembly Graphviz that LikeC4 already ships, so they need Node and nothing else, every machine draws with the same Graphviz release, and the action installs one only for a release before 0.5.0."
-    - button "3 criteria for Rendering without a system Graphviz" [box=173,8905,104,30]: 3 criteria
-- heading "Next · 0.6.0" [level=3] [box=505,7481,270,28]
-- paragraph [box=505,7513,270,16]: Reach beyond Rust users
-- list [box=505,7545,270,1024]:
-  - listitem [box=505,7545,270,166]:
-    - 'heading "A second language: Python" [level=4] [box=505,7545,247,24]'
-    - paragraph [box=505,7573,270,100]: "A Python front-end, dogfooded on a FastAPI code base: packages to containers, modules to components, imports to relations, and the docs pages in Python's own words."
-    - 'button "2 criteria for A second language: Python" [box=505,7681,104,30]': 2 criteria
-  - listitem [box=505,7727,270,146]:
-    - heading "Installing without cargo" [level=4] [box=505,7727,216,24]
-    - paragraph [box=505,7755,270,80]: An install script that checks the release's attestation, and a Homebrew tap, for teams without a Rust toolchain.
-    - button "2 criteria for Installing without cargo" [box=505,7843,104,30]: 2 criteria
-  - listitem [box=505,7889,270,106]:
-    - heading "Coupling metrics" [level=4] [box=505,7889,153,24]
-    - paragraph [box=505,7917,270,40]: Coupling metrics per crate and module on their pages.
-    - button "2 criteria for Coupling metrics" [box=505,7965,104,30]: 2 criteria
-  - listitem [box=505,8011,270,126]:
-    - heading "Dependencies as externals" [level=4] [box=505,8011,243,24]
-    - paragraph [box=505,8039,270,60]: Opt-in externals from Cargo.toml, and crate-to-crate summaries on each container page.
-    - button "3 criteria for Dependencies as externals" [box=505,8107,104,30]: 3 criteria
-  - listitem [box=505,8153,270,230]:
-    - heading "A view of each declared architecture" [level=4] [box=505,8153,270,48]
-    - paragraph [box=505,8205,270,140]: "Each architecture you declare for asbuilt conform gets its own view: its groups as boxes in layer order, with each excepted edge, cycle, and violation drawn in its own style, and a docs page that names the rule behind each one."
-    - button "4 criteria for A view of each declared architecture" [box=505,8353,104,30]: 4 criteria
-  - listitem [box=505,8399,270,170]:
-    - heading "Links to a service's other docs" [level=4] [box=505,8399,270,48]
-    - paragraph [box=505,8451,270,80]: "An element's page links to the schema and API docs its service publishes, declared per element in `asbuilt.toml`."
-    - button "3 criteria for Links to a service's other docs" [box=505,8539,104,30]: 3 criteria
+    - 'heading "A second language: Python" [level=4] [box=173,7579,187,48]'
+    - text: Planned
+    - paragraph [box=173,7631,270,100]: "A Python front-end, dogfooded on a FastAPI code base: packages to containers, modules to components, imports to relations, and the docs pages in Python's own words."
+    - 'button "2 criteria for A second language: Python" [box=173,7739,104,30]': 2 criteria
+  - listitem [box=173,7785,270,170]:
+    - heading "Installing without cargo" [level=4] [box=173,7785,187,48]
+    - text: Planned
+    - paragraph [box=173,7837,270,80]: An install script that checks the release's attestation, and a Homebrew tap, for teams without a Rust toolchain.
+    - button "2 criteria for Installing without cargo" [box=173,7925,104,30]: 2 criteria
+- heading "Next · 0.7.0" [level=3] [box=505,7481,270,28]
+- paragraph [box=505,7513,270,16]: Architecture insight
+- list [box=505,7545,270,680]:
+  - listitem [box=505,7545,270,106]:
+    - heading "Coupling metrics" [level=4] [box=505,7545,153,24]
+    - paragraph [box=505,7573,270,40]: Coupling metrics per crate and module on their pages.
+    - button "2 criteria for Coupling metrics" [box=505,7621,104,30]: 2 criteria
+  - listitem [box=505,7667,270,126]:
+    - heading "Dependencies as externals" [level=4] [box=505,7667,243,24]
+    - paragraph [box=505,7695,270,60]: Opt-in externals from Cargo.toml, and crate-to-crate summaries on each container page.
+    - button "3 criteria for Dependencies as externals" [box=505,7763,104,30]: 3 criteria
+  - listitem [box=505,7809,270,230]:
+    - heading "A view of each declared architecture" [level=4] [box=505,7809,270,48]
+    - paragraph [box=505,7861,270,140]: "Each architecture you declare for asbuilt conform gets its own view: its groups as boxes in layer order, with each excepted edge, cycle, and violation drawn in its own style, and a docs page that names the rule behind each one."
+    - button "4 criteria for A view of each declared architecture" [box=505,8009,104,30]: 4 criteria
+  - listitem [box=505,8055,270,170]:
+    - heading "Links to a service's other docs" [level=4] [box=505,8055,270,48]
+    - paragraph [box=505,8107,270,80]: "An element's page links to the schema and API docs its service publishes, declared per element in `asbuilt.toml`."
+    - button "3 criteria for Links to a service's other docs" [box=505,8195,104,30]: 3 criteria
 - heading "Later" [level=3] [box=837,7481,270,28]
 - paragraph [box=837,7513,270,16]: Under consideration, not yet planned
-- list [box=837,7545,270,648]:
+- list [box=837,7545,270,752]:
   - listitem [box=837,7545,270,148]:
     - heading "Named architecture patterns" [level=4] [box=837,7545,262,24]
     - paragraph [box=837,7573,270,120]: "Hexagonal, layered, and modular-monolith presets that expand to rules asbuilt conform already checks, and the rules layers cannot say: groups that must stay independent, and an edge that is forbidden."
@@ -302,30 +271,33 @@
     - heading "LikeC4's interactive viewer" [level=4] [box=837,7793,243,24]
     - paragraph [box=837,7821,270,60]: "An option to embed LikeC4's own web component: element details, a relationship browser, search."
   - listitem [box=837,7897,270,88]:
-    - heading "A deployment front-end" [level=4] [box=837,7897,216,24]
-    - paragraph [box=837,7925,270,60]: Infrastructure as the model's deployment section, which is empty today.
+    - heading "A TypeScript front-end" [level=4] [box=837,7897,204,24]
+    - paragraph [box=837,7925,270,60]: Packages and modules from TypeScript code bases, alongside Rust and Python in the same model.
   - listitem [box=837,8001,270,88]:
-    - heading "Relation styles in [theme]" [level=4] [box=837,8001,234,24]
-    - paragraph [box=837,8029,270,60]: Choose each relation kind's line and arrowhead, as [theme] chooses each element kind's color.
+    - heading "A deployment front-end" [level=4] [box=837,8001,216,24]
+    - paragraph [box=837,8029,270,60]: Infrastructure, starting with Docker Compose, as the model's deployment section, which is empty today.
   - listitem [box=837,8105,270,88]:
-    - heading "A legend in rendered SVGs" [level=4] [box=837,8105,242,24]
-    - paragraph [box=837,8133,270,60]: The legend inside the SVG files asbuilt render writes, for diagrams embedded outside the docs.
-- contentinfo [box=0,9036,1280,193]:
-  - navigation [box=128,9077,1024,20]:
-    - link "GitHub" [box=128,9077,49,20]:
+    - heading "Relation styles in [theme]" [level=4] [box=837,8105,234,24]
+    - paragraph [box=837,8133,270,60]: Choose each relation kind's line and arrowhead, as [theme] chooses each element kind's color.
+  - listitem [box=837,8209,270,88]:
+    - heading "A legend in rendered SVGs" [level=4] [box=837,8209,242,24]
+    - paragraph [box=837,8237,270,60]: The legend inside the SVG files asbuilt render writes, for diagrams embedded outside the docs.
+- contentinfo [box=0,8398,1280,193]:
+  - navigation [box=128,8439,1024,20]:
+    - link "GitHub" [box=128,8439,49,20]:
       - /url: https://github.com/padamson/asbuilt
-    - link "Architecture" [box=197,9077,86,20]:
+    - link "Architecture" [box=197,8439,86,20]:
       - /url: architecture/
-    - link "Roadmap" [box=302,9077,66,20]:
+    - link "Roadmap" [box=302,8439,66,20]:
       - /url: "#roadmap"
-    - link "LikeC4" [box=388,9077,47,20]:
+    - link "LikeC4" [box=388,8439,47,20]:
       - /url: https://likec4.dev
-  - paragraph [box=128,9113,768,40]:
+  - paragraph [box=128,8475,768,40]:
     - text: Everything downstream of the model is
-    - link "LikeC4" [box=409,9115,47,16]:
+    - link "LikeC4" [box=409,8477,47,16]:
       - /url: https://likec4.dev
     - text: "'s: validation, export, and layout. This page is tested with"
-    - link "playwright-rs" [box=128,9135,92,16]:
+    - link "playwright-rs" [box=128,8497,92,16]:
       - /url: https://playwright-rust.dev
     - text: .
-  - paragraph [box=128,9169,1024,20]: Licensed under MIT or Apache-2.0. Built with Leptos and Trunk.
+  - paragraph [box=128,8531,1024,20]: Licensed under MIT or Apache-2.0. Built with Leptos and Trunk.
