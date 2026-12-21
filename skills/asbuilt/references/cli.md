@@ -477,7 +477,7 @@ directory above the tree from every page.
 # .pre-commit-config.yaml (pre-commit or prek)
 repos:
   - repo: https://github.com/padamson/asbuilt
-    rev: v0.4.0
+    rev: v0.5.0
     hooks:
       - id: asbuilt-check
       - id: asbuilt-conform     # 0.5.0 and later, with a [conform] table in asbuilt.toml
@@ -504,7 +504,7 @@ model directory, since it reads only the code and the config.
 In CI, the action installs the pinned release and runs `asbuilt check`:
 
 ```yaml
-- uses: padamson/asbuilt@v0.4.0
+- uses: padamson/asbuilt@v0.5.0
   # with:
   #   version: "X.Y.Z"            # instead of the pin in asbuilt.toml
   #   working-directory: path     # where asbuilt.toml is and the command runs
@@ -559,7 +559,7 @@ diff:
       with:
         fetch-depth: 0
         persist-credentials: false
-    - uses: padamson/asbuilt@v0.4.0
+    - uses: padamson/asbuilt@v0.5.0
       with:
         command: diff origin/${{ github.base_ref }}...${{ github.event.pull_request.head.sha }} --format markdown
         comment: true

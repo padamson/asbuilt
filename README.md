@@ -47,21 +47,20 @@ rendered. The site is built, driven with playwright-rs, and deployed by
 
 ## Status
 
-0.4.0. The model, the Rust front-end, `survey`, `check`, the LikeC4
-wrappers, and `docs` are in use on this repo and on
-[playwright-rust](https://github.com/padamson/playwright-rust). 0.4.0
-pins LikeC4 1.60.0, whose grammar reserves `sizing`, so a module by
-that name is emitted as `sizing_` (re-run `asbuilt survey` after
-upgrading if you have one). The action installs Graphviz's own 15.1.1
-package on Ubuntu 26.04 as well as 24.04 (amd64); 0.3.1 added it for
-24.04, whose apt ships Graphviz 2.43, which fails to lay out some views.
-0.3.0 added a release pin in `asbuilt.toml`, a GitHub Action that
-installs the pinned release and checks, a `check` that names what
-changed (and speaks JSON), and relation kinds you can tell apart, with
-a legend in every diagram. Before 1.0 a minor version may change the
-model's shape or the CLI, and `CHANGELOG.md` names every such change;
-0.3.0 changed every model's `specification` block, so re-run `asbuilt
-survey` after upgrading from 0.2.
+0.5.0. The model, the Rust front-end, `survey`, `check`, `conform`,
+`diff`, the LikeC4 wrappers, and `docs` are in use on this repo and on
+[playwright-rust](https://github.com/padamson/playwright-rust). 0.5.0
+adds `asbuilt conform` (layered architecture rules over source relations
+and declared `Cargo.toml` dependencies, external-crate allowlists, and
+sibling-module cycle reporting), `asbuilt diff` (with a pull-request
+comment from the GitHub Action), curated views drawn as diffs from an
+earlier revision (`[[docs.diff]]` and `docs --diff-from`), and layout
+through LikeC4's WebAssembly Graphviz so no system `dot` is needed. It
+pins LikeC4 1.62.0, whose grammar reserves `descriptionFile` (emitted as
+`descriptionFile_`), and resolves crate dependencies, namespaces, and
+glob visibility more strictly, so re-run `asbuilt survey` after
+upgrading. Before 1.0 a minor version may change the model's shape or
+the CLI, and `CHANGELOG.md` names every such change.
 
 ## Installation
 
@@ -130,7 +129,7 @@ values are not resolved.
 Optional `asbuilt.toml` at the root:
 
 ```toml
-asbuilt = "0.4.0"                                   # the release the model is surveyed by
+asbuilt = "0.5.0"                                   # the release the model is surveyed by
 
 [output]
 path = "docs/architecture/model.c4"
@@ -276,7 +275,7 @@ committed model.
 # .pre-commit-config.yaml (pre-commit or prek)
 repos:
   - repo: https://github.com/padamson/asbuilt
-    rev: v0.4.0
+    rev: v0.5.0
     hooks:
       - id: asbuilt-check
       - id: asbuilt-conform     # 0.5.0 and later, with a [conform] table in asbuilt.toml
@@ -293,7 +292,7 @@ runs on the same files less `docs/architecture/`.
 In CI, one step:
 
 ```yaml
-- uses: padamson/asbuilt@v0.4.0
+- uses: padamson/asbuilt@v0.5.0
 ```
 
 The action reads the release from the pin in `asbuilt.toml` (or its
@@ -329,7 +328,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: padamson/asbuilt@v0.4.0
+      - uses: padamson/asbuilt@v0.5.0
         with:
           command: diff origin/${{ github.base_ref }}...${{ github.event.pull_request.head.sha }} --format markdown
           comment: true

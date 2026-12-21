@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-21
+
 ### Added
 - `asbuilt conform` checks the code against architectures declared under `[conform]` in `asbuilt.toml`: groups of crates or modules in layers, top first, where a group may use only lower layers and groups sharing a layer may not use each other. It surveys in memory and exits 1 on a relation that breaks a layer (naming the edge, both groups, the relation's kind, and its items), on a member of the scope in no group, on a group entry naming no element, and on an exception that excuses nothing; 2 on a config it cannot check. `[[conform.allow]]` records an exception with a required reason, matched by prefix, and every run lists the edges each one excused. With violations, the text output lists a paste-ready `[[conform.allow]]` entry for each, after the reports. `--format json` writes one object, documented in the skill's `cli.md`. `check` is unchanged, and the emitted model does not depend on `[conform]`
 - `asbuilt conform` reads what each `Cargo.toml` declares where an architecture's members are crates: a `[dependencies]` or `[build-dependencies]` entry on another surveyed crate (on any platform) is an edge, so one that breaks a layer fails before any code uses it, and a relation between the same two crates carries a `[dependencies]` entry as a second piece of evidence (a build dependency, which no surveyed code uses, is always a violation of its own). `[conform.architecture.externals]` holds a group of crates to a list of external crates, failing on one off the list and on a listed one no member declares (`-` and `_` match each other); `[dev-dependencies]` never count. The model keeps each package's declared dependencies (`Model::dependencies`, a new field: a `Model` built as a full struct literal adds it), which the emitted `.c4` does not show
@@ -129,7 +131,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - Gates for the excluded site crates: a pre-commit lockfile check and per-manifest fmt/clippy/host tests, `cargo deny` over every manifest (hook, security job, advisory monitor), an `Excluded crates compile` CI job, Dependabot `directories:` for all three lockfiles; the site tree's four unmaintained-crate advisories accepted in `deny.toml` with reasons
 - `.github/workflows/pages.yml`: the versioned Pages deploy to https://padamson.github.io/asbuilt/ (`/asbuilt/dev/` from main, `/asbuilt/vX.Y.Z/` on dispatch), gated on the playwright-rs suite; every snapshot carries `asbuilt docs` over this repo's model at `architecture/`, and `site_architecture_section_lists_every_crate_and_embeds_a_view` gates that tree (`docs/versioned-site.md`)
 
-[Unreleased]: https://github.com/padamson/asbuilt/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/padamson/asbuilt/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/padamson/asbuilt/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/padamson/asbuilt/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/padamson/asbuilt/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/padamson/asbuilt/compare/v0.2.0...v0.3.0
