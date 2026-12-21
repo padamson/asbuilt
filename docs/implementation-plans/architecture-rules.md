@@ -44,7 +44,7 @@ the meantime, and nothing in this plan waits on that.
 
 Documentation to update as the slices land:
 - [README](../../README.md): a `conform` section beside `check`.
-- [CLAUDE](../../CLAUDE.md): the `asbuilt-core` and CLI crate lines.
+- [AGENTS](../../AGENTS.md): the `asbuilt-core` and CLI crate lines.
 - [The skill's config reference](../../skills/asbuilt/references/config.md)
   and [CLI reference](../../skills/asbuilt/references/cli.md), with a
   `metadata.version` bump in `skills/asbuilt/SKILL.md` each time.

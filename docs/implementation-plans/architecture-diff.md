@@ -242,7 +242,7 @@ the text rendering.
 
 Docs: `CHANGELOG.md` (Added), the README's command list,
 `skills/asbuilt/references/cli.md` with a `metadata.version` bump, the
-`CLAUDE.md` CLI crate line (the CLI now runs `git`), and `model.c4` for
+`AGENTS.md` CLI crate line (the CLI now runs `git`), and `model.c4` for
 the new modules and the `git` external.
 
 ### Slice 2: `--format json`

@@ -6,7 +6,7 @@ name: Pages
 #   - workflow_dispatch+input -> builds /asbuilt/v<version>/ from CURRENT
 #                                source (a release runs `gh workflow run
 #                                pages.yml -f version=X.Y.Z --ref vX.Y.Z`;
-#                                see CLAUDE.md "Release process")
+#                                see AGENTS.md "Release process")
 #   - pull request            -> builds and gates only, no deploy
 # Each run regenerates /asbuilt/versions.json (the switcher's manifest)
 # and the root redirect to the latest release. Every snapshot carries this

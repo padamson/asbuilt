@@ -368,7 +368,7 @@ the skill into your repo and records its source in `skills-lock.json`.
 
 ## Development
 
-See [CLAUDE.md](CLAUDE.md) for development commands.
+See [AGENTS.md](AGENTS.md) for development commands.
 
 ### Prerequisites
 

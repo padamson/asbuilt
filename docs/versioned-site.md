@@ -99,7 +99,7 @@ gh workflow run pages.yml -f version=X.Y.Z --ref vX.Y.Z
 
 This builds `/asbuilt/vX.Y.Z/`, makes it the new `latest` (root redirect
 and manifest), and leaves older snapshots untouched. It is step 7 of the
-release process in `CLAUDE.md`.
+release process in `AGENTS.md`.
 
 ## Running the gates locally
 
