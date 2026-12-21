@@ -1,0 +1,164 @@
+{
+  "milestone": "0.6.0",
+  "next_milestone": "0.7.0",
+  "themes": {
+    "0.6.0": "Reach beyond Rust users",
+    "0.7.0": "Architecture insight"
+  },
+  "items": [
+    {
+      "id": "roadmap-now-python",
+      "title": "A second language: Python",
+      "blurb": "A Python front-end, dogfooded on a FastAPI code base: packages to containers, modules to components, imports to relations, and the docs pages in Python's own words.",
+      "horizon": "now",
+      "acceptance": [
+        {
+          "criterion": "A Python project surveys to a model: packages to containers, modules to components, and imports to relations",
+          "test": "crates/asbuilt-python/tests/fixtures.rs::a_package_s_imports_become_relations_between_its_modules"
+        },
+        {
+          "criterion": "The docs pages call a Python model's elements packages and modules",
+          "test": "crates/asbuilt-python/src/lib.rs::the_nouns_are_python_s"
+        }
+      ]
+    },
+    {
+      "id": "roadmap-now-install",
+      "title": "Installing without cargo",
+      "blurb": "An install script that checks the release's attestation, and a Homebrew tap, for teams without a Rust toolchain.",
+      "horizon": "now",
+      "acceptance": [
+        {
+          "criterion": "The install script refuses an archive whose attestation does not verify, and installs nothing",
+          "test": "crates/asbuilt/tests/install.rs::the_install_script_refuses_an_unattested_archive"
+        },
+        {
+          "criterion": "The Homebrew formula installs the release archive for each macOS and Linux target",
+          "test": "crates/asbuilt/tests/install.rs::the_formula_names_each_release_archive"
+        }
+      ]
+    },
+    {
+      "id": "roadmap-next-metrics",
+      "title": "Coupling metrics",
+      "blurb": "Coupling metrics per crate and module on their pages.",
+      "horizon": "next",
+      "acceptance": [
+        {
+          "criterion": "Each crate's and module's page shows its afferent and efferent coupling and its instability",
+          "test": "crates/asbuilt-core/src/docs.rs::a_module_page_shows_its_coupling"
+        },
+        {
+          "criterion": "Coupling is counted from the model's relations between elements, not from item references",
+          "test": "crates/asbuilt-core/src/metrics.rs::coupling_counts_related_elements_not_items"
+        }
+      ]
+    },
+    {
+      "id": "roadmap-next-deps",
+      "title": "Dependencies as externals",
+      "blurb": "Opt-in externals from Cargo.toml, and crate-to-crate summaries on each container page.",
+      "horizon": "next",
+      "acceptance": [
+        {
+          "criterion": "With the opt-in, each dependency in Cargo.toml is an external, with a relation from the crate that declares it",
+          "test": "crates/asbuilt-rust/tests/fixtures.rs::declared_dependencies_become_externals"
+        },
+        {
+          "criterion": "Without the opt-in, the model is unchanged",
+          "test": "crates/asbuilt-rust/tests/fixtures.rs::dependencies_are_not_externals_unless_asked"
+        },
+        {
+          "criterion": "Each container page summarizes its crate-to-crate relations",
+          "test": "crates/asbuilt-core/src/docs.rs::a_container_page_summarizes_its_crate_dependencies"
+        }
+      ]
+    },
+    {
+      "id": "roadmap-next-architecture-view",
+      "title": "A view of each declared architecture",
+      "blurb": "Each architecture you declare for asbuilt conform gets its own view: its groups as boxes in layer order, with each excepted edge, cycle, and violation drawn in its own style, and a docs page that names the rule behind each one.",
+      "horizon": "next",
+      "acceptance": [
+        {
+          "criterion": "survey emits a view for each declared architecture, with one group box per group holding its members",
+          "test": "crates/asbuilt-core/src/emit.rs::a_declared_architecture_gets_a_view_of_its_groups"
+        },
+        {
+          "criterion": "A relation that breaks a rule is drawn in the violation style, labelled with the items that make it",
+          "test": "crates/asbuilt-core/src/emit.rs::a_violating_relation_is_drawn_in_the_violation_style"
+        },
+        {
+          "criterion": "asbuilt docs writes a page per architecture that lists each violation, cycle, and exception with its rule and its reason",
+          "test": "crates/asbuilt-core/src/docs.rs::an_architecture_page_lists_what_departs_from_it"
+        },
+        {
+          "criterion": "A model with no declared architecture is emitted unchanged",
+          "test": "crates/asbuilt-core/src/emit.rs::a_model_without_an_architecture_emits_no_view_for_one"
+        }
+      ]
+    },
+    {
+      "id": "roadmap-next-docs-links",
+      "title": "Links to a service's other docs",
+      "blurb": "An element's page links to the schema and API docs its service publishes, declared per element in `asbuilt.toml`.",
+      "horizon": "next",
+      "acceptance": [
+        {
+          "criterion": "An element's page shows each link declared for it in `[[docs.links]]`, beside its source link",
+          "test": "crates/asbuilt-core/src/docs.rs::an_element_page_shows_its_declared_links"
+        },
+        {
+          "criterion": "A relative link resolves from each page the way `home_url` does",
+          "test": "crates/asbuilt-core/src/docs.rs::a_relative_declared_link_resolves_like_home_url"
+        },
+        {
+          "criterion": "`asbuilt docs` fails on a link whose element names nothing in the model, and names the id",
+          "test": "crates/asbuilt/tests/cli.rs::docs_fails_on_a_link_to_an_unknown_element"
+        }
+      ]
+    },
+    {
+      "id": "roadmap-later-patterns",
+      "title": "Named architecture patterns",
+      "blurb": "Hexagonal, layered, and modular-monolith presets that expand to rules asbuilt conform already checks, and the rules layers cannot say: groups that must stay independent, and an edge that is forbidden.",
+      "horizon": "later"
+    },
+    {
+      "id": "roadmap-later-cfg",
+      "title": "Features and cfg",
+      "blurb": "Know which modules and relations a feature or platform turns on.",
+      "horizon": "later"
+    },
+    {
+      "id": "roadmap-later-viewer",
+      "title": "LikeC4's interactive viewer",
+      "blurb": "An option to embed LikeC4's own web component: element details, a relationship browser, search.",
+      "horizon": "later"
+    },
+    {
+      "id": "roadmap-later-typescript",
+      "title": "A TypeScript front-end",
+      "blurb": "Packages and modules from TypeScript code bases, alongside Rust and Python in the same model.",
+      "horizon": "later"
+    },
+    {
+      "id": "roadmap-later-deployment",
+      "title": "A deployment front-end",
+      "blurb": "Infrastructure, starting with Docker Compose, as the model's deployment section, which is empty today.",
+      "horizon": "later"
+    },
+    {
+      "id": "roadmap-later-relation-styles",
+      "title": "Relation styles in [theme]",
+      "blurb": "Choose each relation kind's line and arrowhead, as [theme] chooses each element kind's color.",
+      "horizon": "later"
+    },
+    {
+      "id": "roadmap-later-svg-legend",
+      "title": "A legend in rendered SVGs",
+      "blurb": "The legend inside the SVG files asbuilt render writes, for diagrams embedded outside the docs.",
+      "horizon": "later"
+    }
+  ]
+}

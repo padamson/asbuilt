@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en" data-theme-default="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="asbuilt docs 0.5.0">
+<title>asbuilt · Architecture · asbuilt</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="../viewer.css">
+<script src="../theme.js"></script>
+<script src="../viewer.js" defer></script>
+<link rel="stylesheet" href="../../architecture.css">
+</head>
+<body>
+<header><div class="bar"><nav class="trail" aria-label="Breadcrumb"><a class="home" href="../../">asbuilt</a><span class="sep" aria-hidden="true">/</span><a class="site" href="../index.html"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.24 3.21L17.61 1.26L21.97 8.81L18.6 10.76zM3.06 11.38L15.28 4.33L18.15 9.3L5.93 16.36zM1 13.77L3.88 12.1L5.71 15.29L2.84 16.96zM20.65 13.45A10.32 10.32 0 0 1 17.16 18.37L15.06 15.65A6.88 6.88 0 0 0 17.39 12.37zM14.78 19.74A10.32 10.32 0 0 1 6.06 19.34L7.65 16.29A6.88 6.88 0 0 0 13.47 16.57zM17.95 12.13L23 14.59L21.8 17.07L16.75 14.6zM9.67 17.46L7.76 22.74L5.16 21.8L7.09 16.52zM10.36 10.49L11.79 12.97L12.78 12.4L11.35 9.91zM13.31 11.7L18.47 20.64L17.77 21.04L12.61 12.1zM11.62 12.68L16.78 21.61L16.08 22.01L10.92 13.08zM18.07 19.94L18.47 20.64L16.08 22.01L15.68 21.31z"/></svg>Architecture</a></nav><nav class="views" aria-label="Views"><a href="../views.html">Curated views</a></nav><label class="scheme" hidden>Theme <select id="scheme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div><nav class="containers" aria-label="Containers"><span aria-current="page">asbuilt</span><a href="../containers/asbuilt_core.html">asbuilt-core</a><a href="../containers/asbuilt_rust.html">asbuilt-rust</a><a href="../containers/asbuilt_site.html">asbuilt-site</a><a href="../containers/asbuilt_site_e2e.html">asbuilt-site-e2e</a></nav></header>
+<main>
+<h1>asbuilt</h1>
+<p class="meta">library and binary crate · <a href="https://github.com/padamson/asbuilt/blob/main/crates/asbuilt"><code>crates/asbuilt</code></a></p>
+<p>The <code>asbuilt</code> CLI crate: <code>main.rs</code> parses arguments, and this
+library runs the subcommands (<code>commands</code>), renders what <code>conform</code>
+found (<code>conform</code>) and what <code>diff</code> compared (<code>diff</code>), and makes every
+call to Git (<code>git</code>) and to the pinned LikeC4 (<code>likec4</code>).</p>
+<figure class="view" data-viewer><div class="viewer-bar" hidden><span class="viewer-scale"></span><button type="button" data-viewer-zoom="out" aria-label="Zoom out" title="Zoom out (−)">−</button><button type="button" data-viewer-zoom="in" aria-label="Zoom in" title="Zoom in (+)">+</button><button type="button" data-viewer-mode="fit" aria-pressed="false">Fit</button><button type="button" data-viewer-mode="one" aria-pressed="false">1:1</button><button type="button" data-viewer-wide aria-pressed="false">Wide</button><button type="button" data-viewer-legend aria-pressed="true">Legend</button><button type="button" data-viewer-full>Fullscreen</button><span class="viewer-hint"></span></div><script type="application/json" class="viewer-edges">{"asbuilt.asbuilt->asbuilt.commands":[{"source":"asbuilt.asbuilt","source_href":"../containers/asbuilt.html#asbuilt.asbuilt","target":"asbuilt.commands","target_href":"../containers/asbuilt.html#asbuilt.commands","kind":"constructs","items":["DocsArgs","EXIT_ERROR","Format","check","commands","conform","diff","docs","export_json","render","survey","validate"],"technology":null}],"asbuilt.asbuilt->asbuilt.diff":[{"source":"asbuilt.asbuilt","source_href":"../containers/asbuilt.html#asbuilt.asbuilt","target":"asbuilt.diff","target_href":"../containers/asbuilt.html#asbuilt.diff","kind":"names","items":["Format"],"technology":null}],"asbuilt.asbuilt->asbuilt_core":[{"source":"asbuilt.asbuilt","source_href":"../containers/asbuilt.html#asbuilt.asbuilt","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["ColorScheme"],"technology":null}],"asbuilt.tests->asbuilt.commands":[{"source":"asbuilt.tests","source_href":"../containers/asbuilt.html#asbuilt.tests","target":"asbuilt.commands","target_href":"../containers/asbuilt.html#asbuilt.commands","kind":"calls","items":["CliError","Format","commands","conform"],"technology":null}],"asbuilt.tests->asbuilt.conform":[{"source":"asbuilt.tests","source_href":"../containers/asbuilt.html#asbuilt.tests","target":"asbuilt.conform","target_href":"../containers/asbuilt.html#asbuilt.conform","kind":"uses","items":["CYCLE_PASTE_HEADER","PASTE_HEADER"],"technology":null}],"asbuilt.tests->asbuilt.likec4":[{"source":"asbuilt.tests","source_href":"../containers/asbuilt.html#asbuilt.tests","target":"asbuilt.likec4","target_href":"../containers/asbuilt.html#asbuilt.likec4","kind":"constructs","items":["DRAWN_FILE","LAYOUT_MODULE","LAYOUT_MODULE_FILE","LikeC4Error","Package","RENDER_SCRATCH","export_json","fingerprint","layout_args","likec4","npx_program","read_drawn","render","run_program","validate"],"technology":null}],"asbuilt.tests->asbuilt_core":[{"source":"asbuilt.tests","source_href":"../containers/asbuilt.html#asbuilt.tests","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"calls","items":["Config"],"technology":null},{"source":"asbuilt.tests","source_href":"../containers/asbuilt.html#asbuilt.tests","target":"asbuilt_core.emit","target_href":"../containers/asbuilt_core.html#asbuilt_core.emit","kind":"calls","items":["EmitOptions","emit"],"technology":null},{"source":"asbuilt.tests","source_href":"../containers/asbuilt.html#asbuilt.tests","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"constructs","items":["Element","ElementKind","Id","Model","Relation","RelationKind"],"technology":null}],"asbuilt.commands->asbuilt.conform":[{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt.conform","target_href":"../containers/asbuilt.html#asbuilt.conform","kind":"calls","items":["json","text"],"technology":null}],"asbuilt.commands->asbuilt.diff":[{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt.diff","target_href":"../containers/asbuilt.html#asbuilt.diff","kind":"calls","items":["Format","compare_models","diff","json","markdown","parse_range","read_back","text"],"technology":null}],"asbuilt.commands->asbuilt.git":[{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt.git","target_href":"../containers/asbuilt.html#asbuilt.git","kind":"calls","items":["GitError","commit","git","merge_base","prefix","show"],"technology":null}],"asbuilt.commands->asbuilt.likec4":[{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt.likec4","target_href":"../containers/asbuilt.html#asbuilt.likec4","kind":"constructs","items":["Drawn","LikeC4Error","Package","export_json","fingerprint","likec4","read_drawn","render","validate"],"technology":null}],"asbuilt.commands->asbuilt.changes":[{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt.changes","target_href":"../containers/asbuilt.html#asbuilt.changes","kind":"calls","items":["changes","count","lines","report_fields"],"technology":null}],"asbuilt.commands->asbuilt_core":[{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.check","target_href":"../containers/asbuilt_core.html#asbuilt_core.check","kind":"calls","items":["Change","Outcome","compare","summarize"],"technology":null},{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.combine","target_href":"../containers/asbuilt_core.html#asbuilt_core.combine","kind":"calls","items":["Combined","combine"],"technology":null},{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"constructs","items":["ColorScheme","Config","Cycles","DocsDiff","FILE_NAME"],"technology":null},{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.conform","target_href":"../containers/asbuilt_core.html#asbuilt_core.conform","kind":"calls","items":["conform"],"technology":null},{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.docs","target_href":"../containers/asbuilt_core.html#asbuilt_core.docs","kind":"constructs","items":["DiffView","DocsOptions","GENERATOR_META_PREFIX","curated_views","generate"],"technology":null},{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.emit","target_href":"../containers/asbuilt_core.html#asbuilt_core.emit","kind":"constructs","items":["EmitOptions","emit"],"technology":null},{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.error","target_href":"../containers/asbuilt_core.html#asbuilt_core.error","kind":"names","items":["Error"],"technology":null},{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.frontend","target_href":"../containers/asbuilt_core.html#asbuilt_core.frontend","kind":"calls","items":["Frontend","survey"],"technology":null},{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"names","items":["Model","SURVEY_KINDS"],"technology":null},{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.read","target_href":"../containers/asbuilt_core.html#asbuilt_core.read","kind":"calls","items":["read"],"technology":null},{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_core.svg","target_href":"../containers/asbuilt_core.html#asbuilt_core.svg","kind":"constructs","items":["ViewSource"],"technology":null}],"asbuilt.commands->asbuilt_rust":[{"source":"asbuilt.commands","source_href":"../containers/asbuilt.html#asbuilt.commands","target":"asbuilt_rust","target_href":"../containers/asbuilt_rust.html","kind":"names","items":["RustFrontend"],"technology":null}],"asbuilt.conform->asbuilt_core":[{"source":"asbuilt.conform","source_href":"../containers/asbuilt.html#asbuilt.conform","target":"asbuilt_core.conform","target_href":"../containers/asbuilt_core.html#asbuilt_core.conform","kind":"names","items":["ArchitectureReport","Breach","Cycle","CycleReport","Evidence","Exception","ExternalViolation","MappingProblem","Report","Rule","Severity","Violation"],"technology":null},{"source":"asbuilt.conform","source_href":"../containers/asbuilt.html#asbuilt.conform","target":"asbuilt_core.model","target_href":"../containers/asbuilt_core.html#asbuilt_core.model","kind":"calls","items":["DependencyTable","Relation","RelationKind","sanitize_id"],"technology":null}],"asbuilt.diff->asbuilt.changes":[{"source":"asbuilt.diff","source_href":"../containers/asbuilt.html#asbuilt.diff","target":"asbuilt.changes","target_href":"../containers/asbuilt.html#asbuilt.changes","kind":"calls","items":["changes","count","lines","report_fields"],"technology":null}],"asbuilt.diff->asbuilt_core":[{"source":"asbuilt.diff","source_href":"../containers/asbuilt.html#asbuilt.diff","target":"asbuilt_core.check","target_href":"../containers/asbuilt_core.html#asbuilt_core.check","kind":"calls","items":["Change","Outcome","changes","check","compare","line","one_line"],"technology":null},{"source":"asbuilt.diff","source_href":"../containers/asbuilt.html#asbuilt.diff","target":"asbuilt_core.read","target_href":"../containers/asbuilt_core.html#asbuilt_core.read","kind":"constructs","items":["Written","read"],"technology":null}],"asbuilt.git->git":[{"source":"asbuilt.git","source_href":"../containers/asbuilt.html#asbuilt.git","target":"git","target_href":"../index.html#git","kind":"uses","items":["runs"],"technology":null}],"asbuilt.likec4->asbuilt_core":[{"source":"asbuilt.likec4","source_href":"../containers/asbuilt.html#asbuilt.likec4","target":"asbuilt_core.config","target_href":"../containers/asbuilt_core.html#asbuilt_core.config","kind":"names","items":["LikeC4Config"],"technology":null},{"source":"asbuilt.likec4","source_href":"../containers/asbuilt.html#asbuilt.likec4","target":"asbuilt_core.svg","target_href":"../containers/asbuilt_core.html#asbuilt_core.svg","kind":"names","items":["DrawnRelations","Ends"],"technology":null}],"asbuilt.likec4->graphviz":[{"source":"asbuilt.likec4","source_href":"../containers/asbuilt.html#asbuilt.likec4","target":"graphviz","target_href":"../index.html#graphviz","kind":"uses","items":["lays out with"],"technology":null}],"asbuilt.likec4->likec4":[{"source":"asbuilt.likec4","source_href":"../containers/asbuilt.html#asbuilt.likec4","target":"likec4","target_href":"../index.html#likec4","kind":"uses","items":["runs"],"technology":null}],"asbuilt.changes->asbuilt_core":[{"source":"asbuilt.changes","source_href":"../containers/asbuilt.html#asbuilt.changes","target":"asbuilt_core.check","target_href":"../containers/asbuilt_core.html#asbuilt_core.check","kind":"calls","items":["Change","line"],"technology":null}]}</script><div class="viewer-frame" role="group" aria-label="asbuilt: diagram"><svg viewBox="0.00 0.00 4644.00 1664.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="c4" data-view="view_asbuilt" role="img" aria-label="asbuilt">
+<g id="view_asbuilt-graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.05 1649.25)">
+<g id="view_asbuilt-clust1" class="cluster c4-k-container">
+
+<polygon fill="#722f24" stroke="#57130f" points="8,-285 8,-1626.2 2150,-1626.2 2150,-285 8,-285"/>
+<text xml:space="preserve" text-anchor="start" x="16" y="-1613.3" font-family="Arial" font-weight="bold" font-size="11.00" fill="#ffffe5" fill-opacity="0.701961">ASBUILT</text>
+</g>
+
+<a href="../containers/asbuilt.html#asbuilt.asbuilt"><g id="view_asbuilt-node1" class="node c4-k-bin">
+<title>asbuilt.asbuilt
+
+The `asbuilt` command line: `survey` writes the model, `check` fails
+when the committed one is stale, `conform` fails when the code breaks
+the architecture declared in `asbuilt.toml`, `diff` names what changed
+in the committed model between two revisions, `docs` writes the
+documentation tree, and `validate`, `export json` and `render` hand the
+model to the pinned LikeC4.</title>
+<polygon fill="#f0a884" stroke="#c68260" stroke-width="0" points="1182.02,-1565 861.98,-1565 861.98,-1385 1182.02,-1385 1182.02,-1565"/>
+<text xml:space="preserve" text-anchor="start" x="993.09" y="-1514" font-family="Arial" font-size="20.00" fill="#280000">asbuilt</text>
+<text xml:space="preserve" text-anchor="start" x="900.29" y="-1491" font-family="Arial" font-size="15.00" fill="#310000" class="c4-muted">The `asbuilt` command line: `survey`</text>
+<text xml:space="preserve" text-anchor="start" x="923.22" y="-1473" font-family="Arial" font-size="15.00" fill="#310000" class="c4-muted">writes the model, `check` fails</text>
+<text xml:space="preserve" text-anchor="start" x="912.78" y="-1455" font-family="Arial" font-size="15.00" fill="#310000" class="c4-muted">when the committed one is stale,</text>
+<text xml:space="preserve" text-anchor="start" x="899.03" y="-1437" font-family="Arial" font-size="15.00" fill="#310000" class="c4-muted">`conform` fails when the code breaks</text>
+<text xml:space="preserve" text-anchor="start" x="925.28" y="-1419" font-family="Arial" font-size="15.00" fill="#310000" class="c4-muted">the architecture declared in…</text>
+</g></a>
+
+<a href="../containers/asbuilt.html#asbuilt.tests"><g id="view_asbuilt-node2" class="node c4-k-tests">
+<title>asbuilt.tests</title>
+<polygon fill="#d9d4cf" stroke="#b1aca8" stroke-width="0" points="1661.02,-1565 1340.98,-1565 1340.98,-1385 1661.02,-1385 1661.02,-1565"/>
+<text xml:space="preserve" text-anchor="start" x="1479.88" y="-1467" font-family="Arial" font-size="20.00" fill="#3c3834">tests</text>
+</g></a>
+
+<a href="../containers/asbuilt.html#asbuilt.commands"><g id="view_asbuilt-node3" class="node c4-k-component">
+<title>asbuilt.commands
+
+The subcommands, as functions that return an exit code, so the binary
+is a thin `main` and the tests can drive each path. `survey`, `check`,
+`conform`, and `diff` need no Node (`diff` runs `git`, as `docs` does
+for a `[[docs.diff]]`); `validate`,
+`export json` and `render` shell out to the pinned LikeC4 (and `render`
+to its WebAssembly Graphviz).</title>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="1273.02,-1189 952.98,-1189 952.98,-1009 1273.02,-1009 1273.02,-1189"/>
+<text xml:space="preserve" text-anchor="start" x="1064.09" y="-1138" font-family="Arial" font-size="20.00" fill="#5b5b5b">commands</text>
+<text xml:space="preserve" text-anchor="start" x="990.44" y="-1115" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The subcommands, as functions that</text>
+<text xml:space="preserve" text-anchor="start" x="1003.77" y="-1097" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">return an exit code, so the binary</text>
+<text xml:space="preserve" text-anchor="start" x="986.27" y="-1079" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">is a thin `main` and the tests can drive</text>
+<text xml:space="preserve" text-anchor="start" x="1017.96" y="-1061" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">each path. `survey`, `check`,</text>
+<text xml:space="preserve" text-anchor="start" x="991.69" y="-1043" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">`conform`, and `diff` need no Node…</text>
+</g></a>
+
+<a href="../containers/asbuilt.html#asbuilt.conform"><g id="view_asbuilt-node4" class="node c4-k-component">
+<title>asbuilt.conform
+
+What `asbuilt conform` prints: a [`Report`] as text for a person (the
+violations and exceptions on stdout, the verdict on stderr) or as one
+JSON object for a program. Element kinds take the surveyed language&#39;s
+noun, as `check` gives them, and ids are spelled as the `.c4` file
+writes them, which is also a spelling `asbuilt.toml` resolves.</title>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="1680.02,-830 1359.98,-830 1359.98,-650 1680.02,-650 1680.02,-830"/>
+<text xml:space="preserve" text-anchor="start" x="1483.88" y="-779" font-family="Arial" font-size="20.00" fill="#5b5b5b">conform</text>
+<text xml:space="preserve" text-anchor="start" x="1415.8" y="-756" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">What `asbuilt conform` prints: a</text>
+<text xml:space="preserve" text-anchor="start" x="1407.03" y="-738" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">[`Report`] as text for a person (the</text>
+<text xml:space="preserve" text-anchor="start" x="1388.66" y="-720" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">violations and exceptions on stdout, the</text>
+<text xml:space="preserve" text-anchor="start" x="1430.38" y="-702" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">verdict on stderr) or as one</text>
+<text xml:space="preserve" text-anchor="start" x="1392.87" y="-684" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">JSON object for a program. Element…</text>
+</g></a>
+
+<a href="../containers/asbuilt.html#asbuilt.diff"><g id="view_asbuilt-node5" class="node c4-k-component">
+<title>asbuilt.diff
+
+`asbuilt diff`&#39;s decisions, pure over owned values: the range it
+compares, what changed between the model at each end, and the text,
+JSON, and pull request comment that name it.</title>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="368.02,-830 47.98,-830 47.98,-650 368.02,-650 368.02,-830"/>
+<text xml:space="preserve" text-anchor="start" x="194.66" y="-779" font-family="Arial" font-size="20.00" fill="#5b5b5b">diff</text>
+<text xml:space="preserve" text-anchor="start" x="94.85" y="-756" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">`asbuilt diff`&#39;s decisions, pure over</text>
+<text xml:space="preserve" text-anchor="start" x="120.44" y="-738" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">owned values: the range it</text>
+<text xml:space="preserve" text-anchor="start" x="81.25" y="-720" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">compares, what changed between the</text>
+<text xml:space="preserve" text-anchor="start" x="100.84" y="-702" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">model at each end, and the text,</text>
+<text xml:space="preserve" text-anchor="start" x="76.69" y="-684" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">JSON, and pull request comment that…</text>
+</g></a>
+
+<a href="../containers/asbuilt.html#asbuilt.git"><g id="view_asbuilt-node6" class="node c4-k-component">
+<title>asbuilt.git
+
+Every call `diff` and `docs` make to Git, each a `git` process run in
+the repository root: a revision resolved to its commit, the merge base
+of two commits, a file as a commit has it, and where the root sits in
+its repository.</title>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="1250.02,-830 929.98,-830 929.98,-650 1250.02,-650 1250.02,-830"/>
+<text xml:space="preserve" text-anchor="start" x="1079.44" y="-779" font-family="Arial" font-size="20.00" fill="#5b5b5b">git</text>
+<text xml:space="preserve" text-anchor="start" x="960.38" y="-756" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">Every call `diff` and `docs` make to Git,</text>
+<text xml:space="preserve" text-anchor="start" x="1003.29" y="-738" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">each a `git` process run in</text>
+<text xml:space="preserve" text-anchor="start" x="954.52" y="-720" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">the repository root: a revision resolved to</text>
+<text xml:space="preserve" text-anchor="start" x="999.97" y="-702" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">its commit, the merge base</text>
+<text xml:space="preserve" text-anchor="start" x="949.13" y="-684" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">of two commits, a file as a commit has it,…</text>
+</g></a>
+
+<a href="../containers/asbuilt.html#asbuilt.likec4"><g id="view_asbuilt-node7" class="node c4-k-component">
+<title>asbuilt.likec4
+
+The `npx likec4` calls, to the pinned release or the package
+`[likec4]` names, and the layout run that draws its views with the
+WebAssembly Graphviz LikeC4 ships. Everything downstream of
+the model is LikeC4&#39;s; this module runs it and reports what it said.</title>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="2110.02,-830 1789.98,-830 1789.98,-650 2110.02,-650 2110.02,-830"/>
+<text xml:space="preserve" text-anchor="start" x="1924.43" y="-779" font-family="Arial" font-size="20.00" fill="#5b5b5b">likec4</text>
+<text xml:space="preserve" text-anchor="start" x="1832.02" y="-756" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">The `npx likec4` calls, to the pinned</text>
+<text xml:space="preserve" text-anchor="start" x="1873.7" y="-738" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">release or the package</text>
+<text xml:space="preserve" text-anchor="start" x="1818.26" y="-720" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">`[likec4]` names, and the layout run that</text>
+<text xml:space="preserve" text-anchor="start" x="1871.64" y="-702" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">draws its views with the</text>
+<text xml:space="preserve" text-anchor="start" x="1816.62" y="-684" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">WebAssembly Graphviz LikeC4 ships.…</text>
+</g></a>
+
+<a href="../containers/asbuilt.html#asbuilt.changes"><g id="view_asbuilt-node8" class="node c4-k-component">
+<title>asbuilt.changes
+
+How `check` and `diff` name what changed in a model: the count, one
+line per change (the core&#39;s [`line`], which the docs tree&#39;s tooltips
+share), and one JSON object per change.</title>
+<polygon fill="#ffffff" stroke="#d6d6d6" stroke-width="0" points="748.02,-505 427.98,-505 427.98,-325 748.02,-325 748.02,-505"/>
+<text xml:space="preserve" text-anchor="start" x="550.19" y="-454" font-family="Arial" font-size="20.00" fill="#5b5b5b">changes</text>
+<text xml:space="preserve" text-anchor="start" x="475.87" y="-431" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">How `check` and `diff` name what</text>
+<text xml:space="preserve" text-anchor="start" x="470.83" y="-413" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">changed in a model: the count, one</text>
+<text xml:space="preserve" text-anchor="start" x="453.59" y="-395" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">line per change (the core&#39;s [`line`], which</text>
+<text xml:space="preserve" text-anchor="start" x="513.61" y="-377" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">the docs tree&#39;s tooltips</text>
+<text xml:space="preserve" text-anchor="start" x="449.58" y="-359" font-family="Arial" font-size="15.00" fill="#6d6d6d" class="c4-muted">share), and one JSON object per change.</text>
+</g></a>
+
+<a href="../containers/asbuilt_core.html"><g id="view_asbuilt-node9" class="node c4-k-container">
+<title>asbuilt_core
+
+The language-agnostic core of asbuilt.</title>
+<polygon fill="#ce422b" stroke="#a11309" stroke-width="0" points="3143.02,-180 2822.98,-180 2822.98,0 3143.02,0 3143.02,-180"/>
+<text xml:space="preserve" text-anchor="start" x="2931.31" y="-102.8" font-family="Arial" font-size="20.00" fill="#fffffa">asbuilt&#45;core</text>
+<text xml:space="preserve" text-anchor="start" x="2949.05" y="-81.8" font-family="Arial" font-size="13.00" fill="#ffffe5" class="c4-muted">library crate</text>
+<text xml:space="preserve" text-anchor="start" x="2855.84" y="-60.2" font-family="Arial" font-size="15.00" fill="#ffffe5" class="c4-muted">The language&#45;agnostic core of asbuilt.</text>
+</g></a>
+
+<a href="../containers/asbuilt_rust.html"><g id="view_asbuilt-node10" class="node c4-k-container">
+<title>asbuilt_rust
+
+Rust front-end for asbuilt.</title>
+<polygon fill="#ce422b" stroke="#a11309" stroke-width="0" points="4044.02,-830 3723.98,-830 3723.98,-650 4044.02,-650 4044.02,-830"/>
+<text xml:space="preserve" text-anchor="start" x="3835.09" y="-752.8" font-family="Arial" font-size="20.00" fill="#fffffa">asbuilt&#45;rust</text>
+<text xml:space="preserve" text-anchor="start" x="3850.05" y="-731.8" font-family="Arial" font-size="13.00" fill="#ffffe5" class="c4-muted">library crate</text>
+<text xml:space="preserve" text-anchor="start" x="3799.79" y="-710.2" font-family="Arial" font-size="15.00" fill="#ffffe5" class="c4-muted">Rust front&#45;end for asbuilt.</text>
+</g></a>
+
+<a href="../index.html#git"><g id="view_asbuilt-node11" class="node c4-k-process">
+<title>git
+
+Resolves the revisions `asbuilt diff` compares and reads the committed model at each.</title>
+<polygon fill="#e9d4c8" stroke="#c0aca1" stroke-width="0" points="2510.02,-505 2189.98,-505 2189.98,-325 2510.02,-325 2510.02,-505"/>
+<text xml:space="preserve" text-anchor="start" x="2337.22" y="-445.8" font-family="Arial" font-size="20.00" fill="#48382f">Git</text>
+<text xml:space="preserve" text-anchor="start" x="2308.09" y="-424.8" font-family="Arial" font-size="13.00" fill="#59493f" class="c4-muted">git subprocess</text>
+<text xml:space="preserve" text-anchor="start" x="2234.12" y="-403.2" font-family="Arial" font-size="15.00" fill="#59493f" class="c4-muted">Resolves the revisions `asbuilt diff`</text>
+<text xml:space="preserve" text-anchor="start" x="2209.93" y="-385.2" font-family="Arial" font-size="15.00" fill="#59493f" class="c4-muted">compares and reads the committed model</text>
+<text xml:space="preserve" text-anchor="start" x="2323.31" y="-367.2" font-family="Arial" font-size="15.00" fill="#59493f" class="c4-muted">at each.</text>
+</g></a>
+
+<a href="../index.html#graphviz"><g id="view_asbuilt-node12" class="node c4-k-process">
+<title>graphviz
+
+Lays out the Graphviz files LikeC4 generates as SVG, every view in one Node process: the build LikeC4 ships.</title>
+<polygon fill="#e9d4c8" stroke="#c0aca1" stroke-width="0" points="3446.02,-505 3125.98,-505 3125.98,-325 3446.02,-325 3446.02,-505"/>
+<text xml:space="preserve" text-anchor="start" x="3172.64" y="-445.8" font-family="Arial" font-size="20.00" fill="#48382f">Graphviz (WebAssembly)</text>
+<text xml:space="preserve" text-anchor="start" x="3147.38" y="-424.8" font-family="Arial" font-size="13.00" fill="#59493f" class="c4-muted">@hpcc&#45;js/wasm&#45;graphviz, the pinned LikeC4&#39;s…</text>
+<text xml:space="preserve" text-anchor="start" x="3172.19" y="-403.2" font-family="Arial" font-size="15.00" fill="#59493f" class="c4-muted">Lays out the Graphviz files LikeC4</text>
+<text xml:space="preserve" text-anchor="start" x="3142.59" y="-385.2" font-family="Arial" font-size="15.00" fill="#59493f" class="c4-muted">generates as SVG, every view in one Node</text>
+<text xml:space="preserve" text-anchor="start" x="3180.11" y="-367.2" font-family="Arial" font-size="15.00" fill="#59493f" class="c4-muted">process: the build LikeC4 ships.</text>
+</g></a>
+
+<a href="../index.html#likec4"><g id="view_asbuilt-node13" class="node c4-k-process">
+<title>likec4
+
+Validates, exports, and lays out the model. Only `validate`, `export json`, `render`, and `docs` reach it.</title>
+<polygon fill="#e9d4c8" stroke="#c0aca1" stroke-width="0" points="3876.02,-505 3555.98,-505 3555.98,-325 3876.02,-325 3876.02,-505"/>
+<text xml:space="preserve" text-anchor="start" x="3666.53" y="-445.8" font-family="Arial" font-size="20.00" fill="#48382f">LikeC4 CLI</text>
+<text xml:space="preserve" text-anchor="start" x="3625.67" y="-424.8" font-family="Arial" font-size="13.00" fill="#59493f" class="c4-muted">Node.js via npx, pinned version</text>
+<text xml:space="preserve" text-anchor="start" x="3574.67" y="-403.2" font-family="Arial" font-size="15.00" fill="#59493f" class="c4-muted">Validates, exports, and lays out the model.</text>
+<text xml:space="preserve" text-anchor="start" x="3588.87" y="-385.2" font-family="Arial" font-size="15.00" fill="#59493f" class="c4-muted">Only `validate`, `export json`, `render`,</text>
+<text xml:space="preserve" text-anchor="start" x="3651.8" y="-367.2" font-family="Arial" font-size="15.00" fill="#59493f" class="c4-muted">and `docs` reach it.</text>
+</g></a>
+
+<g id="view_asbuilt-edge1" class="edge" data-from="asbuilt.asbuilt" data-to="asbuilt.commands">
+<title>asbuilt.asbuilt → asbuilt.commands</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M996.59,-1385.26C988.69,-1343.05 985.39,-1292.43 1000,-1249 1005.98,-1231.21 1015.02,-1213.87 1025.43,-1197.66"/><path class="c4-hit" d="M996.59,-1385.26C988.69,-1343.05 985.39,-1292.43 1000,-1249 1005.98,-1231.21 1015.02,-1213.87 1025.43,-1197.66"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="1025.36,-1197.77 1025.36,-1192.36 1030.35,-1190.28 1030.35,-1195.69 1025.36,-1197.77"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1000,-1249 1000,-1325 1216,-1325 1216,-1249 1000,-1249" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="1000" y="-1311" font-family="Arial" font-size="14.00" fill="#c9c9c9">DocsArgs, EXIT_ERROR,</text>
+<text xml:space="preserve" text-anchor="start" x="1000" y="-1294.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">Format, check, commands,</text>
+<text xml:space="preserve" text-anchor="start" x="1000" y="-1277.4" font-family="Arial" font-size="14.00" fill="#c9c9c9">conform, diff, docs, export_json,</text>
+<text xml:space="preserve" text-anchor="start" x="1000" y="-1260.6" font-family="Arial" font-size="14.00" fill="#c9c9c9">render, survey, validate</text>
+</g>
+
+<g id="view_asbuilt-edge2" class="edge" data-from="asbuilt.asbuilt" data-to="asbuilt.diff">
+<title>asbuilt.asbuilt → asbuilt.diff</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M862.04,-1400.99C692.42,-1315.71 428.16,-1159.1 274,-949 250.05,-916.36 234.59,-874.72 224.71,-837.28"/><path class="c4-hit" d="M862.04,-1400.99C692.42,-1315.71 428.16,-1159.1 274,-949 250.05,-916.36 234.59,-874.72 224.71,-837.28"/>
+<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="223.8" cy="-833.73" rx="3" ry="3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="508.58,-1086.5 508.58,-1111.5 566.58,-1111.5 566.58,-1086.5 508.58,-1086.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="508.58" y="-1097.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">Format</text>
+</g>
+
+<g id="view_asbuilt-edge3" class="edge" data-from="asbuilt.asbuilt" data-to="asbuilt_core">
+<title>asbuilt.asbuilt → asbuilt_core</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M1181.96,-1413.54C1215.91,-1402.56 1251.82,-1392.29 1286,-1385 1611.08,-1315.62 4264,-1432.4 4264,-1100 4264,-1100 4264,-1100 4264,-414 4264,-187.02 3498.26,-117.94 3150.85,-98.28"/><path class="c4-hit" d="M1181.96,-1413.54C1215.91,-1402.56 1251.82,-1392.29 1286,-1385 1611.08,-1315.62 4264,-1432.4 4264,-1100 4264,-1100 4264,-1100 4264,-414 4264,-187.02 3498.26,-117.94 3150.85,-98.28"/>
+<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="3146.97" cy="-98.06" rx="3" ry="3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="4264,-727.5 4264,-752.5 4361,-752.5 4361,-727.5 4264,-727.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="4264" y="-738.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">ColorScheme</text>
+</g>
+
+<g id="view_asbuilt-edge4" class="edge" data-from="asbuilt.tests" data-to="asbuilt.commands">
+<title>asbuilt.tests → asbuilt.commands</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1396.86,-1385.11C1374.81,-1365.63 1351.9,-1344.88 1331,-1325 1287.69,-1283.8 1241.4,-1236.52 1202.66,-1195.96"/><path class="c4-hit" d="M1396.86,-1385.11C1374.81,-1365.63 1351.9,-1344.88 1331,-1325 1287.69,-1283.8 1241.4,-1236.52 1202.66,-1195.96"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="1197.69,-1190.75 1205.31,-1193.85 1198.96,-1191.36 1203.23,-1195.83 1202.87,-1196.18 1202.51,-1196.52 1198.24,-1192.05 1200.43,-1198.51 1197.69,-1190.75"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1331,-1266 1331,-1308 1473,-1308 1473,-1266 1331,-1266" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="1331" y="-1294" font-family="Arial" font-size="14.00" fill="#c9c9c9">CliError, Format,</text>
+<text xml:space="preserve" text-anchor="start" x="1331" y="-1277.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">commands, conform</text>
+</g>
+
+<g id="view_asbuilt-edge5" class="edge" data-from="asbuilt.tests" data-to="asbuilt.conform">
+<title>asbuilt.tests → asbuilt.conform</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M1499.42,-1385.38C1497.91,-1270.89 1497.02,-1065.43 1506,-890 1506.86,-873.12 1508.19,-855.21 1509.69,-837.86"/><path class="c4-hit" d="M1499.42,-1385.38C1497.91,-1270.89 1497.02,-1065.43 1506,-890 1506.86,-873.12 1508.19,-855.21 1509.69,-837.86"/>
+<ellipse fill="none" stroke="#8d8d8d" stroke-width="2" cx="1510.04" cy="-833.93" rx="3" ry="3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1501.26,-1078 1501.26,-1120 1668.26,-1120 1668.26,-1078 1501.26,-1078" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="1501.26" y="-1106" font-family="Arial" font-size="14.00" fill="#c9c9c9">CYCLE_PASTE_HEADER,</text>
+<text xml:space="preserve" text-anchor="start" x="1501.26" y="-1089.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">PASTE_HEADER</text>
+</g>
+
+<g id="view_asbuilt-edge6" class="edge" data-from="asbuilt.tests" data-to="asbuilt.likec4">
+<title>asbuilt.tests → asbuilt.likec4</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1564.25,-1385.05C1603.11,-1329.44 1653.27,-1255.92 1695,-1189 1768.63,-1070.91 1846.9,-930.99 1897,-839.33"/><path class="c4-hit" d="M1564.25,-1385.05C1603.11,-1329.44 1653.27,-1255.92 1695,-1189 1768.63,-1070.91 1846.9,-930.99 1897,-839.33"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="1897.03,-839.26 1896.56,-833.88 1901.35,-831.37 1901.82,-836.75 1897.03,-839.26"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1799.68,-1053 1799.68,-1145 2021.68,-1145 2021.68,-1053 1799.68,-1053" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="1799.68" y="-1131" font-family="Arial" font-size="14.00" fill="#c9c9c9">DRAWN_FILE, LAYOUT_MODULE,</text>
+<text xml:space="preserve" text-anchor="start" x="1799.68" y="-1114.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">LAYOUT_MODULE_FILE,</text>
+<text xml:space="preserve" text-anchor="start" x="1799.68" y="-1097.4" font-family="Arial" font-size="14.00" fill="#c9c9c9">LikeC4Error, Package,</text>
+<text xml:space="preserve" text-anchor="start" x="1799.68" y="-1080.6" font-family="Arial" font-size="14.00" fill="#c9c9c9">RENDER_SCRATCH, export_json,</text>
+<text xml:space="preserve" text-anchor="start" x="1799.68" y="-1063.8" font-family="Arial" font-size="14.00" fill="#c9c9c9">fingerprint, layout_args, likec4,…</text>
+</g>
+
+<g id="view_asbuilt-edge7" class="edge" data-from="asbuilt.tests" data-to="asbuilt_core">
+<title>asbuilt.tests → asbuilt_core</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1660.91,-1472.13C2224.89,-1464.63 4100.59,-1431.82 4347,-1325 4479.37,-1267.62 4581,-1244.28 4581,-1100 4581,-1100 4581,-1100 4581,-414 4581,-284.4 4467.64,-287.36 4347,-240 4133.4,-156.14 3468.78,-114.12 3152.96,-98.45"/><path class="c4-hit" d="M1660.91,-1472.13C2224.89,-1464.63 4100.59,-1431.82 4347,-1325 4479.37,-1267.62 4581,-1244.28 4581,-1100 4581,-1100 4581,-1100 4581,-414 4581,-284.4 4467.64,-287.36 4347,-240 4133.4,-156.14 3468.78,-114.12 3152.96,-98.45"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="3153.44,-95.85 3145.82,-98.1 3153.19,-101.09 3153.44,-95.85"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="4581,-727.5 4581,-752.5 4614,-752.5 4614,-727.5 4581,-727.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="4581" y="-738.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">[...]</text>
+</g>
+
+<g id="view_asbuilt-edge8" class="edge" data-from="asbuilt.commands" data-to="asbuilt.conform">
+<title>asbuilt.commands → asbuilt.conform</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1218.41,-1009.01C1241.44,-989.35 1265.61,-968.56 1288,-949 1329.71,-912.56 1375.16,-872 1414.69,-836.44"/><path class="c4-hit" d="M1218.41,-1009.01C1241.44,-989.35 1265.61,-968.56 1288,-949 1329.71,-912.56 1375.16,-872 1414.69,-836.44"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="1420.19,-831.5 1416.87,-839.02 1419.55,-832.75 1414.95,-836.88 1414.61,-836.51 1414.28,-836.14 1418.88,-832 1412.36,-834 1420.19,-831.5"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1352.17,-907 1352.17,-932 1422.17,-932 1422.17,-907 1352.17,-907" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="1352.17" y="-918" font-family="Arial" font-size="14.00" fill="#c9c9c9">json, text</text>
+</g>
+
+<g id="view_asbuilt-edge9" class="edge" data-from="asbuilt.commands" data-to="asbuilt.diff">
+<title>asbuilt.commands → asbuilt.diff</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M953.33,-1079.69C763.75,-1055.65 461.1,-1009.31 365,-949 321.8,-921.89 286.2,-878.32 259.89,-838.05"/><path class="c4-hit" d="M953.33,-1079.69C763.75,-1055.65 461.1,-1009.31 365,-949 321.8,-921.89 286.2,-878.32 259.89,-838.05"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="255.9,-831.83 262.79,-836.32 257.03,-832.66 260.37,-837.87 259.95,-838.14 259.52,-838.41 256.18,-833.2 257.1,-839.96 255.9,-831.83"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="365,-890 365,-949 560,-949 560,-890 365,-890" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="365" y="-935" font-family="Arial" font-size="14.00" fill="#c9c9c9">Format, compare_models,</text>
+<text xml:space="preserve" text-anchor="start" x="365" y="-918.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">diff, json, markdown,</text>
+<text xml:space="preserve" text-anchor="start" x="365" y="-901.4" font-family="Arial" font-size="14.00" fill="#c9c9c9">parse_range, read_back, text</text>
+</g>
+
+<g id="view_asbuilt-edge10" class="edge" data-from="asbuilt.commands" data-to="asbuilt.git">
+<title>asbuilt.commands → asbuilt.git</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1098.55,-1009.17C1095.87,-989.42 1093.46,-968.54 1092,-949 1089.33,-913.37 1088.42,-874.21 1088.32,-839.57"/><path class="c4-hit" d="M1098.55,-1009.17C1095.87,-989.42 1093.46,-968.54 1092,-949 1089.33,-913.37 1088.42,-874.21 1088.32,-839.57"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="1088.31,-832.36 1091.69,-839.86 1088.81,-833.67 1088.82,-839.86 1088.32,-839.86 1087.82,-839.86 1087.81,-833.67 1084.94,-839.86 1088.31,-832.36"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1092,-898.5 1092,-940.5 1265,-940.5 1265,-898.5 1092,-898.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="1092" y="-926.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">GitError, commit, git,</text>
+<text xml:space="preserve" text-anchor="start" x="1092" y="-909.7" font-family="Arial" font-size="14.00" fill="#c9c9c9">merge_base, prefix, show</text>
+</g>
+
+<g id="view_asbuilt-edge11" class="edge" data-from="asbuilt.commands" data-to="asbuilt.likec4">
+<title>asbuilt.commands → asbuilt.likec4</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M1272.9,-1029.8C1418.2,-967.83 1631.89,-876.68 1780.2,-813.42"/><path class="c4-hit" d="M1272.9,-1029.8C1418.2,-967.83 1631.89,-876.68 1780.2,-813.42"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="1780.38,-813.35 1783.34,-808.82 1788.66,-809.82 1785.69,-814.34 1780.38,-813.35"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1581.61,-890 1581.61,-949 1790.61,-949 1790.61,-890 1581.61,-890" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="1581.61" y="-935" font-family="Arial" font-size="14.00" fill="#c9c9c9">Drawn, LikeC4Error, Package,</text>
+<text xml:space="preserve" text-anchor="start" x="1581.61" y="-918.2" font-family="Arial" font-size="14.00" fill="#c9c9c9">export_json, fingerprint, likec4,</text>
+<text xml:space="preserve" text-anchor="start" x="1581.61" y="-901.4" font-family="Arial" font-size="14.00" fill="#c9c9c9">read_drawn, render, validate</text>
+</g>
+
+<g id="view_asbuilt-edge13" class="edge" data-from="asbuilt.commands" data-to="asbuilt.changes">
+<title>asbuilt.commands → asbuilt.changes</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M953.04,-1048.78C847.48,-1007.65 715.7,-938.03 643,-830 609.34,-779.98 596.2,-620.23 591.13,-514.43"/><path class="c4-hit" d="M953.04,-1048.78C847.48,-1007.65 715.7,-938.03 643,-830 609.34,-779.98 596.2,-620.23 591.13,-514.43"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="590.79,-507.12 594.51,-514.45 591.35,-508.4 591.64,-514.58 591.14,-514.61 590.64,-514.63 590.35,-508.45 587.76,-514.76 590.79,-507.12"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="643,-727.5 643,-752.5 875,-752.5 875,-727.5 643,-727.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="643" y="-738.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">changes, count, lines, report_fields</text>
+</g>
+
+<g id="view_asbuilt-edge14" class="edge" data-from="asbuilt.commands" data-to="asbuilt_core">
+<title>asbuilt.commands → asbuilt_core</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="5,2" d="M1272.83,-1055.78C1334.8,-1040.1 1406.49,-1022.78 1472,-1009 1624.73,-976.87 1664.72,-978.39 1818,-949 2053.61,-903.83 3779.81,-691.27 3931,-505 3992.62,-429.08 3992.82,-360.75 3931,-285 3834.66,-166.95 3398.88,-118.79 3153.07,-100.75"/><path class="c4-hit" d="M1272.83,-1055.78C1334.8,-1040.1 1406.49,-1022.78 1472,-1009 1624.73,-976.87 1664.72,-978.39 1818,-949 2053.61,-903.83 3779.81,-691.27 3931,-505 3992.62,-429.08 3992.82,-360.75 3931,-285 3834.66,-166.95 3398.88,-118.79 3153.07,-100.75"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="3153.28,-98.13 3145.61,-100.21 3152.9,-103.37 3153.28,-98.13"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3831.18,-565 3831.18,-590 3864.18,-590 3864.18,-565 3831.18,-565" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="3831.18" y="-576" font-family="Arial" font-size="14.00" fill="#c9c9c9">[...]</text>
+</g>
+
+<g id="view_asbuilt-edge12" class="edge" data-from="asbuilt.commands" data-to="asbuilt_rust">
+<title>asbuilt.commands → asbuilt_rust</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M1272.97,-1032.9C1302.78,-1023.18 1334,-1014.57 1364,-1009 1612.84,-962.81 3404.78,-1039.85 3641,-949 3702.76,-925.25 3759.67,-878.55 3802.87,-835.4"/><path class="c4-hit" d="M1272.97,-1032.9C1302.78,-1023.18 1334,-1014.57 1364,-1009 1612.84,-962.81 3404.78,-1039.85 3641,-949 3702.76,-925.25 3759.67,-878.55 3802.87,-835.4"/>
+<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="3805.52" cy="-832.73" rx="3" ry="3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3738.41,-907 3738.41,-932 3836.41,-932 3836.41,-907 3738.41,-907" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="3738.41" y="-918" font-family="Arial" font-size="14.00" fill="#c9c9c9">RustFrontend</text>
+</g>
+
+<g id="view_asbuilt-edge15" class="edge" data-from="asbuilt.conform" data-to="asbuilt_core">
+<title>asbuilt.conform → asbuilt_core</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="5,2" d="M1679.76,-668.38C1698.18,-661.58 1716.86,-655.27 1735,-650 2094.61,-545.53 2232.29,-676.85 2565,-505 2641.88,-465.29 2800.1,-296.79 2898.31,-187.38"/><path class="c4-hit" d="M1679.76,-668.38C1698.18,-661.58 1716.86,-655.27 1735,-650 2094.61,-545.53 2232.29,-676.85 2565,-505 2641.88,-465.29 2800.1,-296.79 2898.31,-187.38"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2900.2,-189.2 2903.25,-181.86 2896.29,-185.69 2900.2,-189.2"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2805.48,-402.5 2805.48,-427.5 2838.48,-427.5 2838.48,-402.5 2805.48,-402.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="2805.48" y="-413.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">[...]</text>
+</g>
+
+<g id="view_asbuilt-edge16" class="edge" data-from="asbuilt.diff" data-to="asbuilt.changes">
+<title>asbuilt.diff → asbuilt.changes</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M258.17,-650.24C277.5,-620.87 301.4,-589.47 328,-565 355.27,-539.92 387.48,-517.26 419.79,-497.62"/><path class="c4-hit" d="M258.17,-650.24C277.5,-620.87 301.4,-589.47 328,-565 355.27,-539.92 387.48,-517.26 419.79,-497.62"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="425.91,-493.94 421.22,-500.7 425.04,-495.05 419.74,-498.23 419.48,-497.8 419.22,-497.37 424.53,-494.19 417.74,-494.91 425.91,-493.94"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="328,-565 328,-590 560,-590 560,-565 328,-565" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="328" y="-576" font-family="Arial" font-size="14.00" fill="#c9c9c9">changes, count, lines, report_fields</text>
+</g>
+
+<g id="view_asbuilt-edge17" class="edge" data-from="asbuilt.diff" data-to="asbuilt_core">
+<title>asbuilt.diff → asbuilt_core</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M367.86,-699.98C431.93,-684.38 506.45,-666.28 574,-650 1252.78,-486.4 1421.48,-441.19 2102,-285 2348.88,-228.34 2635.46,-165.84 2813.04,-127.49"/><path class="c4-hit" d="M367.86,-699.98C431.93,-684.38 506.45,-666.28 574,-650 1252.78,-486.4 1421.48,-441.19 2102,-285 2348.88,-228.34 2635.46,-165.84 2813.04,-127.49"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2813.52,-130.07 2820.29,-125.92 2812.41,-124.94 2813.52,-130.07"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2102,-402.5 2102,-427.5 2135,-427.5 2135,-402.5 2102,-402.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="2102" y="-413.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">[...]</text>
+</g>
+
+<g id="view_asbuilt-edge18" class="edge" data-from="asbuilt.git" data-to="git">
+<title>asbuilt.git → git</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M1249.79,-667.31C1268.16,-660.73 1286.83,-654.76 1305,-650 1520.66,-593.51 1583.34,-628.09 1803,-590 1970.95,-560.88 2016.83,-563.34 2177,-505 2179.08,-504.24 2181.17,-503.46 2183.27,-502.67"/><path class="c4-hit" d="M1249.79,-667.31C1268.16,-660.73 1286.83,-654.76 1305,-650 1520.66,-593.51 1583.34,-628.09 1803,-590 1970.95,-560.88 2016.83,-563.34 2177,-505 2179.08,-504.24 2181.17,-503.46 2183.27,-502.67"/>
+<ellipse fill="none" stroke="#8d8d8d" stroke-width="2" cx="2186.68" cy="-501.34" rx="3" ry="3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1954.55,-565 1954.55,-590 1994.55,-590 1994.55,-565 1954.55,-565" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="1954.55" y="-576" font-family="Arial" font-size="14.00" fill="#c9c9c9">runs</text>
+</g>
+
+<g id="view_asbuilt-edge21" class="edge" data-from="asbuilt.likec4" data-to="asbuilt_core">
+<title>asbuilt.likec4 → asbuilt_core</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M2109.63,-730.62C2329.35,-715.95 2709.58,-678.3 2813,-590 2931.39,-488.92 2967.5,-301.87 2978.41,-187.72"/><path class="c4-hit" d="M2109.63,-730.62C2329.35,-715.95 2709.58,-678.3 2813,-590 2931.39,-488.92 2967.5,-301.87 2978.41,-187.72"/>
+<ellipse fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" cx="2978.76" cy="-183.95" rx="3" ry="3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2963.44,-402.5 2963.44,-427.5 2996.44,-427.5 2996.44,-402.5 2963.44,-402.5" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="2963.44" y="-413.5" font-family="Arial" font-size="14.00" fill="#c9c9c9">[...]</text>
+</g>
+
+<g id="view_asbuilt-edge19" class="edge" data-from="asbuilt.likec4" data-to="graphviz">
+<title>asbuilt.likec4 → graphviz</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M2109.91,-728.13C2376,-708.3 2897.11,-661.59 3066,-590 3110.9,-570.97 3154.34,-540.2 3190.58,-509.79"/><path class="c4-hit" d="M2109.91,-728.13C2376,-708.3 2897.11,-661.59 3066,-590 3110.9,-570.97 3154.34,-540.2 3190.58,-509.79"/>
+<ellipse fill="none" stroke="#8d8d8d" stroke-width="2" cx="3193.29" cy="-507.5" rx="3" ry="3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3113.38,-565 3113.38,-590 3205.38,-590 3205.38,-565 3113.38,-565" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="3113.38" y="-576" font-family="Arial" font-size="14.00" fill="#c9c9c9">lays out with</text>
+</g>
+
+<g id="view_asbuilt-edge20" class="edge" data-from="asbuilt.likec4" data-to="likec4">
+<title>asbuilt.likec4 → likec4</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="1,5" d="M2109.97,-730.21C2354.16,-714.61 2833.5,-675.3 3232,-590 3340.18,-566.84 3457.01,-525.35 3548.78,-488.68"/><path class="c4-hit" d="M2109.97,-730.21C2354.16,-714.61 2833.5,-675.3 3232,-590 3340.18,-566.84 3457.01,-525.35 3548.78,-488.68"/>
+<ellipse fill="none" stroke="#8d8d8d" stroke-width="2" cx="3552.47" cy="-487.21" rx="3" ry="3"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3327.24,-565 3327.24,-590 3367.24,-590 3367.24,-565 3327.24,-565" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="3327.24" y="-576" font-family="Arial" font-size="14.00" fill="#c9c9c9">runs</text>
+</g>
+
+<g id="view_asbuilt-edge22" class="edge" data-from="asbuilt.changes" data-to="asbuilt_core">
+<title>asbuilt.changes → asbuilt_core</title>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" d="M747.91,-381.18C937.97,-343.06 1265.02,-280.28 1548,-240 2003.44,-175.18 2544.02,-126.67 2813.13,-104.44"/><path class="c4-hit" d="M747.91,-381.18C937.97,-343.06 1265.02,-280.28 1548,-240 2003.44,-175.18 2544.02,-126.67 2813.13,-104.44"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2820.56,-103.83 2813.36,-107.81 2819.29,-104.43 2813.12,-104.94 2813.08,-104.44 2813.04,-103.94 2819.21,-103.44 2812.81,-101.08 2820.56,-103.83"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1548,-240 1548,-265 1637,-265 1637,-240 1548,-240" class="c4-label-bg"/>
+<text xml:space="preserve" text-anchor="start" x="1548" y="-251" font-family="Arial" font-size="14.00" fill="#c9c9c9">Change, line</text>
+</g>
+</g>
+</svg></div><div class="legend" role="group" aria-label="Legend"><ul><li><span class="legend-swatch c4-k-container"></span>crate</li><li><span class="legend-swatch c4-k-component"></span>module</li><li><span class="legend-swatch c4-k-bin"></span>bin</li><li><span class="legend-swatch c4-k-tests"></span>tests</li><li><span class="legend-swatch c4-k-process"></span>process</li><li><svg class="legend-line" viewBox="0 0 36 12" width="27" height="9" aria-hidden="true"><line x1="1" y1="6" x2="26" y2="6"/><polygon points="25,6 30,2 35,6 30,10"/></svg>constructs</li><li><svg class="legend-line" viewBox="0 0 36 12" width="27" height="9" aria-hidden="true"><line x1="1" y1="6" x2="26" y2="6"/><polygon points="26,2 35,6 26,10 29,6"/></svg>calls</li><li><svg class="legend-line" viewBox="0 0 36 12" width="27" height="9" aria-hidden="true"><line x1="1" y1="6" x2="26" y2="6" stroke-dasharray="1,3"/><circle cx="31" cy="6" r="3.5"/></svg>names</li><li><svg class="legend-line" viewBox="0 0 36 12" width="27" height="9" aria-hidden="true"><line x1="1" y1="6" x2="26" y2="6" stroke-dasharray="1,3"/><circle cx="31" cy="6" r="3.5" fill="none"/></svg>uses</li><li><svg class="legend-line" viewBox="0 0 36 12" width="27" height="9" aria-hidden="true"><line x1="1" y1="6" x2="26" y2="6"/><polygon points="26,2 35,6 26,10"/></svg>several strong kinds</li><li><svg class="legend-line" viewBox="0 0 36 12" width="27" height="9" aria-hidden="true"><line x1="1" y1="6" x2="26" y2="6" stroke-dasharray="4,2"/><polygon points="26,2 35,6 26,10"/></svg>several kinds</li></ul></div></figure>
+<h2>Modules</h2>
+<div class="modules"><ul>
+<li><a href="#asbuilt.asbuilt">asbuilt</a></li>
+<li><a href="#asbuilt.changes">changes</a></li>
+<li><a href="#asbuilt.commands">commands</a></li>
+<li><a href="#asbuilt.conform">conform</a></li>
+<li><a href="#asbuilt.diff">diff</a></li>
+<li><a href="#asbuilt.git">git</a></li>
+<li><a href="#asbuilt.likec4">likec4</a></li>
+<li><a href="#asbuilt.tests">tests</a></li>
+</ul>
+</div>
+<section id="asbuilt.asbuilt">
+<h2>asbuilt <small>asbuilt.asbuilt</small></h2>
+<p class="meta"><span class="tag">bin</span> · <a href="https://github.com/padamson/asbuilt/blob/main/crates/asbuilt/src/main.rs"><code>crates/asbuilt/src/main.rs</code></a></p>
+<p>The <code>asbuilt</code> command line: <code>survey</code> writes the model, <code>check</code> fails
+when the committed one is stale, <code>conform</code> fails when the code breaks
+the architecture declared in <code>asbuilt.toml</code>, <code>diff</code> names what changed
+in the committed model between two revisions, <code>docs</code> writes the
+documentation tree, and <code>validate</code>, <code>export json</code> and <code>render</code> hand the
+model to the pinned LikeC4.</p>
+<h3>Uses</h3>
+<table><thead><tr><th>Kind</th><th>Target</th><th>Items</th><th>Technology</th></tr></thead><tbody>
+<tr><td>constructs</td><td><a href="../containers/asbuilt.html#asbuilt.commands">asbuilt.commands</a></td><td>DocsArgs, EXIT_ERROR, Format, check, commands, conform, diff, docs, export_json, render, survey, validate</td><td></td></tr>
+<tr><td>names</td><td><a href="../containers/asbuilt.html#asbuilt.diff">asbuilt.diff</a></td><td>Format</td><td></td></tr>
+<tr><td>names</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.config">asbuilt_core.config</a></td><td>ColorScheme</td><td></td></tr>
+</tbody></table>
+</section>
+<section id="asbuilt.changes">
+<h2>changes <small>asbuilt.changes</small></h2>
+<p class="meta"><a href="https://github.com/padamson/asbuilt/blob/main/crates/asbuilt/src/changes.rs"><code>crates/asbuilt/src/changes.rs</code></a></p>
+<p>How <code>check</code> and <code>diff</code> name what changed in a model: the count, one
+line per change (the core's [<code>line</code>], which the docs tree's tooltips
+share), and one JSON object per change.</p>
+<h3>Uses</h3>
+<table><thead><tr><th>Kind</th><th>Target</th><th>Items</th><th>Technology</th></tr></thead><tbody>
+<tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.check">asbuilt_core.check</a></td><td>Change, line</td><td></td></tr>
+</tbody></table>
+<h3>Used by</h3>
+<table><thead><tr><th>Kind</th><th>Source</th><th>Items</th><th>Technology</th></tr></thead><tbody>
+<tr><td>calls</td><td><a href="../containers/asbuilt.html#asbuilt.commands">asbuilt.commands</a></td><td>changes, count, lines, report_fields</td><td></td></tr>
+<tr><td>calls</td><td><a href="../containers/asbuilt.html#asbuilt.diff">asbuilt.diff</a></td><td>changes, count, lines, report_fields</td><td></td></tr>
+</tbody></table>
+</section>
+<section id="asbuilt.commands">
+<h2>commands <small>asbuilt.commands</small></h2>
+<p class="meta"><a href="https://github.com/padamson/asbuilt/blob/main/crates/asbuilt/src/commands.rs"><code>crates/asbuilt/src/commands.rs</code></a></p>
+<p>The subcommands, as functions that return an exit code, so the binary
+is a thin <code>main</code> and the tests can drive each path. <code>survey</code>, <code>check</code>,
+<code>conform</code>, and <code>diff</code> need no Node (<code>diff</code> runs <code>git</code>, as <code>docs</code> does
+for a <code>[[docs.diff]]</code>); <code>validate</code>,
+<code>export json</code> and <code>render</code> shell out to the pinned LikeC4 (and <code>render</code>
+to its WebAssembly Graphviz).</p>
+<h3>Uses</h3>
+<table><thead><tr><th>Kind</th><th>Target</th><th>Items</th><th>Technology</th></tr></thead><tbody>
+<tr><td>calls</td><td><a href="../containers/asbuilt.html#asbuilt.changes">asbuilt.changes</a></td><td>changes, count, lines, report_fields</td><td></td></tr>
+<tr><td>calls</td><td><a href="../containers/asbuilt.html#asbuilt.conform">asbuilt.conform</a></td><td>json, text</td><td></td></tr>
+<tr><td>calls</td><td><a href="../containers/asbuilt.html#asbuilt.diff">asbuilt.diff</a></td><td>Format, compare_models, diff, json, markdown, parse_range, read_back, text</td><td></td></tr>
+<tr><td>calls</td><td><a href="../containers/asbuilt.html#asbuilt.git">asbuilt.git</a></td><td>GitError, commit, git, merge_base, prefix, show</td><td></td></tr>
+<tr><td>constructs</td><td><a href="../containers/asbuilt.html#asbuilt.likec4">asbuilt.likec4</a></td><td>Drawn, LikeC4Error, Package, export_json, fingerprint, likec4, read_drawn, render, validate</td><td></td></tr>
+<tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.check">asbuilt_core.check</a></td><td>Change, Outcome, compare, summarize</td><td></td></tr>
+<tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.combine">asbuilt_core.combine</a></td><td>Combined, combine</td><td></td></tr>
+<tr><td>constructs</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.config">asbuilt_core.config</a></td><td>ColorScheme, Config, Cycles, DocsDiff, FILE_NAME</td><td></td></tr>
+<tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.conform">asbuilt_core.conform</a></td><td>conform</td><td></td></tr>
+<tr><td>constructs</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.docs">asbuilt_core.docs</a></td><td>DiffView, DocsOptions, GENERATOR_META_PREFIX, curated_views, generate</td><td></td></tr>
+<tr><td>constructs</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.emit">asbuilt_core.emit</a></td><td>EmitOptions, emit</td><td></td></tr>
+<tr><td>names</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.error">asbuilt_core.error</a></td><td>Error</td><td></td></tr>
+<tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.frontend">asbuilt_core.frontend</a></td><td>Frontend, survey</td><td></td></tr>
+<tr><td>names</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.model">asbuilt_core.model</a></td><td>Model, SURVEY_KINDS</td><td></td></tr>
+<tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.read">asbuilt_core.read</a></td><td>read</td><td></td></tr>
+<tr><td>constructs</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.svg">asbuilt_core.svg</a></td><td>ViewSource</td><td></td></tr>
+<tr><td>names</td><td><a href="../containers/asbuilt_rust.html">asbuilt_rust</a></td><td>RustFrontend</td><td></td></tr>
+</tbody></table>
+<h3>Used by</h3>
+<table><thead><tr><th>Kind</th><th>Source</th><th>Items</th><th>Technology</th></tr></thead><tbody>
+<tr><td>constructs</td><td><a href="../containers/asbuilt.html#asbuilt.asbuilt">asbuilt.asbuilt</a></td><td>DocsArgs, EXIT_ERROR, Format, check, commands, conform, diff, docs, export_json, render, survey, validate</td><td></td></tr>
+<tr><td>calls</td><td><a href="../containers/asbuilt.html#asbuilt.tests">asbuilt.tests</a></td><td>CliError, Format, commands, conform</td><td></td></tr>
+</tbody></table>
+</section>
+<section id="asbuilt.conform">
+<h2>conform <small>asbuilt.conform</small></h2>
+<p class="meta"><a href="https://github.com/padamson/asbuilt/blob/main/crates/asbuilt/src/conform.rs"><code>crates/asbuilt/src/conform.rs</code></a></p>
+<p>What <code>asbuilt conform</code> prints: a [<code>Report</code>] as text for a person (the
+violations and exceptions on stdout, the verdict on stderr) or as one
+JSON object for a program. Element kinds take the surveyed language's
+noun, as <code>check</code> gives them, and ids are spelled as the <code>.c4</code> file
+writes them, which is also a spelling <code>asbuilt.toml</code> resolves.</p>
+<h3>Uses</h3>
+<table><thead><tr><th>Kind</th><th>Target</th><th>Items</th><th>Technology</th></tr></thead><tbody>
+<tr><td>names</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.conform">asbuilt_core.conform</a></td><td>ArchitectureReport, Breach, Cycle, CycleReport, Evidence, Exception, ExternalViolation, MappingProblem, Report, Rule, Severity, Violation</td><td></td></tr>
+<tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.model">asbuilt_core.model</a></td><td>DependencyTable, Relation, RelationKind, sanitize_id</td><td></td></tr>
+</tbody></table>
+<h3>Used by</h3>
+<table><thead><tr><th>Kind</th><th>Source</th><th>Items</th><th>Technology</th></tr></thead><tbody>
+<tr><td>calls</td><td><a href="../containers/asbuilt.html#asbuilt.commands">asbuilt.commands</a></td><td>json, text</td><td></td></tr>
+<tr><td>uses</td><td><a href="../containers/asbuilt.html#asbuilt.tests">asbuilt.tests</a></td><td>CYCLE_PASTE_HEADER, PASTE_HEADER</td><td></td></tr>
+</tbody></table>
+</section>
+<section id="asbuilt.diff">
+<h2>diff <small>asbuilt.diff</small></h2>
+<p class="meta"><a href="https://github.com/padamson/asbuilt/blob/main/crates/asbuilt/src/diff.rs"><code>crates/asbuilt/src/diff.rs</code></a></p>
+<p><code>asbuilt diff</code>'s decisions, pure over owned values: the range it
+compares, what changed between the model at each end, and the text,
+JSON, and pull request comment that name it.</p>
+<h3>Uses</h3>
+<table><thead><tr><th>Kind</th><th>Target</th><th>Items</th><th>Technology</th></tr></thead><tbody>
+<tr><td>calls</td><td><a href="../containers/asbuilt.html#asbuilt.changes">asbuilt.changes</a></td><td>changes, count, lines, report_fields</td><td></td></tr>
+<tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.check">asbuilt_core.check</a></td><td>Change, Outcome, changes, check, compare, line, one_line</td><td></td></tr>
+<tr><td>constructs</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.read">asbuilt_core.read</a></td><td>Written, read</td><td></td></tr>
+</tbody></table>
+<h3>Used by</h3>
+<table><thead><tr><th>Kind</th><th>Source</th><th>Items</th><th>Technology</th></tr></thead><tbody>
+<tr><td>names</td><td><a href="../containers/asbuilt.html#asbuilt.asbuilt">asbuilt.asbuilt</a></td><td>Format</td><td></td></tr>
+<tr><td>calls</td><td><a href="../containers/asbuilt.html#asbuilt.commands">asbuilt.commands</a></td><td>Format, compare_models, diff, json, markdown, parse_range, read_back, text</td><td></td></tr>
+</tbody></table>
+</section>
+<section id="asbuilt.git">
+<h2>git <small>asbuilt.git</small></h2>
+<p class="meta"><a href="https://github.com/padamson/asbuilt/blob/main/crates/asbuilt/src/git.rs"><code>crates/asbuilt/src/git.rs</code></a></p>
+<p>Every call <code>diff</code> and <code>docs</code> make to Git, each a <code>git</code> process run in
+the repository root: a revision resolved to its commit, the merge base
+of two commits, a file as a commit has it, and where the root sits in
+its repository.</p>
+<h3>Uses</h3>
+<table><thead><tr><th>Kind</th><th>Target</th><th>Items</th><th>Technology</th></tr></thead><tbody>
+<tr><td>uses</td><td><a href="../index.html#git">git</a></td><td>runs</td><td></td></tr>
+</tbody></table>
+<h3>Used by</h3>
+<table><thead><tr><th>Kind</th><th>Source</th><th>Items</th><th>Technology</th></tr></thead><tbody>
+<tr><td>calls</td><td><a href="../containers/asbuilt.html#asbuilt.commands">asbuilt.commands</a></td><td>GitError, commit, git, merge_base, prefix, show</td><td></td></tr>
+</tbody></table>
+</section>
+<section id="asbuilt.likec4">
+<h2>likec4 <small>asbuilt.likec4</small></h2>
+<p class="meta"><a href="https://github.com/padamson/asbuilt/blob/main/crates/asbuilt/src/likec4.rs"><code>crates/asbuilt/src/likec4.rs</code></a></p>
+<p>The <code>npx likec4</code> calls, to the pinned release or the package
+<code>[likec4]</code> names, and the layout run that draws its views with the
+WebAssembly Graphviz LikeC4 ships. Everything downstream of
+the model is LikeC4's; this module runs it and reports what it said.</p>
+<h3>Uses</h3>
+<table><thead><tr><th>Kind</th><th>Target</th><th>Items</th><th>Technology</th></tr></thead><tbody>
+<tr><td>names</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.config">asbuilt_core.config</a></td><td>LikeC4Config</td><td></td></tr>
+<tr><td>names</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.svg">asbuilt_core.svg</a></td><td>DrawnRelations, Ends</td><td></td></tr>
+<tr><td>uses</td><td><a href="../index.html#graphviz">graphviz</a></td><td>lays out with</td><td></td></tr>
+<tr><td>uses</td><td><a href="../index.html#likec4">likec4</a></td><td>runs</td><td></td></tr>
+</tbody></table>
+<h3>Used by</h3>
+<table><thead><tr><th>Kind</th><th>Source</th><th>Items</th><th>Technology</th></tr></thead><tbody>
+<tr><td>constructs</td><td><a href="../containers/asbuilt.html#asbuilt.commands">asbuilt.commands</a></td><td>Drawn, LikeC4Error, Package, export_json, fingerprint, likec4, read_drawn, render, validate</td><td></td></tr>
+<tr><td>constructs</td><td><a href="../containers/asbuilt.html#asbuilt.tests">asbuilt.tests</a></td><td>DRAWN_FILE, LAYOUT_MODULE, LAYOUT_MODULE_FILE, LikeC4Error, Package, RENDER_SCRATCH, export_json, fingerprint, layout_args, likec4, npx_program, read_drawn, render, run_program, validate</td><td></td></tr>
+</tbody></table>
+</section>
+<section id="asbuilt.tests">
+<h2>tests <small>asbuilt.tests</small></h2>
+<p class="meta"><span class="tag">tests</span> · <a href="https://github.com/padamson/asbuilt/blob/main/crates/asbuilt/tests"><code>crates/asbuilt/tests</code></a></p>
+<h3>Uses</h3>
+<table><thead><tr><th>Kind</th><th>Target</th><th>Items</th><th>Technology</th></tr></thead><tbody>
+<tr><td>calls</td><td><a href="../containers/asbuilt.html#asbuilt.commands">asbuilt.commands</a></td><td>CliError, Format, commands, conform</td><td></td></tr>
+<tr><td>uses</td><td><a href="../containers/asbuilt.html#asbuilt.conform">asbuilt.conform</a></td><td>CYCLE_PASTE_HEADER, PASTE_HEADER</td><td></td></tr>
+<tr><td>constructs</td><td><a href="../containers/asbuilt.html#asbuilt.likec4">asbuilt.likec4</a></td><td>DRAWN_FILE, LAYOUT_MODULE, LAYOUT_MODULE_FILE, LikeC4Error, Package, RENDER_SCRATCH, export_json, fingerprint, layout_args, likec4, npx_program, read_drawn, render, run_program, validate</td><td></td></tr>
+<tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.config">asbuilt_core.config</a></td><td>Config</td><td></td></tr>
+<tr><td>calls</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.emit">asbuilt_core.emit</a></td><td>EmitOptions, emit</td><td></td></tr>
+<tr><td>constructs</td><td><a href="../containers/asbuilt_core.html#asbuilt_core.model">asbuilt_core.model</a></td><td>Element, ElementKind, Id, Model, Relation, RelationKind</td><td></td></tr>
+</tbody></table>
+</section>
+</main>
+<footer>Built with <a href="https://padamson.github.io/asbuilt/">asbuilt</a> v0.5.0</footer>
+</body>
+</html>
