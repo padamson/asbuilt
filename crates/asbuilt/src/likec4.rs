@@ -603,15 +603,15 @@ mod tests {
     #[test]
     fn a_likec4_table_runs_its_package_at_its_version() {
         let config = LikeC4Config {
-            package: "likec4@1.62.0".into(),
-            version: "1.62.0".into(),
+            package: "likec4@1.0.0".into(),
+            version: "1.0.0".into(),
         };
 
         assert_eq!(
             Package::from_config(Some(&config), Path::new("repo")),
             Package {
-                spec: "likec4@1.62.0".into(),
-                version: "1.62.0".into(),
+                spec: "likec4@1.0.0".into(),
+                version: "1.0.0".into(),
             }
         );
     }

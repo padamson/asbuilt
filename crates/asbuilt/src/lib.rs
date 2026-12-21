@@ -23,7 +23,7 @@ pub mod likec4;
 /// The LikeC4 release every `npx likec4` call is pinned to, unless
 /// `[likec4]` in `asbuilt.toml` names another. The emitter facts in
 /// `asbuilt-core` were verified against this version.
-pub const LIKEC4_VERSION: &str = "1.61.1";
+pub const LIKEC4_VERSION: &str = "1.62.0";
 
 /// A report as text: what goes to stdout and what goes to stderr.
 #[derive(Debug, Clone, PartialEq, Eq)]

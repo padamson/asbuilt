@@ -1380,7 +1380,7 @@ mod tests {
 
     #[test]
     fn another_likec4_is_named_with_the_file_that_asks_for_it() {
-        let config: Config = "[likec4]\npackage = \"likec4@1.62.0\"\nversion = \"1.62.0\"\n"
+        let config: Config = "[likec4]\npackage = \"likec4@1.0.0\"\nversion = \"1.0.0\"\n"
             .parse()
             .unwrap();
         let mut err = Vec::new();
@@ -1389,7 +1389,7 @@ mod tests {
 
         let said = String::from_utf8(err).unwrap();
         assert!(
-            said.contains("likec4@1.62.0") && said.contains("asbuilt.toml"),
+            said.contains("likec4@1.0.0") && said.contains("asbuilt.toml"),
             "{said}"
         );
     }
@@ -1399,7 +1399,7 @@ mod tests {
         // A newline or an escape sequence in the config could blank the
         // notice in a terminal or forge a line in a CI log.
         let config: Config =
-            "[likec4]\npackage = \"likec4@1.62.0\"\nversion = \"1\\u001b[2K\\n::warning::x\"\n"
+            "[likec4]\npackage = \"likec4@1.0.0\"\nversion = \"1\\u001b[2K\\n::warning::x\"\n"
                 .parse()
                 .unwrap();
         let mut err = Vec::new();

@@ -236,7 +236,7 @@ pub fn dotted(id: &[String]) -> String {
 /// `packages/language-server/src/*.langium` between the two tags, probe
 /// any new word by validating a model that uses it as a nested element,
 /// then move this.
-pub const RESERVED_GRAMMAR_VERSION: &str = "1.61.1";
+pub const RESERVED_GRAMMAR_VERSION: &str = "1.62.0";
 
 /// Words likec4 refuses as an element id: every keyword token of the
 /// grammar at [`RESERVED_GRAMMAR_VERSION`] (extracted from the language
