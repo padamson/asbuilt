@@ -34,7 +34,7 @@ jobs:
   # release.yml's gate and scripts/deny-all-manifests.sh (the hook) name the
   # same two crates; a new excluded tree goes in all three.
   supply-chain:
-    uses: padamson/rust-ci-workflows/.github/workflows/supply-chain.yml@24a2aca927ababce852738a1264d41c685d1e876 # v0.3.0
+    uses: padamson/rust-ci-workflows/.github/workflows/supply-chain.yml@89ca2bda276c0afac57ae84c5354eb3e981c95e8 # v0.5.0
     with:
       locked: all
       deny-manifests: |
@@ -46,7 +46,7 @@ jobs:
   # the last released version, so on 0.x a deliberate break turns it red
   # until the release that bumps the version.
   semver-preview:
-    uses: padamson/rust-ci-workflows/.github/workflows/semver-preview.yml@24a2aca927ababce852738a1264d41c685d1e876 # v0.3.0
+    uses: padamson/rust-ci-workflows/.github/workflows/semver-preview.yml@89ca2bda276c0afac57ae84c5354eb3e981c95e8 # v0.5.0
 
   # The per-diff run on push and pull request, the full sweep on dispatch.
   # The full sweep outgrows a job's timeout, so the schedule skips it. CI
@@ -55,4 +55,4 @@ jobs:
   # `semver-preview`'s, which builds the crates too.
   mutation:
     if: github.event_name != 'schedule'
-    uses: padamson/rust-ci-workflows/.github/workflows/mutation.yml@24a2aca927ababce852738a1264d41c685d1e876 # v0.3.0
+    uses: padamson/rust-ci-workflows/.github/workflows/mutation.yml@89ca2bda276c0afac57ae84c5354eb3e981c95e8 # v0.5.0
