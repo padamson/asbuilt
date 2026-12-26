@@ -76,7 +76,7 @@ jobs:
           shared-key: release-${{ matrix.target }}
 
       - name: Install cargo-nextest
-        uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
+        uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
         with:
           tool: cargo-nextest
 
@@ -147,7 +147,7 @@ jobs:
   supply-chain-gates:
     name: Supply-chain gates
     needs: [release-refs]
-    uses: padamson/rust-ci-workflows/.github/workflows/supply-chain.yml@24a2aca927ababce852738a1264d41c685d1e876 # v0.3.0
+    uses: padamson/rust-ci-workflows/.github/workflows/supply-chain.yml@89ca2bda276c0afac57ae84c5354eb3e981c95e8 # v0.5.0
     with:
       locked: all
       deny-manifests: |
@@ -166,7 +166,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Install parse-changelog
-        uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
+        uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
         with:
           tool: parse-changelog
 
@@ -181,7 +181,7 @@ jobs:
         run: parse-changelog CHANGELOG.md "${GITHUB_REF_NAME#v}" > release_notes.md
 
       - name: Create the release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3
         with:
           files: |
             dist/*.tar.gz
@@ -208,7 +208,7 @@ jobs:
           toolchain: stable
 
       - name: Install cargo-semver-checks
-        uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
+        uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
         with:
           tool: cargo-semver-checks
 
